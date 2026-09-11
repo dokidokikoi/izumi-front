@@ -52,7 +52,8 @@ function appendAlias() {
       <div class="mx-auto max-w-6xl w-full flex flex-col items-end gap-8 md:flex-row">
         <!-- 封面图 (Poster) -->
         <div class="group relative aspect-[2/3] w-[200px] shrink-0 overflow-hidden rounded-2xl bg-gray-200 shadow-2xl ring-1 ring-white/20 md:w-[260px] dark:bg-gray-800 dark:ring-white/10">
-          <div class="absolute inset-0 z-10 from-black/40 via-transparent to-transparent bg-gradient-to-t opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <!-- 悬停渐变效果仅展示模式渲染,避免盖住编辑态的上传区域 -->
+          <div v-if="!showEdit" class="absolute inset-0 z-10 from-black/40 via-transparent to-transparent bg-gradient-to-t opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <img
             v-if="!showEdit"
             :src="imageUrl(game?.cover)"
@@ -63,7 +64,7 @@ function appendAlias() {
           <template v-else>
             <img :src="imageUrl(editGame?.cover)" :alt="`${editGame?.name} 封面`" class="h-full w-full object-cover opacity-40 blur-sm">
             <div class="absolute inset-0 flex flex-col cursor-pointer items-center justify-center bg-black/50 transition-opacity hover:bg-black/70">
-              <Upload class="absolute inset-0" :action="getUploadUrl()" @success="(data: any) => { editGame.cover = data.data.path }">
+              <Upload class="absolute inset-0 z-20" :action="getUploadUrl()" @success="(data: any) => { editGame.cover = data.data.path }">
                 <template #content>
                   <div class="h-full flex flex-col items-center justify-center text-white">
                     <div class="mb-3 rounded-full bg-white/20 p-3 backdrop-blur-sm">

@@ -100,7 +100,7 @@ function rmImage(image: string) {
         </el-col>
         <el-col :span="18">
           <div v-if="entity" ml-4 flex-1>
-            <input v-model="entity.name" type="text" class="mb-2 mt-0 w-full flex-1 border rounded p-1" :placeholder="type === 'character' ? '角色名' : '成员名'">
+            <el-input v-model="entity.name" class="mb-2" :placeholder="type === 'character' ? '角色名' : '成员名'" />
             <div v-if="type === 'character'" mb-2 flex flex-1 flex-wrap items-center>
               <template v-for="alias in entity.alias" :key="alias">
                 <p class="mb-1 mr-2 flex items-center border rounded bg-gray-50 px-1 text-center dark:bg-gray-600">
@@ -110,14 +110,14 @@ function rmImage(image: string) {
                   </button>
                 </p>
               </template>
-              <input
+              <el-input
                 v-if="showAddAlias"
                 v-model="createAlias"
-                type="text"
-                class="mt-0 flex-1 border rounded p-1"
+                class="mt-0 flex-1"
                 placeholder="输入角色别名"
-                @keydown.enter="appendAlias(createAlias)"
-              >
+                size="small"
+                @keyup.enter="appendAlias(createAlias)"
+              />
               <button v-else class="flex items-center rounded-full bg-green-500 p1" @click="showAddAlias = true">
                 <div i="carbon-add-large" class="z-20 h-4 w-4" />
               </button>
