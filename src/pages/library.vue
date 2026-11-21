@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import type { PathInfo } from '~/types'
 import {
-  ArrowDown,
   Check,
-  Clock,
-  Document,
   Folder,
   FolderOpened,
   Refresh,
@@ -20,7 +17,6 @@ defineOptions({ name: 'LibraryScanPage' })
 const router = useRouter()
 const libraries = ref<PathInfo[]>([])
 const loading = ref(false)
-const expandedItems = ref<Record<string, boolean>>({})
 const gameLibrary = ref<string[]>([])
 const selectedGameLibrary = ref('')
 const searchKeyword = ref('')
@@ -63,11 +59,6 @@ function batchScrape() {
       },
     })
   }
-}
-
-// 切换展开/折叠
-function toggleExpand(path: string) {
-  expandedItems.value[path] = !expandedItems.value[path]
 }
 
 // 全选/取消全选
@@ -156,8 +147,10 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         <div class="flex items-center gap-6">
           <!-- Logo / 标题 -->
           <div class="flex items-center gap-3">
-            <div class="rounded-xl from-blue-500 to-indigo-600 bg-gradient-to-br p-2.5 shadow-lg">
-              <FolderOpened :size="24" class="text-white" />
+            <div class="h-11 w-11 flex items-center justify-center rounded-xl from-blue-500 to-indigo-600 bg-gradient-to-br shadow-lg">
+              <el-icon :size="24" class="text-white">
+                <FolderOpened />
+              </el-icon>
             </div>
             <div>
               <h1 class="text-xl text-gray-900 font-extrabold dark:text-white">
@@ -174,8 +167,8 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 
           <!-- 搜索框 -->
           <div class="relative max-w-md flex-1">
-            <el-icon class="absolute left-3 top-1/2 text-gray-400 -translate-y-1/2">
-              <Search :size="18" />
+            <el-icon :size="18" class="absolute left-3 top-1/2 text-gray-400 -translate-y-1/2">
+              <Search />
             </el-icon>
             <input
               v-model="searchKeyword"
@@ -189,6 +182,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           <el-select
             v-model="selectedGameLibrary"
             placeholder="选择库"
+            popper-class="library-select-popper"
             class="w-48"
           >
             <template #prefix>
@@ -226,7 +220,9 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             </span>
           </label>
           <span v-if="selectedCount > 0" class="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
-            <Check :size="16" />
+            <el-icon :size="16">
+              <Check />
+            </el-icon>
             已选择 {{ selectedCount }} 项
           </span>
         </div>
@@ -252,8 +248,10 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 
         <!-- 空状态 -->
         <div v-else-if="filteredLibraries.length === 0" class="flex flex-col items-center justify-center py-32">
-          <div class="mb-4 rounded-full bg-gray-100 p-6 dark:bg-gray-800">
-            <Folder :size="48" class="text-gray-400 dark:text-gray-600" />
+          <div class="mb-4 h-24 w-24 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+            <el-icon :size="48" class="text-gray-400 dark:text-gray-600">
+              <Folder />
+            </el-icon>
           </div>
           <p class="text-lg text-gray-600 font-medium dark:text-gray-400">
             {{ searchKeyword ? '未找到匹配的项目' : '没有发现未入库的游戏' }}
@@ -287,114 +285,15 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 
           <!-- 列表项 -->
           <div class="divide-y divide-gray-100 dark:divide-gray-800">
-            <div
+            <LibraryRow
               v-for="item in filteredLibraries"
               :key="item.path"
-              class="group flex items-center gap-4 px-6 py-4 transition-all hover:bg-blue-50/50 dark:hover:bg-blue-900/10"
-              :class="{ 'bg-blue-50/30 dark:bg-blue-900/20': selectedItems.has(item.path) }"
-            >
-              <!-- 选择框 -->
-              <div class="w-10">
-                <input
-                  type="checkbox"
-                  :checked="selectedItems.has(item.path)"
-                  class="h-4 w-4 border-gray-300 rounded text-blue-600 dark:border-gray-600 dark:bg-gray-800 focus:ring-blue-500"
-                  @change="toggleItem(item.path)"
-                >
-              </div>
-
-              <!-- 游戏图标/封面占位 -->
-              <div class="flex flex-1 items-center gap-4">
-                <div class="h-12 w-12 flex shrink-0 items-center justify-center rounded-lg from-gray-100 to-gray-200 bg-gradient-to-br dark:from-gray-800 dark:to-gray-700">
-                  <Folder :size="20" class="text-gray-500 dark:text-gray-400" />
-                </div>
-                <div>
-                  <h3 class="text-gray-900 font-semibold dark:text-white">
-                    {{ getName(item.path) }}
-                  </h3>
-                  <p class="text-xs text-gray-400 font-mono">
-                    {{ item.path }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- 文件数量 -->
-              <div class="w-48 text-center">
-                <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 font-medium dark:bg-gray-800 dark:text-gray-400">
-                  <Document :size="12" />
-                  {{ item.child?.length || 0 }} 个文件
-                </span>
-              </div>
-
-              <!-- 路径 -->
-              <div class="w-48 text-center">
-                <span class="text-xs text-gray-500 dark:text-gray-400">
-                  {{ selectedGameLibrary }}
-                </span>
-              </div>
-
-              <!-- 状态 -->
-              <div class="w-32 text-center">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-400">
-                  <Clock :size="12" />
-                  未入库
-                </span>
-              </div>
-
-              <!-- 操作 -->
-              <div class="w-40 flex justify-end gap-2">
-                <!-- 展开文件 -->
-                <el-button
-                  v-if="item.child && item.child.length > 0"
-                  size="small"
-                  text
-                  @click="toggleExpand(item.path)"
-                >
-                  <el-icon class="transition-transform" :class="{ 'rotate-180': expandedItems[item.path] }">
-                    <ArrowDown :size="16" />
-                  </el-icon>
-                </el-button>
-
-                <!-- 刮削按钮 -->
-                <el-button type="primary" size="small" @click="goToScrape(getName(item.path), item.path)">
-                  <Search :size="14" />
-                  刮削
-                </el-button>
-              </div>
-            </div>
-
-            <!-- 展开的文件列表 -->
-            <div v-show="expandedItems[item.path]" class="border-t border-gray-100 bg-gray-50/50 dark:border-gray-800 dark:bg-gray-900/30">
-              <div class="px-6 py-2">
-                <div class="grid gap-1">
-                  <div
-                    v-for="file in item.child"
-                    :key="file.path"
-                    class="flex items-center justify-between rounded-lg px-4 py-2 transition hover:bg-white dark:hover:bg-gray-800"
-                  >
-                    <div class="flex items-center gap-3">
-                      <el-icon v-if="file.is_dir" class="text-yellow-500">
-                        <Folder :size="16" />
-                      </el-icon>
-                      <el-icon v-else class="text-gray-400">
-                        <Document :size="16" />
-                      </el-icon>
-                      <span class="text-sm text-gray-700 dark:text-gray-300">
-                        {{ getName(file.path) }}
-                      </span>
-                    </div>
-                    <el-button
-                      type="primary"
-                      link
-                      size="small"
-                      @click="goToScrape(getName(file.path), item.path)"
-                    >
-                      刮削此文件
-                    </el-button>
-                  </div>
-                </div>
-              </div>
-            </div>
+              :item="item"
+              :library="selectedGameLibrary"
+              :selected="selectedItems.has(item.path)"
+              @toggle-select="toggleItem"
+              @scrape="goToScrape"
+            />
           </div>
         </div>
 
@@ -404,7 +303,9 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             共找到 <span class="text-gray-700 font-semibold dark:text-gray-300">{{ filteredLibraries.length }}</span> 个未入库的游戏
           </span>
           <div class="flex items-center gap-2 text-gray-400">
-            <Star :size="14" />
+            <el-icon :size="14">
+              <Star />
+            </el-icon>
             <span>支持批量刮削</span>
           </div>
         </div>
@@ -412,6 +313,65 @@ watch(() => selectedGameLibrary.value, (newVal) => {
     </div>
   </div>
 </template>
+
+<style>
+/* 库选择下拉：柔和的展开动画 + 与页面一致的圆角样式（popper 挂载到 body，需全局样式） */
+.library-select-popper.el-zoom-in-top-enter-active,
+.library-select-popper.el-zoom-in-top-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center top;
+}
+
+.library-select-popper.el-zoom-in-top-enter-from,
+.library-select-popper.el-zoom-in-top-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+
+.library-select-popper.el-popper {
+  border-radius: 0.75rem;
+  border-color: theme('colors.gray.200');
+  box-shadow:
+    0 12px 32px -8px rgb(15 23 42 / 18%),
+    0 2px 8px -2px rgb(15 23 42 / 8%);
+}
+
+.dark .library-select-popper.el-popper {
+  border-color: theme('colors.gray.700');
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 50%);
+}
+
+.library-select-popper .el-select-dropdown__list {
+  padding: 4px;
+}
+
+.library-select-popper .el-select-dropdown__item {
+  max-width: 420px;
+  height: auto;
+  padding: 8px 32px 8px 12px;
+  border-radius: 0.5rem;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.library-select-popper .el-select-dropdown__item.is-hovering {
+  background-color: theme('colors.gray.100');
+}
+
+.library-select-popper .el-select-dropdown__item.is-selected {
+  background-color: theme('colors.blue.50');
+}
+
+.dark .library-select-popper .el-select-dropdown__item.is-hovering {
+  background-color: theme('colors.gray.700');
+}
+
+.dark .library-select-popper .el-select-dropdown__item.is-selected {
+  background-color: rgb(30 58 138 / 30%);
+}
+</style>
 
 <style scoped>
 :deep(.el-select__wrapper) {

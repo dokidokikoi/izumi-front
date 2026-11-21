@@ -606,7 +606,7 @@ function appendLink() {
   createGame.value.links.push({
     name: '',
     url: '',
-    type: '',
+    type: 'source',
   })
 }
 function removeLink(index: number) {

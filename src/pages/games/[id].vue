@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Character, GameInstance } from '~/types'
+import type { LinkTypeKey } from '~/config/link'
+import type { Character, GameInstance, Link, Tag } from '~/types'
 import {
   ArrowDown,
   ArrowRight,
   Close,
-  Connection,
   Delete,
   Document,
   Edit,
@@ -15,6 +15,7 @@ import { useRoute } from 'vue-router'
 import { gameApi } from '~/apis/game'
 import { useGameDetail } from '~/composables/useGameDetail'
 import { languageEnum, platformEnum } from '~/config/enum'
+import { linkTypeEnum, linkTypeOrder, linkTypeVisual, normalizeLinkType } from '~/config/link'
 import { imageUrl } from '~/utils/image'
 
 const route = useRoute()
@@ -31,8 +32,6 @@ const {
   categories,
   brands,
   tags,
-  platforms,
-  languages,
   getGame,
   getIns,
 } = useGameDetail(gameId)
@@ -54,6 +53,53 @@ const showStaffEdit = ref(false)
 function goto(path: string) {
   const { href } = router.resolve(path)
   window.open(href, '_blank')
+}
+
+// 标签匹配 ETag 后同步本地数据（标签 id 不变，名称/命名空间可能变化）
+function onTagMatched(tag: Pick<Tag, 'id' | 'ns' | 'key' | 'name' | 'intro'>) {
+  const apply = (t: Tag) => {
+    if (t.id === tag.id)
+      Object.assign(t, tag)
+  }
+  game.value.tags?.forEach(apply)
+  editGame.value.tags?.forEach(apply)
+  tags.value.forEach(apply)
+}
+
+// --- 相关链接按 type 分组 ---
+const groupedLinks = computed(() => {
+  const buckets = new Map<LinkTypeKey, Link[]>()
+  for (const link of game.value.links ?? []) {
+    const type = normalizeLinkType(link.type)
+    const bucket = buckets.get(type)
+    if (bucket)
+      bucket.push(link)
+    else
+      buckets.set(type, [link])
+  }
+
+  return linkTypeOrder
+    .map(type => ({
+      type,
+      label: linkTypeEnum[type],
+      visual: linkTypeVisual[type],
+      links: buckets.get(type) ?? [],
+    }))
+    .filter(group => group.links.length > 0)
+})
+
+function addLink() {
+  if (!editGame.value.links)
+    editGame.value.links = []
+  editGame.value.links.push({ name: '', url: '', type: 'source' })
+}
+
+function removeLink(index: number) {
+  editGame.value.links?.splice(index, 1)
+}
+
+function updateLinkType(link: Link, value: unknown) {
+  link.type = typeof value === 'string' ? value : ''
 }
 
 function getUploadUrl() {
@@ -158,19 +204,35 @@ function rmImage(img: string) {
     <div class="relative z-10 mx-auto max-w-6xl w-full px-4 md:px-8">
       <!-- 紧凑信息横条（替代侧边栏） -->
       <GameMetaBar
-        v-model:edit-game="editGame" v-model:edit-game-ins="editGameIns"
-        :game="game" :game-ins="gameIns"
-        :show-edit="gameStore.showEdit" :brands="brands" :categories="categories"
-        :platforms="platforms" :languages="languages"
-        @goto="goto" @add-ins="showAddGameIns = true"
+        v-model:edit-game="editGame"
+        :game="game"
+        :show-edit="gameStore.showEdit"
+        @goto="goto"
       />
 
       <!-- 核心内容：全宽布局,统一 8 单位垂直节奏 -->
       <div class="flex-1 space-y-8">
-        <!-- 1. 标签云 (带折叠功能) -->
-        <GameTagCloud v-model:edit-game="editGame" v-model:tags="tags" :game="game" :show-edit="gameStore.showEdit" @goto="goto" />
+        <!-- 1. 品牌 / 分类元信息 -->
+        <GameMetaCard
+          v-model:edit-game="editGame"
+          :game="game" :show-edit="gameStore.showEdit"
+          :brands="brands" :categories="categories"
+          class="mt-4"
+          @goto="goto"
+        />
 
-        <!-- 2. 简介 (带折叠) -->
+        <!-- 2. 游戏版本 -->
+        <GameVersionCard
+          v-model:edit-game-ins="editGameIns"
+          :game-ins="gameIns"
+          :show-edit="gameStore.showEdit"
+          @add-ins="showAddGameIns = true"
+        />
+
+        <!-- 3. 标签云 (带折叠功能) -->
+        <GameTagCloud v-model:edit-game="editGame" v-model:tags="tags" :game="game" :show-edit="gameStore.showEdit" @goto="goto" @tag-matched="onTagMatched" />
+
+        <!-- 4. 简介 (带折叠) -->
         <div class="relative overflow-hidden rounded-2xl bg-white/80 p-8 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
           <div class="mb-4 flex items-center gap-3">
             <div class="rounded-lg from-blue-500 to-indigo-500 bg-gradient-to-br p-2">
@@ -205,7 +267,7 @@ function rmImage(img: string) {
           <el-input v-else v-model="editGame.story" type="textarea" :rows="14" placeholder="输入简介..." />
         </div>
 
-        <!-- 3. Tabs 导航与内容 -->
+        <!-- 5. Tabs 导航与内容 -->
         <div>
           <!-- Sticky Tab Header(胶囊式) -->
           <div class="sticky top-0 z-20 border-b border-gray-200/60 bg-white/75 py-3 backdrop-blur-md dark:border-gray-700/50 dark:bg-gray-900/75">
@@ -328,33 +390,90 @@ function rmImage(img: string) {
             </div>
 
             <!-- 相关链接 Tab -->
-            <div v-show="activeTab === '相关链接'" class="animate-fade-in rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
-              <div v-if="!gameStore.showEdit" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div v-show="activeTab === '相关链接'" class="animate-fade-in">
+              <template v-if="!gameStore.showEdit">
                 <!-- 空状态 -->
-                <div v-if="!game.links?.length" class="col-span-full flex flex-col items-center justify-center border border-gray-200 rounded-2xl border-dashed py-16 text-gray-300 dark:border-gray-700 dark:text-gray-600">
+                <div v-if="!game.links?.length" class="flex flex-col items-center justify-center border border-gray-200 rounded-2xl border-dashed bg-white/80 py-16 text-gray-300 shadow-sm backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-600">
                   <div i="carbon-link" class="mb-3 h-12 w-12" />
                   <span class="text-sm">暂无相关链接</span>
                 </div>
-                <a v-for="link in game.links" :key="link.url" :href="link.url" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-4 border border-gray-200 rounded-xl p-4 transition-all dark:border-gray-700 hover:border-blue-400 hover:shadow-blue-500/10 hover:shadow-lg">
-                  <div class="rounded-xl from-blue-500 to-indigo-500 bg-gradient-to-br p-3 text-white shadow-md transition-transform group-hover:scale-110">
-                    <el-icon :size="22"><Connection /></el-icon>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="text-left text-gray-900 font-bold transition-colors dark:text-white group-hover:text-blue-600">{{ link.name }}</div>
-                    <div class="max-w-[200px] truncate text-left text-xs text-gray-400">{{ link.url }}</div>
-                  </div>
-                  <el-icon class="text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-blue-400">
-                    <ArrowRight />
-                  </el-icon>
-                </a>
-              </div>
-              <div v-else>
-                <div v-for="(l, i) in editGame.links" :key="i" class="mb-3 flex gap-3">
-                  <el-input v-model="l.name" placeholder="名称" class="flex-1" />
-                  <el-input v-model="l.url" placeholder="URL" class="flex-[2]" />
-                  <el-button type="danger" :icon="Delete" circle @click="editGame.links?.splice(i, 1)" />
+
+                <!-- 按类型分组 -->
+                <div v-else class="space-y-6">
+                  <section
+                    v-for="group in groupedLinks"
+                    :key="group.type"
+                    class="rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60"
+                    :aria-labelledby="`links-${group.type}`"
+                  >
+                    <!-- 分组标题：图标 + 名称 + 数量 -->
+                    <div class="mb-4 flex items-center gap-3">
+                      <div class="rounded-lg bg-gradient-to-br p-2" :class="group.visual.iconBg">
+                        <el-icon :size="18" class="text-white">
+                          <component :is="group.visual.icon" />
+                        </el-icon>
+                      </div>
+                      <h4 :id="`links-${group.type}`" class="text-sm text-gray-400 font-bold tracking-wider uppercase dark:text-gray-500">
+                        {{ group.label }}
+                      </h4>
+                      <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 font-semibold dark:bg-gray-700 dark:text-gray-300">
+                        {{ group.links.length }}
+                      </span>
+                      <div class="h-px flex-1 from-gray-200 to-transparent bg-gradient-to-r dark:from-gray-700" />
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <a
+                        v-for="(link, idx) in group.links"
+                        :key="`${link.url}-${idx}`"
+                        :href="link.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group flex items-center gap-4 border border-gray-200 rounded-xl p-4 transition-all dark:border-gray-700 hover:border-blue-400 hover:shadow-blue-500/10 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-blue-500"
+                      >
+                        <div class="rounded-xl bg-gradient-to-br p-3 text-white shadow-md transition-transform group-hover:scale-110" :class="group.visual.iconBg">
+                          <el-icon :size="22">
+                            <component :is="group.visual.icon" />
+                          </el-icon>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-left text-gray-900 font-bold transition-colors dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                            {{ link.name || link.url || '未命名链接' }}
+                          </div>
+                          <div class="max-w-[200px] truncate text-left text-xs text-gray-400">
+                            {{ link.url }}
+                          </div>
+                        </div>
+                        <el-icon class="text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-blue-400">
+                          <ArrowRight />
+                        </el-icon>
+                      </a>
+                    </div>
+                  </section>
                 </div>
-                <el-button type="primary" plain :icon="Plus" class="w-full rounded-xl" @click="() => { if (!editGame.links) editGame.links = []; editGame.links.push({ name: '', url: '', type: '' }) }">
+              </template>
+
+              <!-- 编辑态：平铺列表 + 类型选择器 -->
+              <div v-else class="rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
+                <div
+                  v-for="(link, index) in editGame.links"
+                  :key="index"
+                  class="mb-3 flex flex-col gap-2 border border-gray-200/70 rounded-xl p-2 sm:flex-row sm:items-center dark:border-gray-700/60"
+                >
+                  <el-select
+                    :model-value="normalizeLinkType(link.type)"
+                    size="small"
+                    aria-label="链接类型"
+                    class="w-full shrink-0 sm:w-28"
+                    @update:model-value="updateLinkType(link, $event)"
+                  >
+                    <el-option v-for="key in linkTypeOrder" :key="key" :label="linkTypeEnum[key]" :value="key" />
+                  </el-select>
+                  <el-input v-model="link.name" placeholder="名称" class="flex-1" />
+                  <el-input v-model="link.url" placeholder="URL" class="flex-[2]" />
+                  <el-button type="danger" :icon="Delete" circle aria-label="删除链接" @click="removeLink(index)" />
+                </div>
+                <el-button type="primary" plain :icon="Plus" class="w-full rounded-xl" @click="addLink">
                   添加链接
                 </el-button>
               </div>
@@ -563,6 +682,16 @@ function rmImage(img: string) {
 
 :deep(.el-button--primary.is-plain:hover) {
   background: theme('colors.blue.50');
+}
+
+/* 实心危险按钮：@unocss/reset 会把 button 背景重置为透明，这里补回 */
+:deep(.el-button--danger:not(.is-link):not(.is-text):not(.is-plain)) {
+  background-color: var(--el-button-bg-color);
+}
+
+:deep(.el-button--danger:not(.is-link):not(.is-text):not(.is-plain):hover) {
+  background-color: var(--el-button-hover-bg-color);
+  border-color: var(--el-button-hover-border-color);
 }
 
 :deep(.el-image-viewer__wrapper) {

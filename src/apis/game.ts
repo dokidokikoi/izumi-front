@@ -133,7 +133,12 @@ export const tagApi = {
     return request.patch(`/tags`, data)
   },
   sync() {
-    return request.post(`/tags/ehtag/sync`)
+    // 后端会从 GitHub 拉取标签库，耗时可能超过默认 10s
+    return request.post<{ created: number, updated: number, total: number }>(
+      `/tags/ehtag/sync`,
+      undefined,
+      { timeout: 120000 },
+    )
   },
   getDecided() {
     return request.get(`/tags/decided`)
@@ -141,8 +146,8 @@ export const tagApi = {
   getETag(ns: string, keyword: string) {
     return request.get(`/tags/ehtag?ns=${ns}&keyword=${keyword}`)
   },
-  patchDecided(data: Tag) {
-    return request.post(`/tags/decided`, data)
+  patchDecided(data: { tag: string, ns: string, key: string }) {
+    return request.patch(`/tags/decided`, data)
   },
 }
 

@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { Tag } from '~/types'
-import { CircleCheckFilled, CirclePlus, Delete, EditPen, Link, Search } from '@element-plus/icons-vue'
+import { CircleCheckFilled, CirclePlus, Delete, EditPen, Link, Refresh, Search } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { tagApi } from '~/apis/game'
+import { ETAG_NS_OPTIONS } from '~/config/etag'
 
 // --- 列表数据 ---
 const tags = ref<Tag[]>([])
 const loading = ref(false)
 
 // --- 筛选 + 分页(服务端) ---
-const ETAG_NS_OPTIONS = ['artist', 'group', 'parody', 'character', 'female', 'male', 'mixed', 'other', 'language', 'reclass']
-const filterNs = ref('')
+const filterNs = ref('reclass')
 const filterKey = ref('')
 const PAGE_SIZE = 20
 const page = ref(1)
@@ -40,6 +40,22 @@ watch([filterNs, filterKey], () => {
 watch(page, getTags)
 
 onMounted(getTags)
+
+// --- 同步 ETag(拉取 EhTagTranslation 标签库) ---
+const syncing = ref(false)
+
+function syncETag() {
+  syncing.value = true
+  tagApi.sync().then((res) => {
+    const { created = 0, updated = 0, total = 0 } = res.data || {}
+    ElMessage.success(`ETag 同步完成：新增 ${created}，更新 ${updated}，共 ${total} 条`)
+  }).catch((err) => {
+    if (err?.isAxiosError)
+      ElMessage.error('ETag 同步失败，请稍后重试')
+  }).finally(() => {
+    syncing.value = false
+  })
+}
 
 // --- 新增 ---
 const showCreate = ref(false)
@@ -118,67 +134,16 @@ function removeTag(tag: Tag) {
 }
 
 // --- ETag 匹配(标签统一化) ---
-// 对应后端 /tags/ehtag 返回结构
-interface ETagCandidate {
-  id: number
-  ns: string
-  key: string // 原始标签值(英文)
-  name: string // 翻译名
-  intro: string
-  lang: string
-  created_at: string
-  updated_at: string
-}
-
 const showMatch = ref(false)
 const matchTag = ref<Tag | null>(null) // 当前正在匹配的标签
-const matchResults = ref<ETagCandidate[]>([])
-const matchLoading = ref(false)
 
-// 搜索条件:命名空间和 key 均可修改
-const matchNs = ref('')
-const matchKey = ref('')
-
-function startMatch(tag: Tag) {
+function openMatch(tag: Tag) {
   matchTag.value = tag
-  matchNs.value = tag.ns
-  matchKey.value = tag.key || tag.name
-  matchResults.value = []
   showMatch.value = true
-  searchETag()
 }
 
-function searchETag() {
-  matchLoading.value = true
-  tagApi.getETag(matchNs.value.trim(), matchKey.value.trim()).then((res) => {
-    matchResults.value = (res.data as ETagCandidate[]) || []
-  }).finally(() => {
-    matchLoading.value = false
-  })
-}
-
-// 候选项展示名:优先翻译名,其次原始 key
-function candidateName(c: ETagCandidate) {
-  return c.name || c.key || '-'
-}
-
-function confirmMatch(c: ETagCandidate) {
-  if (!matchTag.value)
-    return
-  ElMessageBox.confirm(
-    `将「${matchTag.value.name}」统一为「${candidateName(c)}」吗?`,
-    '确认匹配',
-    { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' },
-  ).then(() => {
-    tagApi.patchDecided({
-      ...matchTag.value!,
-      name: candidateName(c),
-    }).then(() => {
-      ElMessage.success('已保存统一标签')
-      showMatch.value = false
-      getTags()
-    })
-  }).catch(() => {})
+function onMatched() {
+  getTags()
 }
 </script>
 
@@ -194,14 +159,23 @@ function confirmMatch(c: ETagCandidate) {
           共 {{ total }} 个标签
         </p>
       </div>
-      <el-button
-        type="primary"
-        :icon="CirclePlus"
-        class="rounded-xl shadow-blue-500/25 shadow-lg"
-        @click="showCreate = true"
-      >
-        新建标签
-      </el-button>
+      <div class="flex items-center gap-2">
+        <el-button
+          :icon="Refresh"
+          :loading="syncing"
+          @click="syncETag"
+        >
+          同步 ETag
+        </el-button>
+        <el-button
+          type="primary"
+          :icon="CirclePlus"
+          class="rounded-xl shadow-blue-500/25 shadow-lg"
+          @click="showCreate = true"
+        >
+          新建标签
+        </el-button>
+      </div>
     </div>
 
     <!-- 筛选栏 -->
@@ -301,7 +275,7 @@ function confirmMatch(c: ETagCandidate) {
               </el-button>
             </template>
             <template v-else>
-              <el-button size="small" type="primary" link :icon="Link" @click="startMatch(row)">
+              <el-button size="small" type="primary" link :icon="Link" @click="openMatch(row)">
                 匹配
               </el-button>
               <el-button size="small" type="primary" link :icon="EditPen" @click="startEdit(row)">
@@ -359,63 +333,21 @@ function confirmMatch(c: ETagCandidate) {
     </el-dialog>
 
     <!-- ETag 匹配弹窗(标签统一化) -->
-    <el-dialog
-      v-model="showMatch"
-      :title="`匹配 ETag - ${matchTag?.name || ''}`"
-      width="560px"
-      top="8vh"
-    >
-      <!-- 搜索条件:命名空间 + key 均可修改 -->
-      <div class="mb-4 flex gap-2">
-        <el-select
-          v-model="matchNs"
-          filterable
-          allow-create
-          default-first-option
-          placeholder="命名空间"
-          class="w-36 shrink-0"
-        >
-          <el-option v-for="ns in ETAG_NS_OPTIONS" :key="ns" :label="ns" :value="ns" />
-        </el-select>
-        <el-input
-          v-model="matchKey"
-          placeholder="key / 关键词"
-          clearable
-          @keyup.enter="searchETag"
-        />
-        <el-button type="primary" :icon="Search" :loading="matchLoading" @click="searchETag">
-          搜索
-        </el-button>
-      </div>
-
-      <!-- 候选列表 -->
-      <div v-loading="matchLoading" class="max-h-[50vh] overflow-y-auto pr-1 space-y-2">
-        <button
-          v-for="(c, idx) in matchResults"
-          :key="idx"
-          class="w-full cursor-pointer border border-gray-200 rounded-xl bg-white p-3 text-left transition-all dark:border-gray-700 hover:border-blue-400 dark:bg-gray-800 hover:shadow-md dark:hover:border-blue-500"
-          @click="confirmMatch(c)"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-gray-800 font-semibold dark:text-gray-100">{{ candidateName(c) }}</span>
-            <el-tag v-if="c.ns" size="small" type="info">
-              {{ c.ns }}
-            </el-tag>
-          </div>
-          <div v-if="c.key && c.key !== candidateName(c)" class="mt-1 truncate text-xs text-gray-400">
-            原始值:{{ c.key }}
-          </div>
-          <p v-if="c.intro" class="line-clamp-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {{ c.intro }}
-          </p>
-        </button>
-
-        <!-- 空状态 -->
-        <div v-if="!matchLoading && !matchResults.length" class="flex flex-col items-center py-10 text-gray-300 dark:text-gray-600">
-          <div i="carbon-search-location" class="mb-3 h-10 w-10" />
-          <span class="text-sm">没有搜索结果,换个关键词试试</span>
-        </div>
-      </div>
-    </el-dialog>
+    <TagMatchDialog v-model:visible="showMatch" :tag="matchTag" @matched="onMatched" />
   </div>
 </template>
+
+<style scoped>
+/* @unocss/reset 的 button[type="button"] 背景规则与 .el-button 同特异度且更靠后，
+   会把实心主按钮背景重置为透明；这里补回与项目其他页面一致的渐变样式。 */
+:deep(.el-button--primary:not(.is-link):not(.is-text)) {
+  border: none;
+  background: linear-gradient(135deg, theme('colors.blue.500'), theme('colors.indigo.500'));
+}
+
+:deep(.el-button--primary:not(.is-link):not(.is-text):hover) {
+  background: linear-gradient(135deg, theme('colors.blue.600'), theme('colors.indigo.600'));
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  transform: translateY(-1px);
+}
+</style>

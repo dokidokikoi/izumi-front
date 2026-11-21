@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Game, Tag } from '~/types'
-import { Close, More, Plus } from '@element-plus/icons-vue'
+import { Close, Link, More, Plus } from '@element-plus/icons-vue'
 import { tagApi } from '~/apis/game'
 
 defineProps<{
@@ -10,6 +10,7 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'goto', path: string): void
+  (e: 'tagMatched', tag: Pick<Tag, 'id' | 'ns' | 'key' | 'name' | 'intro'>): void
 }>()
 // v-model 双向绑定:与父组件共享同一引用,嵌套字段就地修改
 const editGame = defineModel<Partial<Game>>('editGame', { required: true })
@@ -45,6 +46,19 @@ function appendTag(t: string | undefined) {
   })
 }
 
+// --- ETag 匹配 ---
+const showMatch = ref(false)
+const matchTag = ref<Tag | null>(null)
+
+function startMatch(tag: Tag) {
+  matchTag.value = tag
+  showMatch.value = true
+}
+
+function onMatched(tag: Pick<Tag, 'id' | 'ns' | 'key' | 'name' | 'intro'>) {
+  emit('tagMatched', tag)
+}
+
 watch(createTagID, (newVal) => {
   if (newVal) {
     if (!editGame.value.tags)
@@ -70,6 +84,14 @@ watch(createTagID, (newVal) => {
         @click="emit('goto', `/games?tags=${tag.id}`)"
       >
         <span class="opacity-80">#</span>{{ tag.name }}
+        <el-icon
+          class="ml-0.5 transition-opacity hover:text-blue-500"
+          :class="showEdit ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'"
+          title="匹配 ETag"
+          @click.stop="startMatch(tag)"
+        >
+          <Link />
+        </el-icon>
         <el-icon v-if="showEdit" class="ml-0.5 opacity-60 transition-opacity group-hover:text-red-500 group-hover:opacity-100" @click.stop="removeTag(tag.name)">
           <Close />
         </el-icon>
@@ -95,4 +117,6 @@ watch(createTagID, (newVal) => {
       </div>
     </div>
   </div>
+
+  <TagMatchDialog v-model:visible="showMatch" :tag="matchTag" @matched="onMatched" />
 </template>
