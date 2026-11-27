@@ -112,7 +112,7 @@ const model = defineModel<boolean>({ required: true })
               H (臀围)
             </div>
             <div class="font-medium">
-              {{ character.personal_info?.hip || '-' }}
+              {{ character.personal_info?.hips || '-' }}
             </div>
           </div>
         </div>
