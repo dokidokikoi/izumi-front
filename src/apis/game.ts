@@ -42,6 +42,10 @@ export const gameApi = {
   downloadAll() {
     return request.post(`/game/download/all`)
   },
+  // 扫描全部游戏库并导入游戏信息（后台任务，扫描大库可能较慢）
+  loadAll() {
+    return request.post(`/game/load/all`, undefined, { timeout: 120000 })
+  },
   createGameIns(data: Partial<GameInstance>) {
     return request.post('/game/ins', data)
   },

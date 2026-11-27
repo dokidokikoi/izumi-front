@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Brand, Category, Game, GameListReq, Series, Tag } from '~/types'
-import { RefreshLeft, Search } from '@element-plus/icons-vue'
+import { RefreshLeft, Search, Upload } from '@element-plus/icons-vue'
 import { useDebounceFn } from '@vueuse/core'
+import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { brandApi, categoryApi, gameApi, seriesApi, tagApi } from '~/apis/game'
@@ -200,6 +201,26 @@ const hasActiveFilters = computed(() => {
   return !!(filters.category || filters.series || filters.brand || filters.tags?.length)
 })
 
+// --- 6. 从本地游戏库导入游戏信息 ---
+const importing = ref(false)
+
+function importAllGames() {
+  if (importing.value)
+    return
+  importing.value = true
+  gameApi.loadAll()
+    .then(() => {
+      ElMessage.success('导入任务已提交，完成后可在任务中心查看进度')
+    })
+    .catch((err) => {
+      if (err?.isAxiosError)
+        ElMessage.error('导入失败，请稍后重试')
+    })
+    .finally(() => {
+      importing.value = false
+    })
+}
+
 function go(id: number) {
   const { href } = router.resolve(`/games/${id}`)
   window.open(href, '_blank')
@@ -316,6 +337,18 @@ function go(id: number) {
 
     <!-- 2. 列表主体 -->
     <div class="mx-auto max-w-[1920px] px-4 py-8 lg:px-8 lg:py-10 sm:px-6 sm:py-6">
+      <!-- 操作栏 -->
+      <div class="mb-5 flex justify-end">
+        <el-button
+          type="primary"
+          :icon="Upload"
+          :loading="importing"
+          @click="importAllGames"
+        >
+          导入游戏信息
+        </el-button>
+      </div>
+
       <!-- 骨架屏 (Loading Skeleton) -->
       <transition name="fade" mode="out-in">
         <div v-if="isInitialLoad" key="skeleton" class="grid grid-cols-2 gap-4 2xl:grid-cols-6 lg:grid-cols-4 md:grid-cols-3 xl:grid-cols-5 2xl:gap-5 sm:gap-5">

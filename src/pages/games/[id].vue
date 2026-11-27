@@ -341,11 +341,14 @@ function rmImage(img: string) {
                     :src="imageUrl(img)"
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     fit="cover"
+                    hide-on-click-modal
+                    preview-teleported
                     :preview-src-list="(gameStore.showEdit ? editGame.images : game.images)?.map(u => imageUrl(u))"
                     :initial-index="i"
                     loading="lazy"
                   />
-                  <div class="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
+                  <!-- 悬停遮罩：不拦截点击,保证 el-image 预览可正常打开 -->
+                  <div class="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
                   <button
                     v-if="gameStore.showEdit"
                     class="absolute right-2 top-2 h-8 w-8 flex items-center justify-center rounded-full bg-white/90 opacity-0 shadow-lg transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white group-hover:opacity-100"

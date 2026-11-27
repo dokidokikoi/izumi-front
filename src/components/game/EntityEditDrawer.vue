@@ -179,20 +179,42 @@ function rmImage(image: string) {
               @success="handleImageUploadSuccess"
             />
             <div
-              v-for="image in entity.images"
+              v-for="(image, idx) in entity.images"
               :key="image"
-              relative
+              class="group relative mr-1 h-40 w-34"
             >
-              <button class="z-10 flex items-center rounded-full bg-red-500 p1" absolute right--1 top--1 @click="rmImage(image)">
+              <div class="relative h-full w-full overflow-hidden rounded">
+                <el-image
+                  fit="cover"
+                  :src="imageUrl(image)"
+                  class="h-full w-full"
+                  hide-on-click-modal
+                  :preview-src-list="entity.images?.map((img) => imageUrl(img))"
+                  :initial-index="idx"
+                  alt=""
+                />
+                <!-- 当前封面标记 -->
+                <span
+                  v-if="entity.cover === image"
+                  class="pointer-events-none absolute left-1 top-1 z-10 rounded-full bg-blue-500/90 px-2 py-0.5 text-xs text-white shadow"
+                >
+                  封面
+                </span>
+                <!-- 从图片中选择封面 -->
+                <button
+                  v-else
+                  class="absolute inset-x-0 bottom-0 z-10 flex translate-y-full items-center justify-center gap-1 bg-black/60 py-1.5 text-xs text-white transition-all duration-200 group-hover:translate-y-0 hover:bg-blue-500/90"
+                  @click.stop="entity.cover = image"
+                >
+                  <el-icon :size="14">
+                    <Camera />
+                  </el-icon>
+                  设为封面
+                </button>
+              </div>
+              <button class="z-20 flex items-center rounded-full bg-red-500 p1" absolute right--1 top--1 @click.stop="rmImage(image)">
                 <div i="carbon-subtract-large" class="h-3 w-3" />
               </button>
-              <el-image
-                fit="cover"
-                :src="imageUrl(image)"
-                class="mr-1 h-40 w-34 rounded object-cover"
-                :preview-src-list="entity.images?.map((img) => imageUrl(img))"
-                alt=""
-              />
             </div>
           </div>
         </el-col>

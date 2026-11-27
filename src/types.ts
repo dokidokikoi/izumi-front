@@ -224,6 +224,7 @@ export interface PathInfo {
   path: string
   is_dir: boolean
   child: PathInfo[]
+  is_scraped: boolean
 }
 
 //

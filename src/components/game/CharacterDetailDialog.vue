@@ -126,6 +126,7 @@ const model = defineModel<boolean>({ required: true })
               v-for="(img, idx) in character.images"
               :key="idx"
               :src="imageUrl(img)"
+              hide-on-click-modal
               :preview-src-list="character.images.map(i => imageUrl(i))"
               :initial-index="idx"
               class="h-24 w-24 flex-shrink-0 cursor-pointer border border-gray-200 rounded-lg object-cover dark:border-gray-700"

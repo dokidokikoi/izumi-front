@@ -2,6 +2,7 @@
 import type { PathInfo } from '~/types'
 import {
   ArrowDown,
+  Checked,
   Clock,
   Document,
   Folder,
@@ -83,11 +84,17 @@ function getName(path: string) {
 
       <!-- 状态 -->
       <div class="w-32 text-center">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-400">
+        <span v-if="!item.is_scraped" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-400">
           <el-icon :size="12">
             <Clock />
           </el-icon>
           未入库
+        </span>
+        <span v-else class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs text-green-700 font-medium dark:bg-green-900/30 dark:text-green-400">
+          <el-icon :size="12">
+            <Checked />
+          </el-icon>
+          已入库
         </span>
       </div>
 
