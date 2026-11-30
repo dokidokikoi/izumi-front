@@ -65,11 +65,11 @@ on(({ event, data }) => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl p-6 pb-24 text-main">
+  <div class="mx-auto max-w-5xl p-4 pb-24 text-main md:p-6">
     <!-- 顶部标题 -->
-    <div class="mb-8 flex items-center justify-between">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h1 class="mb-2 text-3xl text-main font-extrabold">
+        <h1 class="mb-2 text-2xl text-main font-extrabold sm:text-3xl">
           任务中心
         </h1>
         <p class="text-sm text-muted">
@@ -83,10 +83,10 @@ on(({ event, data }) => {
     </div>
 
     <!-- Tabs 切换 -->
-    <div class="mb-6 flex gap-4 border-b border-base">
+    <div class="mb-6 flex flex-wrap gap-x-4 gap-y-1 border-b border-base">
       <button
         v-for="tab in ['all', 'download', 'load', 'scrap']" :key="tab"
-        class="pb-2 text-sm capitalize transition-colors"
+        class="py-2 text-sm capitalize transition-colors"
         :class="activeTab === tab ? 'border-b-2 border-primary text-primary font-medium' : 'text-muted hover:text-hover'"
         @click="(activeTab = tab as any)"
       >
@@ -103,7 +103,7 @@ on(({ event, data }) => {
       <div
         v-for="task in filteredTasks"
         :key="task.id"
-        class="group relative overflow-hidden border border-base rounded-2xl bg-card p-5 shadow-sm transition-all duration-300 hover:shadow-slate-200/50 hover:shadow-xl hover:-translate-y-1 dark:hover:shadow-black/30"
+        class="group relative overflow-hidden border border-base rounded-2xl bg-card p-4 shadow-sm transition-all duration-300 sm:p-5 hover:shadow-slate-200/50 hover:shadow-xl hover:-translate-y-1 dark:hover:shadow-black/30"
       >
         <!-- 卡片内容布局 -->
         <div class="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -117,8 +117,8 @@ on(({ event, data }) => {
 
           <!-- 2. 信息区域 -->
           <div class="min-w-0 flex-1">
-            <div class="flex items-start justify-between">
-              <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
                 <h3 class="truncate text-base text-slate-800 font-bold dark:text-slate-100">
                   {{ task.param.name }}
                 </h3>
@@ -167,9 +167,9 @@ on(({ event, data }) => {
         </div>
 
         <!-- 错误信息 (仅失败显示) -->
-        <div v-if="task.result && task.state === 'failed'" class="mt-3 flex items-center gap-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-500 font-medium dark:bg-rose-900/20">
-          <div class="i-carbon-warning-filled" />
-          {{ task.result }}
+        <div v-if="task.result && task.state === 'failed'" class="mt-3 flex items-start gap-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-500 font-medium dark:bg-rose-900/20">
+          <div class="i-carbon-warning-filled mt-0.5 shrink-0" />
+          <span class="min-w-0 break-words">{{ task.result }}</span>
         </div>
       </div>
     </TransitionGroup>

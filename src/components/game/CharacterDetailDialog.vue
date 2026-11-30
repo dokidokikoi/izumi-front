@@ -13,16 +13,16 @@ const model = defineModel<boolean>({ required: true })
 <template>
   <el-dialog
     v-model="model"
-    width="1000px"
+    width="min(1000px, calc(100vw - 24px))"
     destroy-on-close align-center
     class="overflow-hidden rounded-2xl"
   >
-    <div v-if="character" class="flex flex-col gap-8 -mx-6 -mb-6 -mt-6 md:flex-row">
+    <div v-if="character" class="flex flex-col gap-4 -mx-4 -mb-4 -mt-4 md:flex-row sm:gap-8 md:-mx-6 md:-mb-6 md:-mt-6">
       <!-- 左侧：立绘大图 -->
       <div class="relative w-full flex-shrink-0 bg-gray-100 md:w-80 dark:bg-gray-900">
         <img
           :src="imageUrl(character.cover)"
-          class="h-full min-h-[400px] w-full object-cover md:h-[600px]"
+          class="h-64 w-full object-cover md:h-[600px] sm:h-80"
         >
         <!-- CV 浮层 -->
         <div class="absolute bottom-0 left-0 w-full from-black/80 to-transparent bg-gradient-to-t p-6 pt-20">
@@ -35,11 +35,11 @@ const model = defineModel<boolean>({ required: true })
         </div>
       </div>
       <!-- 右侧：详细信息 -->
-      <div class="max-h-[600px] flex flex-1 flex-col overflow-y-auto py-8 pl-8 pr-8 md:pl-0">
+      <div class="flex flex-1 flex-col overflow-y-auto p-4 md:max-h-[600px] md:py-8 md:pl-0 md:pr-8">
         <!-- 头部：姓名与性别 -->
-        <div class="mb-6 flex items-start justify-between">
-          <div>
-            <h2 class="mb-1 mb-4 text-3xl text-gray-900 font-extrabold dark:text-white">
+        <div class="mb-6 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="mb-1 mb-4 break-words text-2xl text-gray-900 font-extrabold md:text-3xl dark:text-white">
               {{ character.name }}
             </h2>
             <div class="flex flex-wrap gap-2">

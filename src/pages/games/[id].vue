@@ -233,7 +233,7 @@ function rmImage(img: string) {
         <GameTagCloud v-model:edit-game="editGame" v-model:tags="tags" :game="game" :show-edit="gameStore.showEdit" @goto="goto" @tag-matched="onTagMatched" />
 
         <!-- 4. 简介 (带折叠) -->
-        <div class="relative overflow-hidden rounded-2xl bg-white/80 p-8 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
+        <div class="relative overflow-hidden rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:bg-gray-800/60 sm:p-8">
           <div class="mb-4 flex items-center gap-3">
             <div class="rounded-lg from-blue-500 to-indigo-500 bg-gradient-to-br p-2">
               <el-icon :size="20" class="text-white">
@@ -274,7 +274,7 @@ function rmImage(img: string) {
             <div class="no-scrollbar flex gap-2 overflow-x-auto" role="tablist">
               <button
                 v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab"
-                class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-blue-500"
+                class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all sm:py-1.5 focus-visible:outline-2 focus-visible:outline-blue-500"
                 :class="activeTab === tab
                   ? 'from-blue-500 to-indigo-500 bg-gradient-to-r text-white shadow-md shadow-blue-500/25'
                   : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200'"
@@ -351,7 +351,8 @@ function rmImage(img: string) {
                   <div class="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
                   <button
                     v-if="gameStore.showEdit"
-                    class="absolute right-2 top-2 h-8 w-8 flex items-center justify-center rounded-full bg-white/90 opacity-0 shadow-lg transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white group-hover:opacity-100"
+                    class="absolute right-2 top-2 h-9 w-9 flex items-center justify-center rounded-full bg-white/90 opacity-100 shadow-lg transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label="删除图片"
                     @click="rmImage(img)"
                   >
                     <Delete :size="14" />
@@ -381,7 +382,7 @@ function rmImage(img: string) {
                       <div v-if="s.relation.includes(roleName as any)" class="group flex items-center gap-3 rounded-xl from-gray-50 to-gray-100 bg-gradient-to-br px-4 py-2.5 transition-all dark:from-gray-700/50 dark:to-gray-800/50 hover:shadow-md">
                         <el-avatar :size="40" :src="imageUrl(s.cover)" class="ring-2 ring-white dark:ring-gray-700" />
                         <span class="text-sm text-gray-800 font-semibold dark:text-gray-200">{{ s.name }}</span>
-                        <div v-if="gameStore.showEdit" class="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                        <div v-if="gameStore.showEdit" class="flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                           <el-button size="small" type="primary" link :icon="Edit" @click="showStaffEdit = true; editGameStaffIdx = idx" />
                           <el-button size="small" type="danger" link :icon="Close" @click="editGame.staff?.splice(idx, 1)" />
                         </div>
@@ -497,7 +498,7 @@ function rmImage(img: string) {
     </div>
 
     <!-- 弹窗组件 -->
-    <el-dialog v-model="showUpdate" title="更新确认" width="400px" center>
+    <el-dialog v-model="showUpdate" title="更新确认" width="min(400px, calc(100vw - 32px))" center>
       <span class="block py-4 text-center text-lg">确认保存所有修改吗？</span>
       <template #footer>
         <div class="flex justify-center gap-4">
@@ -511,7 +512,7 @@ function rmImage(img: string) {
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showAddGameIns" title="添加游戏资源" width="500px">
+    <el-dialog v-model="showAddGameIns" title="添加游戏资源" width="min(500px, calc(100vw - 32px))">
       <div class="px-2 space-y-4">
         <el-input v-model="createGameIns.path" placeholder="路径">
           <template #prepend>

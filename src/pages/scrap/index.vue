@@ -251,10 +251,10 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 </script>
 
 <template>
-  <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
+  <div class="min-h-full flex flex-col bg-gray-50 md:h-full dark:bg-gray-950">
     <!-- Header -->
-    <div class="border-b border-gray-200 bg-white px-6 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-      <div class="flex items-center gap-6">
+    <div class="border-b border-gray-200 bg-white px-3 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:px-6">
+      <div class="flex flex-wrap items-center gap-3 md:gap-6">
         <!-- Logo / Title -->
         <div class="flex items-center gap-3">
           <div class="rounded-lg from-blue-500 to-indigo-600 bg-gradient-to-br p-2 shadow-lg">
@@ -264,7 +264,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             <h1 class="text-lg text-gray-900 font-bold dark:text-white">
               游戏刮削
             </h1>
-            <p class="text-xs text-gray-500">
+            <p class="hidden text-xs text-gray-500 sm:block">
               TMM 风格单页工作流
             </p>
           </div>
@@ -274,7 +274,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         <el-select
           v-model="selectedGameLibrary"
           placeholder="选择库"
-          class="w-48"
+          class="w-full sm:w-48"
         >
           <template #prefix>
             <el-icon><Folder /></el-icon>
@@ -288,14 +288,14 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           <el-switch v-model="libraryNoScrap" size="small" />
         </div>
 
-        <div class="flex-1" />
+        <div class="hidden flex-1 sm:block" />
       </div>
     </div>
 
     <!-- Main Content -->
-    <div class="flex flex-1 overflow-hidden">
+    <div class="flex flex-1 flex-col md:min-h-0 md:flex-row md:overflow-hidden">
       <!-- Left Panel: Library Browser -->
-      <div class="w-80 flex flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <div class="w-full flex flex-col border-b border-gray-200 bg-white md:w-80 md:border-b-0 md:border-r dark:border-gray-800 dark:bg-gray-900">
         <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
           <h2 class="flex items-center gap-2 text-sm text-gray-800 font-semibold dark:text-white">
             <FolderOpened :size="16" class="text-blue-500" />
@@ -307,7 +307,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </div>
 
         <!-- Library List -->
-        <div class="flex-1 overflow-y-auto">
+        <div class="max-h-60 overflow-y-auto md:max-h-none md:flex-1">
           <div
             v-for="item in filteredLibraries"
             :key="item.path"
@@ -371,18 +371,18 @@ watch(() => selectedGameLibrary.value, (newVal) => {
       </div>
 
       <!-- Middle Panel: Search Results -->
-      <div class="flex flex-1 flex-col bg-gray-50 dark:bg-gray-950">
+      <div class="min-w-0 flex flex-1 flex-col bg-gray-50 dark:bg-gray-950">
         <!-- Search Bar -->
-        <div class="border-b border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-          <div class="flex items-center gap-3">
-            <el-select v-model="searchParam.name" class="w-32" placeholder="源">
+        <div class="border-b border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900 md:p-4">
+          <div class="flex flex-wrap items-center gap-2 md:gap-3">
+            <el-select v-model="searchParam.name" class="w-24 sm:w-32" placeholder="源">
               <el-option v-for="s in scrapers" :key="s.value" :value="s.value" :label="s.label" />
             </el-select>
 
             <el-input
               v-model="searchParam.keyword"
               placeholder="输入游戏名称进行搜索..."
-              class="flex-1"
+              class="min-w-0 flex-1 basis-full sm:basis-auto"
               clearable
               @keyup.enter="handleSearch"
             >
@@ -391,9 +391,9 @@ watch(() => selectedGameLibrary.value, (newVal) => {
               </template>
             </el-input>
 
-            <el-input-number v-model="searchParam.page" :min="1" class="w-20" controls-position="right" />
+            <el-input-number v-model="searchParam.page" :min="1" class="hidden w-24 sm:block" controls-position="right" />
 
-            <el-button type="primary" :loading="loading" @click="handleSearch">
+            <el-button type="primary" class="w-full sm:w-auto" :loading="loading" @click="handleSearch">
               搜索
             </el-button>
           </div>
@@ -426,7 +426,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </div>
 
         <!-- Results Grid -->
-        <div class="flex-1 overflow-y-auto p-4">
+        <div class="min-h-96 flex-1 p-3 md:min-h-0 md:overflow-y-auto md:p-4">
           <!-- Loading -->
           <div v-if="loading" class="h-full flex items-center justify-center">
             <div class="flex flex-col items-center gap-3">
@@ -445,12 +445,12 @@ watch(() => selectedGameLibrary.value, (newVal) => {
               <Search />
             </el-icon>
             <p class="text-sm">
-              {{ selectedItem ? '输入关键词搜索游戏信息' : '从左侧选择一个文件夹开始' }}
+              {{ selectedItem ? '输入关键词搜索游戏信息' : '选择一个文件夹开始' }}
             </p>
           </div>
 
           <!-- Grid -->
-          <div v-else class="grid grid-cols-2 gap-4 lg:grid-cols-5 md:grid-cols-4 xl:grid-cols-6">
+          <div v-else class="grid grid-cols-2 gap-3 lg:grid-cols-5 md:grid-cols-4 sm:grid-cols-3 xl:grid-cols-6 md:gap-4">
             <div
               v-for="g in currentDisplayGames"
               :key="g.url"
@@ -492,7 +492,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
       </div>
 
       <!-- Right Panel: Cart -->
-      <div class="w-72 flex flex-col border-l border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <div class="w-full flex flex-col border-t border-gray-200 bg-white md:w-72 md:border-l md:border-t-0 dark:border-gray-800 dark:bg-gray-900">
         <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
           <h2 class="flex items-center gap-2 text-sm text-gray-800 font-semibold dark:text-white">
             <MagicStick :size="16" class="text-indigo-500" />
@@ -504,7 +504,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </div>
 
         <!-- Selected List -->
-        <div class="flex-1 overflow-y-auto p-3">
+        <div class="p-3 md:flex-1 md:overflow-y-auto">
           <div v-if="selectedGames.length === 0" class="py-8 text-center text-sm text-gray-400">
             点击搜索结果<br>添加到刮削队列
           </div>
@@ -520,12 +520,13 @@ watch(() => selectedGameLibrary.value, (newVal) => {
                 <div class="truncate text-xs text-gray-900 font-medium dark:text-white">
                   {{ g.name }}
                 </div>
-                <div class="text-[10px] text-gray-500">
+                <div class="text-xs text-gray-500">
                   {{ g.scraper_name }}
                 </div>
               </div>
               <button
-                class="rounded p-1 text-gray-400 transition hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800"
+                class="h-9 w-9 flex shrink-0 items-center justify-center rounded text-gray-400 transition hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800"
+                aria-label="移出刮削队列"
                 @click="toggleSelect(g)"
               >
                 <el-icon><Delete :size="14" /></el-icon>

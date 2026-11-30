@@ -80,16 +80,16 @@ function confirmMatch(c: ETagCandidate) {
   <el-dialog
     v-model="visible"
     :title="`匹配 ETag - ${tag?.name || ''}`"
-    width="560px"
+    width="min(560px, calc(100vw - 24px))"
     top="8vh"
   >
     <!-- 搜索条件:命名空间 + key 均可修改 -->
-    <div class="mb-4 flex gap-2">
+    <div class="mb-4 flex flex-col gap-2 sm:flex-row">
       <el-select
         v-model="matchNs"
         filterable
         placeholder="命名空间"
-        class="w-36 shrink-0"
+        class="w-full shrink-0 sm:w-36"
         clearable
       >
         <el-option v-for="ns in ETAG_NS_OPTIONS" :key="ns" :label="ns" :value="ns" />
@@ -100,7 +100,7 @@ function confirmMatch(c: ETagCandidate) {
         clearable
         @keyup.enter="searchETag"
       />
-      <el-button type="primary" :icon="Search" :loading="matchLoading" @click="searchETag">
+      <el-button type="primary" :icon="Search" :loading="matchLoading" class="w-full sm:w-auto" @click="searchETag">
         搜索
       </el-button>
     </div>

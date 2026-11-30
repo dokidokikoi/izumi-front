@@ -190,7 +190,7 @@ export const personApi = {
 
 export const libraryApi = {
   ls(path: string, onlyNoScrap: boolean) {
-    return request.get(`/library?path=${path}&only_no_scrap=${onlyNoScrap}`)
+    return request.get('/library', { params: { path, only_no_scrap: onlyNoScrap } })
   },
 }
 

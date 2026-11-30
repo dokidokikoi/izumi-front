@@ -8,6 +8,12 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AsmrCard: typeof import('./components/asmr/AsmrCard.vue')['default']
+    AsmrFileTree: typeof import('./components/asmr/AsmrFileTree.vue')['default']
+    AsmrImportDialog: typeof import('./components/asmr/AsmrImportDialog.vue')['default']
+    AsmrPlayer: typeof import('./components/asmr/AsmrPlayer.vue')['default']
+    AsmrStaffGroups: typeof import('./components/asmr/AsmrStaffGroups.vue')['default']
+    AsmrWorkPanel: typeof import('./components/asmr/AsmrWorkPanel.vue')['default']
     Card: typeof import('./components/Card.vue')['default']
     CharacterCard: typeof import('./components/game/CharacterCard.vue')['default']
     CharacterDetailDialog: typeof import('./components/game/CharacterDetailDialog.vue')['default']

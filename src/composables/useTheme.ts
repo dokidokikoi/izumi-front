@@ -29,6 +29,9 @@ export function toggleTheme(theme: ThemeType) {
 
 // 初始化或响应变化
 export function updateTheme() {
+  if (typeof document === 'undefined')
+    return
+
   const html = document.documentElement
   const theme = currentTheme.value
 
@@ -52,10 +55,3 @@ export function updateTheme() {
     // isDark.value = false
   }
 }
-
-onMounted(() => {
-  // 监听变化 (确保在应用启动或 storage 变化时生效)
-  watchEffect(() => {
-    updateTheme()
-  })
-})

@@ -120,7 +120,7 @@ watch(
             <span class="truncate text-xs text-gray-700 font-semibold dark:text-gray-200">{{ brand.name }}</span>
             <button
               type="button"
-              class="h-4 w-4 flex shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-500 hover:text-white focus-visible:outline-2 focus-visible:outline-red-500"
+              class="h-6 w-6 flex shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-500 hover:text-white focus-visible:outline-2 focus-visible:outline-red-500"
               :aria-label="`移除品牌 ${brand.name}`"
               @click="removeBrand(brand.id)"
             >

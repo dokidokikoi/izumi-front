@@ -148,18 +148,18 @@ function onMatched() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl p-6 pb-24">
+  <div class="mx-auto max-w-5xl p-4 pb-24 md:p-6">
     <!-- 顶部标题 -->
-    <div class="mb-8 flex items-end justify-between">
+    <div class="mb-6 flex flex-col items-start gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 class="mb-2 text-3xl text-main font-extrabold">
+        <h1 class="mb-2 text-2xl text-main font-extrabold sm:text-3xl">
           标签管理
         </h1>
         <p class="text-sm text-muted">
           共 {{ total }} 个标签
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <el-button
           :icon="Refresh"
           :loading="syncing"
@@ -179,7 +179,7 @@ function onMatched() {
     </div>
 
     <!-- 筛选栏 -->
-    <div class="mb-6 flex flex-wrap items-center gap-2">
+    <div class="grid grid-cols-1 mb-6 gap-2 sm:flex sm:flex-wrap sm:items-center">
       <el-select
         v-model="filterNs"
         clearable
@@ -187,7 +187,7 @@ function onMatched() {
         allow-create
         default-first-option
         placeholder="命名空间"
-        class="w-40"
+        class="w-full sm:w-40"
       >
         <el-option v-for="ns in ETAG_NS_OPTIONS" :key="ns" :label="ns" :value="ns" />
       </el-select>
@@ -196,16 +196,90 @@ function onMatched() {
         placeholder="筛选 key..."
         clearable
         :prefix-icon="Search"
-        class="w-48"
+        class="w-full sm:w-48"
       />
     </div>
 
     <!-- 标签列表 -->
-    <div class="rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:bg-gray-800/60 md:p-6">
+    <div class="rounded-2xl bg-white/80 p-3 shadow-sm backdrop-blur-sm dark:bg-gray-800/60 md:p-6 sm:p-4">
+      <!-- 移动端卡片列表 -->
+      <div v-loading="loading" class="sm:hidden space-y-2">
+        <div
+          v-for="row in tags"
+          :key="row.id"
+          class="border border-base rounded-xl bg-page p-3"
+        >
+          <template v-if="editingId === row.id">
+            <div class="space-y-2">
+              <el-select
+                v-model="editingNs"
+                size="small"
+                filterable
+                allow-create
+                default-first-option
+                placeholder="ns"
+                class="w-full"
+              >
+                <el-option v-for="ns in ETAG_NS_OPTIONS" :key="ns" :label="ns" :value="ns" />
+              </el-select>
+              <el-input v-model="editingKey" size="small" placeholder="key" @keyup.enter="confirmEdit" @keyup.esc="cancelEdit" />
+              <el-input v-model="editingName" size="small" placeholder="标签名" @keyup.enter="confirmEdit" @keyup.esc="cancelEdit" />
+              <div class="flex justify-end gap-2">
+                <el-button size="small" @click="cancelEdit">
+                  取消
+                </el-button>
+                <el-button size="small" type="primary" :icon="CircleCheckFilled" @click="confirmEdit">
+                  保存
+                </el-button>
+              </div>
+            </div>
+          </template>
+          <template v-else>
+            <div class="flex items-start justify-between gap-2">
+              <span class="min-w-0 break-all rounded-full from-indigo-50 to-blue-50 bg-gradient-to-r px-3 py-1 text-xs text-indigo-700 font-semibold dark:from-indigo-900/40 dark:to-blue-900/40 dark:text-indigo-300">
+                # {{ row.name }}
+              </span>
+              <span class="shrink-0 text-xs text-muted">{{ row.ns || '-' }}</span>
+            </div>
+            <code class="mt-2 block break-all rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ row.key || '-' }}</code>
+            <div class="mt-2 flex flex-wrap justify-end gap-1">
+              <el-button size="small" type="primary" link :icon="Link" @click="openMatch(row)">
+                匹配
+              </el-button>
+              <el-button size="small" type="primary" link :icon="EditPen" @click="startEdit(row)">
+                重命名
+              </el-button>
+              <el-button size="small" type="danger" link :icon="Delete" @click="removeTag(row)">
+                删除
+              </el-button>
+            </div>
+          </template>
+        </div>
+
+        <div v-if="!loading && tags.length === 0" class="py-12 text-center text-sm text-gray-400">
+          {{ filterNs || filterKey ? '没有匹配的标签' : '暂无标签，点击右上角新建' }}
+        </div>
+
+        <div v-if="total > PAGE_SIZE" class="flex justify-center pt-2">
+          <el-pagination
+            v-model:current-page="page"
+            :total="total"
+            :page-size="PAGE_SIZE"
+            :pager-count="5"
+            small
+            background
+            layout="prev, pager, next"
+            hide-on-single-page
+          />
+        </div>
+      </div>
+
+      <!-- 桌面端表格 -->
       <el-table
         v-loading="loading"
         :data="tags"
         stripe
+        class="hidden sm:block"
         :header-cell-style="{ background: 'transparent' }"
       >
         <el-table-column prop="ns" label="命名空间" min-width="130">
@@ -298,7 +372,7 @@ function onMatched() {
       </el-table>
 
       <!-- 分页 -->
-      <div class="mt-4 flex justify-center">
+      <div class="mt-4 hidden justify-center sm:flex">
         <el-pagination
           v-model:current-page="page"
           :total="total"
@@ -312,7 +386,7 @@ function onMatched() {
     </div>
 
     <!-- 新建标签弹窗 -->
-    <el-dialog v-model="showCreate" title="新建标签" width="400px" center>
+    <el-dialog v-model="showCreate" title="新建标签" width="min(400px, calc(100vw - 32px))" center>
       <el-input
         v-model="createName"
         placeholder="输入标签名"

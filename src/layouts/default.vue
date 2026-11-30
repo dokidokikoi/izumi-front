@@ -16,7 +16,8 @@ onMounted(() => {
   on(({ event, data }) => {
     if (event === 'scraper:autoscrap' || event === 'info_file:download' || event === 'info_file:load') {
       ElNotification({
-        title: data.message,
+        // 部分任务（如 load/loadAll）完成事件不带 message
+        title: data.message || (data.success ? '任务完成' : '任务失败'),
         type: data.success ? 'success' : 'error',
         duration: 10000,
         position: 'top-right',
@@ -36,20 +37,24 @@ const toggleCollapse = () => (isCollapsed.value = !isCollapsed.value)
 </script>
 
 <template>
-  <TheHeader @toggle-sidebar="toggleSidebar" @toggle-collapse="toggleCollapse" />
-  <div class="flex">
-    <TheSidebar :is-open="isSidebarOpen" :collapsed="isCollapsed" :close-sidebar="closeSidebar" />
+  <div class="h-screen flex flex-col overflow-hidden">
+    <TheHeader
+      class="shrink-0"
+      @toggle-sidebar="toggleSidebar"
+      @toggle-collapse="toggleCollapse"
+    />
+
+    <div class="min-h-0 flex flex-1">
+      <TheSidebar :is-open="isSidebarOpen" :collapsed="isCollapsed" :close-sidebar="closeSidebar" />
+
+      <main class="min-w-0 flex-1 bg-page">
+        <div class="mainRef h-full w-full overflow-auto text-left">
+          <router-view />
+        </div>
+      </main>
+    </div>
+
     <el-backtop target=".mainRef" :right="80" :bottom="60" z-100 />
-    <main class="flex-1 bg-page">
-      <div
-        class="mainRef"
-        text="center main overflow-auto"
-        style="height: calc(100vh - 64px);"
-        flex-1 overflow-auto
-      >
-        <router-view />
-      </div>
-    </main>
   </div>
 </template>
 

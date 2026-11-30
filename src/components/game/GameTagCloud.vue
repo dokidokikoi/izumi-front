@@ -86,7 +86,7 @@ watch(createTagID, (newVal) => {
         <span class="opacity-80">#</span>{{ tag.name }}
         <el-icon
           class="ml-0.5 transition-opacity hover:text-blue-500"
-          :class="showEdit ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'"
+          :class="showEdit ? 'opacity-60' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100'"
           title="匹配 ETag"
           @click.stop="startMatch(tag)"
         >
@@ -108,11 +108,11 @@ watch(createTagID, (newVal) => {
       <button v-if="!showEdit && isTagsExpanded" class="px-3 py-1.5 text-xs text-gray-400 font-medium hover:text-blue-500" @click="isTagsExpanded = false">
         收起
       </button>
-      <div v-if="showEdit" class="ml-2 flex items-center gap-2">
-        <el-select v-model="createTagID" size="small" filterable placeholder="选择标签" :empty-values="[null, undefined, 0]" class="w-36">
+      <div v-if="showEdit" class="mt-2 w-full flex flex-wrap items-center gap-2 sm:ml-2 sm:mt-0 sm:w-auto">
+        <el-select v-model="createTagID" size="small" filterable placeholder="选择标签" :empty-values="[null, undefined, 0]" class="w-full sm:w-36">
           <el-option v-for="t in tags" :key="t.id" :label="t.name" :value="t.id" />
         </el-select>
-        <el-input v-if="showAddTag" v-model="createTag" size="small" placeholder="新建" class="w-28" @keyup.enter="appendTag(createTag)" />
+        <el-input v-if="showAddTag" v-model="createTag" size="small" placeholder="新建" class="min-w-0 flex-1 sm:w-28" @keyup.enter="appendTag(createTag)" />
         <el-button v-else size="small" :icon="Plus" circle @click="showAddTag = true" />
       </div>
     </div>

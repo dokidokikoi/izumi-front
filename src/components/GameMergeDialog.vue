@@ -664,42 +664,46 @@ onMounted(() => {
 <template>
   <div
     v-if="visible"
-    class="fixed inset-0 z-150 flex items-center justify-center bg-black bg-opacity-50"
+    class="fixed inset-0 z-150 flex items-center justify-center bg-black bg-opacity-50 text-left"
   >
     <div class="h-full w-full flex flex-col bg-white dark:bg-gray-900">
       <!-- header -->
-      <div class="flex items-center justify-between border-b bg-gray-100 p-4 dark:bg-gray-900">
-        <div class="flex items-center gap-2" />
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b bg-gray-100 p-3 dark:bg-gray-900 md:p-4">
+        <div class="hidden flex-1 md:block" />
 
-        <div class="flex items-center gap-2">
-          <button class="flex items-center rounded-full bg-red-500 p2" title="清空" @click="clear">
+        <div class="w-full flex flex-wrap items-center gap-2 md:w-auto">
+          <button class="h-10 w-10 flex items-center justify-center rounded-full bg-red-500 text-white" title="清空" aria-label="清空" @click="clear">
             <div i="carbon-trash-can" class="z-20 h-4 w-4" />
           </button>
-          <button class="flex items-center rounded-full bg-green-500 p2" title="刷新" @click="fetchScrap">
+          <button class="h-10 w-10 flex items-center justify-center rounded-full bg-green-500 text-white" title="刷新" aria-label="刷新" @click="fetchScrap">
             <div i="carbon-renew" class="z-20 h-4 w-4" />
           </button>
-          <select v-model="scrapGameIndex" class="w120 border rounded px-2 py-1">
+          <select v-model="scrapGameIndex" class="min-w-0 flex-1 border rounded px-2 py-2 md:w-[180px] md:flex-none">
             <option v-for="(game, index) in scrapAllGames" :key="index" :value="index">
               {{ game.name }}
             </option>
           </select>
-          <button class="flex items-center rounded bg-red-500 px-3 py-1 text-white" @click="gameStore.showScraper = !gameStore.showScraper">
-            <div i="carbon-close-filled" class="w-4carbon:close-filled z-20 mr-2 h-4" />
-            <p>Close</p>
+          <button class="h-10 flex flex-1 items-center justify-center gap-1 rounded bg-red-500 px-3 text-white md:flex-none" @click="gameStore.showScraper = !gameStore.showScraper">
+            <div i="carbon-close-filled" class="z-20 h-4 w-4" />
+            <p class="hidden sm:block">
+              Close
+            </p>
           </button>
-          <button class="flex items-center rounded bg-green-500 px-3 py-1 text-white" @click="showGameIns = true">
-            <div i="carbon-checkmark-filled" class="w-4carbon:close-filled z-20 mr-2 h-4" />
-            <p>Commit</p>
+          <button class="h-10 flex flex-1 items-center justify-center gap-1 rounded bg-green-500 px-3 text-white md:flex-none" @click="showGameIns = true">
+            <div i="carbon-checkmark-filled" class="z-20 h-4 w-4" />
+            <p class="hidden sm:block">
+              Commit
+            </p>
           </button>
         </div>
       </div>
 
       <!-- content -->
-      <div class="flex-1 overflow-y-auto p-4">
-        <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
+      <div class="flex-1 overflow-y-auto p-3 md:p-4">
+        <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
           <!-- 游戏封面 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">封面</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">封面</label>
             <div flex-1>
               <div class="mb-2 aspect-[9/14] w32 overflow-hidden">
                 <el-image
@@ -711,11 +715,11 @@ onMounted(() => {
               <input v-model="createGame.cover" type="text" class="mt-0 w-full border rounded px-2 py-1" placeholder="输入图片地址">
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.cover = scrapAllGames[scrapGameIndex]?.cover">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.cover = scrapAllGames[scrapGameIndex]?.cover">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">封面</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">封面</label>
             <div class="mb-2 aspect-[9/14] w32 overflow-hidden">
               <el-image
                 fit="cover"
@@ -727,10 +731,10 @@ onMounted(() => {
 
           <!-- 游戏图片 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">图片</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">图片</label>
             <details flex-1 text-left :open="imageDetails" @toggle="imageDetailsToggle">
               <div flex flex-1 flex-wrap items-center>
-                <el-image v-for="image in createGame.images" :key="image" fit="cover" :src="imageUrl(image)" class="h-40 w-50 cursor-pointer object-cover" alt="" @click="removeImage(image)" />
+                <el-image v-for="image in createGame.images" :key="image" fit="cover" :src="imageUrl(image)" class="h-24 w-20 cursor-pointer object-cover sm:h-40 sm:w-50" alt="" @click="removeImage(image)" />
                 <input v-if="showAddImage" type="text" class="mt-0 w-full border rounded px-2 py-1" autofocus placeholder="输入图片地址" @keydown.enter="showAddImage = false">
                 <button v-else class="ml-4 flex items-center rounded-full bg-green-500 p2" @click="showAddImage = true || createGame.images?.push('')">
                   <div i="carbon-add-large" class="z-20 h-4 w-4" />
@@ -738,18 +742,18 @@ onMounted(() => {
               </div>
             </details>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.images = scrapAllGames[scrapGameIndex]?.images">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.images = scrapAllGames[scrapGameIndex]?.images">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">图片</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">图片</label>
             <details flex-1 text-left :open="imageDetails" @toggle="imageDetailsToggle">
               <div flex flex-1 flex-wrap items-center>
                 <el-image
                   v-for="image in scrapAllGames[scrapGameIndex]?.images"
                   :key="image" fit="cover"
                   :src="imageUrl(image)"
-                  class="h-40 w-50 cursor-pointer object-cover"
+                  class="h-24 w-20 cursor-pointer object-cover sm:h-40 sm:w-50"
                   alt=""
                   @click="toggleImage(image)"
                   @contextmenu.prevent="copyText(image)"
@@ -760,14 +764,14 @@ onMounted(() => {
 
           <!-- 游戏名称 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">名称</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">名称</label>
             <input v-model="createGame.name" type="text" class="mt-0 flex-1 border rounded p-2" placeholder="输入游戏名称">
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.name = scrapAllGames[scrapGameIndex]?.name">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.name = scrapAllGames[scrapGameIndex]?.name">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">游戏名</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">游戏名</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.name }}
             </p>
@@ -775,7 +779,7 @@ onMounted(() => {
 
           <!-- 游戏别名 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">别名</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">别名</label>
             <div flex flex-1 flex-wrap items-center>
               <template v-for="(alias, index) in createGame.alias" :key="index">
                 <p
@@ -800,11 +804,11 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.alias = scrapAllGames[scrapGameIndex]?.alias">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.alias = scrapAllGames[scrapGameIndex]?.alias">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">别名</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">别名</label>
             <div flex flex-1 flex-wrap items-center>
               <template v-for="(alias, index) in scrapAllGames[scrapGameIndex]?.alias" :key="index">
                 <p
@@ -818,14 +822,14 @@ onMounted(() => {
 
           <!-- 游戏code -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">code</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">code</label>
             <input v-model="createGame.code" type="text" class="mt-0 flex-1 border rounded p-2" placeholder="输入游戏code">
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.code = scrapAllGames[scrapGameIndex]?.code">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.code = scrapAllGames[scrapGameIndex]?.code">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">code</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">code</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.code }}
             </p>
@@ -833,14 +837,14 @@ onMounted(() => {
 
           <!-- 游戏jan code -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">jan code</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">jan code</label>
             <input v-model="createGame.jan_code" type="text" class="mt-0 flex-1 border rounded p-2" placeholder="输入游戏jan code">
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.jan_code = scrapAllGames[scrapGameIndex]?.jan_code">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.jan_code = scrapAllGames[scrapGameIndex]?.jan_code">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">jan code</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">jan code</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.jan_code }}
             </p>
@@ -848,14 +852,14 @@ onMounted(() => {
 
           <!-- 游戏发售日期 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">发售日期</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">发售日期</label>
             <input v-model="createGame.issue_date" type="text" class="mt-0 flex-1 border rounded p-2" placeholder="输入游戏发售日期">
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.issue_date = scrapAllGames[scrapGameIndex]?.issue_date">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.issue_date = scrapAllGames[scrapGameIndex]?.issue_date">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">发售日期</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">发售日期</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.issue_date }}
             </p>
@@ -863,7 +867,7 @@ onMounted(() => {
 
           <!-- 游戏分类 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">分类</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">分类</label>
             <div flex flex-1 flex-wrap items-center>
               <el-select v-model="createCategoryID" placeholder="游戏分类" :empty-values="[null, undefined, 0]" class="mr-2 w64">
                 <el-option
@@ -885,11 +889,11 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="appendCategory(scrapAllGames[scrapGameIndex]?.category?.name)">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="appendCategory(scrapAllGames[scrapGameIndex]?.category?.name)">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">分类</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">分类</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.category?.name }}
             </p>
@@ -897,7 +901,7 @@ onMounted(() => {
 
           <!-- 游戏系列 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">系列</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">系列</label>
             <div flex flex-1 flex-wrap items-center>
               <template v-for="(s, index) in createGame.series" :key="index">
                 <p
@@ -929,11 +933,11 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">系列</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">系列</label>
             <div flex flex-wrap items-center>
               <template v-for="(s, index) in scrapAllGames[scrapGameIndex]?.series" :key="index">
                 <p
@@ -947,7 +951,7 @@ onMounted(() => {
 
           <!-- 游戏tag -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">标签</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">标签</label>
             <div flex flex-1 flex-wrap items-center>
               <template v-for="(tag, index) in createGame.tags" :key="index">
                 <p
@@ -979,11 +983,11 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="appendTags(scrapAllGames[scrapGameIndex]?.tags)">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="appendTags(scrapAllGames[scrapGameIndex]?.tags)">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">标签</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">标签</label>
             <div flex flex-1 flex-wrap items-center>
               <template v-for="(tag, index) in scrapAllGames[scrapGameIndex]?.tags" :key="index">
                 <p
@@ -998,7 +1002,7 @@ onMounted(() => {
 
           <!-- 游戏故事 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">故事</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">故事</label>
             <textarea
               v-model="createGame.story"
               type="textarea"
@@ -1006,11 +1010,11 @@ onMounted(() => {
               class="w-full flex-1 border rounded p-2"
             />
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.story = scrapAllGames[scrapGameIndex]?.story">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.story = scrapAllGames[scrapGameIndex]?.story">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">故事</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">故事</label>
             <textarea
               v-if="scrapAllGames[scrapGameIndex]"
               v-model="scrapAllGames[scrapGameIndex].story"
@@ -1023,7 +1027,7 @@ onMounted(() => {
 
           <!-- 游戏发行商 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">发行商</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">发行商</label>
             <div flex flex-1 flex-wrap items-center>
               <template v-for="(brand, index) in createGame.brands" :key="index">
                 <p
@@ -1035,7 +1039,7 @@ onMounted(() => {
                   </button>
                 </p>
               </template>
-              <el-select v-model="createBrandID" placeholder="游戏发行商" :empty-values="[null, undefined, 0]" style="width: 240px" mr-2>
+              <el-select v-model="createBrandID" placeholder="游戏发行商" :empty-values="[null, undefined, 0]" class="w-full sm:w-60" mr-2>
                 <el-option
                   v-for="brand in brands" :key="brand.id"
                   :value="brand.id"
@@ -1055,11 +1059,11 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="appendBrand(scrapAllGames[scrapGameIndex]?.brand?.name)">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="appendBrand(scrapAllGames[scrapGameIndex]?.brand?.name)">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">发行商</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">发行商</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.brand?.name }}
             </p>
@@ -1067,9 +1071,9 @@ onMounted(() => {
 
           <!-- 游戏角色 -->
           <div class="flex-start flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">角色</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">角色</label>
             <div relative flex-1>
-              <div absolute right-0 top--2 flex items-center>
+              <div class="mb-2 flex flex-wrap items-center gap-2 md:absolute md:right-0 md:top--2 md:mb-0">
                 <el-select
                   v-model="searchCharacterID"
 
@@ -1078,7 +1082,7 @@ onMounted(() => {
                   :loading="searchCharacterLoading"
                   :empty-values="[null, undefined, 0]"
 
-                  clearable filterable remote reserve-keyword w-80
+                  clearable filterable remote reserve-keyword class="w-full md:w-80"
                 >
                   <el-option
                     v-for="c in characters"
@@ -1099,7 +1103,7 @@ onMounted(() => {
                   <Card mt-4>
                     <template v-if="createGame.characters && createGame.characters[idx]">
                       <div mb-2 flex>
-                        <el-image fit="cover" :src="imageUrl(character.cover)" class="h-30 w-30" alt="" />
+                        <el-image fit="cover" :src="imageUrl(character.cover)" class="h-20 w-20 sm:h-30 sm:w-30" alt="" />
                         <div ml-4 flex-1>
                           <input v-model="character.name" type="text" class="mb-2 mt-0 w-full flex-1 border rounded p-1" placeholder="角色名">
                           <div mb-2 flex flex-1 flex-wrap items-center>
@@ -1126,14 +1130,14 @@ onMounted(() => {
                             </button>
                           </div>
                           <div flex>
-                            <el-select v-model="createGame.characters[idx].gender" placeholder="性别" style="width: 120px" mr-4>
+                            <el-select v-model="createGame.characters[idx].gender" placeholder="性别" class="w-full sm:w-30" mr-4>
                               <el-option
                                 v-for="(v, k) in genderEnum" :key="k"
                                 :label="v"
                                 :value="k"
                               />
                             </el-select>
-                            <el-select v-model="createGame.characters[idx].relation" placeholder="角色" style="width: 120px">
+                            <el-select v-model="createGame.characters[idx].relation" placeholder="角色" class="w-full sm:w-30">
                               <el-option
                                 v-for="(v, k) in roleEnum" :key="k"
                                 :label="v"
@@ -1187,11 +1191,11 @@ onMounted(() => {
               </details>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="moveCharacter(null)">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="moveCharacter(null)">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">角色</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">角色</label>
             <div flex-1>
               <details text-left :open="characterDetails" @toggle="characterDetailsToggle">
                 <div v-for="(character, index) in scrapAllGames[scrapGameIndex]?.characters" :key="index" relative>
@@ -1200,7 +1204,7 @@ onMounted(() => {
                   </button>
                   <Card mt-4>
                     <div mb-2 flex>
-                      <el-image fit="cover" :src="imageUrl(character.cover)" class="h-30 w-30 object-cover" alt="" />
+                      <el-image fit="cover" :src="imageUrl(character.cover)" class="h-20 w-20 object-cover sm:h-30 sm:w-30" alt="" />
                       <div ml-4 flex-1>
                         <h1 class="mb2 text-xl font-bold">
                           {{ character.name }}
@@ -1249,9 +1253,9 @@ onMounted(() => {
 
           <!-- 游戏参与人员 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">参与人员</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">参与人员</label>
             <div relative flex-1>
-              <div absolute right-0 top--2 flex items-center>
+              <div class="mb-2 flex flex-wrap items-center gap-2 md:absolute md:right-0 md:top--2 md:mb-0">
                 <el-select
                   v-model="searchPersonID"
                   filterable
@@ -1286,11 +1290,11 @@ onMounted(() => {
                   <Card mt-4>
                     <template v-if="createGame.staff">
                       <div mb-2 flex>
-                        <el-image fit="cover" :src="imageUrl(s.cover)" class="h-30 w-30 object-cover" alt="" />
+                        <el-image fit="cover" :src="imageUrl(s.cover)" class="h-20 w-20 object-cover sm:h-30 sm:w-30" alt="" />
                         <div ml-4 flex-1>
                           <input v-model="createGame.staff[idx].name" type="text" class="mb-2 mt-0 w-full flex-1 border rounded px-2 py-1" placeholder="姓名">
                           <div mb-2>
-                            <el-select v-model="createGame.staff[idx].gender" placeholder="性别" style="width: 240px">
+                            <el-select v-model="createGame.staff[idx].gender" placeholder="性别" class="w-full sm:w-60">
                               <el-option
                                 v-for="(v, k) in genderEnum" :key="k"
                                 :label="v"
@@ -1299,7 +1303,7 @@ onMounted(() => {
                             </el-select>
                           </div>
                           <div>
-                            <el-select v-model="createGame.staff[idx].relation" multiple placeholder="分工" style="width: 240px">
+                            <el-select v-model="createGame.staff[idx].relation" multiple placeholder="分工" class="w-full sm:w-60">
                               <el-option
                                 v-for="(v, k) in workEnum" :key="k"
                                 :label="v"
@@ -1337,11 +1341,11 @@ onMounted(() => {
               </details>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="moveStaff(null)">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="moveStaff(null)">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">参与人员</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">参与人员</label>
             <div flex-1>
               <details text-left :open="staffDetails" @toggle="staffDetailsToggle">
                 <div v-for="(staff, index) in scrapAllGames[scrapGameIndex]?.staff" :key="index" relative>
@@ -1350,7 +1354,7 @@ onMounted(() => {
                   </button>
                   <Card mt-4>
                     <div mb-2 flex>
-                      <el-image fit="cover" :src="imageUrl(staff.cover)" class="h-30 w-30 object-cover" alt="" />
+                      <el-image fit="cover" :src="imageUrl(staff.cover)" class="h-20 w-20 object-cover sm:h-30 sm:w-30" alt="" />
                       <div ml-4 flex-1>
                         <h1 class="mb2 text-xl font-bold">
                           {{ staff.name }}
@@ -1384,7 +1388,7 @@ onMounted(() => {
 
           <!-- 游戏相关链接 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">相关链接</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">相关链接</label>
             <div flex-1>
               <div v-for="index in createGame.links?.length" :key="index" mb-2 flex items-center>
                 <input
@@ -1412,11 +1416,11 @@ onMounted(() => {
               </button>
             </div>
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="moveLink">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="moveLink">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">相关链接</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">相关链接</label>
             <div items-start>
               <template v-for="(link, index) in scrapAllGames[scrapGameIndex]?.links" :key="index">
                 <el-link type="primary" :href="link.url" target="_blank" mr-2>
@@ -1428,14 +1432,14 @@ onMounted(() => {
 
           <!-- 游戏价格 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">售价</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">售价</label>
             <input v-model="createGame.price" type="text" class="mt-0 flex-1 border rounded p-2" placeholder="输入游戏价格">
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.price = scrapAllGames[scrapGameIndex]?.price">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.price = scrapAllGames[scrapGameIndex]?.price">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">售价</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">售价</label>
             <p class="flex-1 border rounded bg-gray-50 p-2 text-left dark:bg-gray-600">
               {{ scrapAllGames[scrapGameIndex]?.price }}
             </p>
@@ -1443,7 +1447,7 @@ onMounted(() => {
 
           <!-- 游戏其它信息 -->
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">其它信息</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">其它信息</label>
             <textarea
               v-model="createGame.other_info"
               type="textarea"
@@ -1452,11 +1456,11 @@ onMounted(() => {
               placeholder="输入游戏其它信息"
             />
           </div>
-          <button class="flex items-center rounded-full bg-green-500 p2" @click="createGame.other_info = scrapAllGames[scrapGameIndex]?.other_info">
-            <div i="carbon-arrow-left" class="z-20 h-6 w-6" />
+          <button class="my-2 w-full flex items-center justify-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm text-white md:my-0 md:w-auto md:rounded-full md:p-2" @click="createGame.other_info = scrapAllGames[scrapGameIndex]?.other_info">
+            <div i="carbon-arrow-left" class="z-20 h-6 w-6" /><span class="md:hidden">使用来源数据</span>
           </button>
           <div class="flex items-center">
-            <label class="mr-4 w22 text-center text-right font-medium">其它信息</label>
+            <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">其它信息</label>
             <textarea
               v-model="createGame.other_info"
               type="textarea"
@@ -1473,36 +1477,37 @@ onMounted(() => {
   <el-dialog
     v-model="showGameIns"
     title="游戏实体信息"
+    width="min(640px, calc(100vw - 24px))"
   >
     <el-row :gutter="4" mb-2>
-      <el-col :span="4">
+      <el-col :xs="24" :sm="4">
         <div h-full flex items-center>
-          <label class="mr-4 w22 text-center text-right font-medium">游戏路径</label>
+          <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">游戏路径</label>
         </div>
       </el-col>
-      <el-col :span="20">
+      <el-col :xs="24" :sm="20">
         <input v-model="createGameIns.path" type="text" class="mt-0 w-full border rounded px-2 py-1" autofocus placeholder="输入游戏路径">
       </el-col>
     </el-row>
     <el-row :gutter="4" mb-2>
-      <el-col :span="4">
+      <el-col :xs="24" :sm="4">
         <div h-full flex items-center>
-          <label class="mr-4 w22 text-center text-right font-medium">游戏版本</label>
+          <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">游戏版本</label>
         </div>
       </el-col>
-      <el-col :span="20">
+      <el-col :xs="24" :sm="20">
         <input v-model="createGameIns.version" type="text" class="mt-0 w-full border rounded px-2 py-1" autofocus placeholder="输入游戏版本">
       </el-col>
     </el-row>
     <el-row :gutter="4" mb-2>
-      <el-col :span="4">
+      <el-col :xs="24" :sm="4">
         <div h-full flex items-center>
-          <label class="mr-4 w22 text-center text-right font-medium">游戏语言</label>
+          <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">游戏语言</label>
         </div>
       </el-col>
-      <el-col :span="20">
+      <el-col :xs="24" :sm="20">
         <div flex items-start>
-          <el-select v-model="createGameIns.language" multiple placeholder="游戏语言" clearable style="width: 300px">
+          <el-select v-model="createGameIns.language" multiple placeholder="游戏语言" clearable class="w-full">
             <el-option
               v-for="(v, k) in languageEnum" :key="k"
               :label="v"
@@ -1513,14 +1518,14 @@ onMounted(() => {
       </el-col>
     </el-row>
     <el-row :gutter="4" mb-2>
-      <el-col :span="4">
+      <el-col :xs="24" :sm="4">
         <div h-full flex items-center>
-          <label class="mr-4 w22 text-center text-right font-medium">游戏平台</label>
+          <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">游戏平台</label>
         </div>
       </el-col>
-      <el-col :span="20">
+      <el-col :xs="24" :sm="20">
         <div flex items-start>
-          <el-select v-model="createGameIns.platform" multiple placeholder="游戏平台" clearable style="width: 300px">
+          <el-select v-model="createGameIns.platform" multiple placeholder="游戏平台" clearable class="w-full">
             <el-option
               v-for="(v, k) in platformEnum" :key="k"
               :value="k"
@@ -1532,12 +1537,12 @@ onMounted(() => {
       </el-col>
     </el-row>
     <el-row :gutter="4" mb-2>
-      <el-col :span="4">
+      <el-col :xs="24" :sm="4">
         <div h-full flex items-center>
-          <label class="mr-4 w22 text-center text-right font-medium">实体描述</label>
+          <label class="mb-1 w-auto text-left font-medium sm:mr-4 sm:w22 sm:text-right">实体描述</label>
         </div>
       </el-col>
-      <el-col :span="20">
+      <el-col :xs="24" :sm="20">
         <textarea
           v-model="createGameIns.comment"
           type="textarea"

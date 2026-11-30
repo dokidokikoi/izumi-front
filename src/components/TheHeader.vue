@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Monitor, Moon, Search, Sunny } from '@element-plus/icons-vue'
+import { useMediaQuery } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 import { gameApi } from '~/apis/game'
 import { useWsNotify } from '~/composables/useWsNotify'
@@ -14,6 +16,7 @@ const emit = defineEmits<{
 // i18n
 const { locale } = useI18n()
 const { wsState } = useWsNotify()
+const isDesktop = useMediaQuery('(min-width: 768px)')
 
 // 切换语言
 async function switchLocale() {
@@ -31,8 +34,6 @@ const showLogo = computed(() => route.name !== '/')
 
 // 搜索框内容
 const searchQuery = ref('')
-// 筛选按钮开关
-const showSortMenu = ref(false)
 
 // 排序选项
 const sortOptions = [
@@ -45,6 +46,31 @@ const sortOptions = [
 ]
 
 const gameStore = useGameStore()
+
+const currentThemeOption = computed(() => (
+  themeOptions.find(option => option.value === currentTheme.value) ?? themeOptions[0]!
+))
+
+const themeIconMap = {
+  'light': Sunny,
+  'dark': Moon,
+  'tokyo-night': Monitor,
+}
+const currentThemeIcon = computed(() => themeIconMap[currentTheme.value] ?? Sunny)
+
+function onMenuClick() {
+  if (isDesktop.value)
+    emit('toggleCollapse')
+  else
+    emit('toggleSidebar')
+}
+
+function cycleTheme() {
+  const index = themeOptions.findIndex(option => option.value === currentTheme.value)
+  const next = themeOptions[(index + 1) % themeOptions.length]!
+  toggleTheme(next.value)
+}
+
 function handleEnter(e: KeyboardEvent) {
   gameStore.triggerSearch()
   gameStore.searchQuery = (e.target as HTMLInputElement).value
@@ -52,7 +78,6 @@ function handleEnter(e: KeyboardEvent) {
 
 function selectSort(option: string) {
   gameStore.setSort(option)
-  showSortMenu.value = false
 }
 
 function downloadGameInfo() {
@@ -81,41 +106,45 @@ function showSakura() {
 
 <template>
   <header
-    class="relative z-100 flex items-center justify-between bg-white px-6 py-3 shadow-md dark:bg-gray-900"
+    class="relative z-100 bg-white shadow-md dark:bg-gray-900"
     un-border="b gray-100 dark:gray-700"
   >
     <SakuraTree v-if="showSakura()" tree-position="left" />
 
-    <!-- 左侧 Logo -->
-    <div class="flex items-center gap-2">
-      <button icon-btn class="z-20" @click="emit('toggleCollapse')">
-        <div i="carbon-list" class="z-20 mr-4 h-6 w-6" />
-      </button>
+    <div class="h-14 flex items-center gap-1 px-2 md:h-16 md:gap-3 md:px-6">
+      <!-- 左侧：菜单 / Logo / 桌面搜索 -->
+      <div class="min-w-0 flex flex-1 items-center gap-1 md:gap-2">
+        <button
+          class="shrink-0 rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+          aria-label="切换菜单"
+          @click="onMenuClick"
+        >
+          <div i-carbon-menu class="h-5 w-5 md:h-6 md:w-6" />
+        </button>
 
-      <img v-show="showLogo" src="/pwa-192x192.png" alt="Logo" class="h-8 w-8">
-      <span class="text-1.4rem font-900">Izumi</span>
+        <img v-show="showLogo" src="/pwa-192x192.png" alt="Logo" class="h-7 w-7 shrink-0 md:h-8 md:w-8">
+        <span class="truncate text-lg font-900 md:text-1.4rem">Izumi</span>
 
-      <!-- 搜索框（仅在游戏列表页面显示） -->
-      <div v-if="showSearch" class="mx-6 max-w-lg flex-1">
-        <el-input
-          v-model="searchQuery"
-          placeholder="搜索游戏..."
-          clearable
-          @keydown.enter="handleEnter"
-        />
+        <!-- 桌面搜索 -->
+        <div v-if="showSearch" class="mx-4 hidden max-w-lg flex-1 md:block">
+          <el-input
+            v-model="searchQuery"
+            placeholder="搜索游戏..."
+            clearable
+            @keydown.enter="handleEnter"
+          />
+        </div>
       </div>
-    </div>
 
-    <!-- 右侧功能区 -->
-    <div class="flex items-center gap-4">
-      <!-- （仅在游戏列表页面显示） -->
-      <template v-if="showSearch">
-        <!-- 筛选按钮 -->
-        <div class="relative">
-          <!-- 下拉菜单 -->
-          <el-dropdown placement="bottom-start">
-            <button icon-btn class="flex items-center" @click="showSortMenu = !showSortMenu">
-              <div i="carbon-filter" class="z-20 mr-4 h-6 w-6" />
+      <!-- 右侧功能区 -->
+      <div class="ml-auto flex shrink-0 items-center gap-0.5 md:gap-2">
+        <template v-if="showSearch">
+          <el-dropdown placement="bottom-end">
+            <button
+              class="rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+              aria-label="排序"
+            >
+              <div i-carbon-filter class="h-5 w-5" />
             </button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -129,50 +158,80 @@ function showSakura() {
               </el-dropdown-menu>
             </template>
           </el-dropdown>
+
+          <button
+            class="rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+            aria-label="高级筛选"
+            @click="gameStore.showAdvanced = !gameStore.showAdvanced"
+          >
+            <div i-carbon-add-alt class="h-5 w-5" />
+          </button>
+        </template>
+
+        <button
+          v-if="showEdit"
+          class="rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+          title="下载元数据"
+          aria-label="下载元数据"
+          @click="downloadGameInfo()"
+        >
+          <div i-carbon-download class="h-5 w-5" />
+        </button>
+
+        <!-- 桌面主题切换 -->
+        <div class="hidden items-center gap-1 md:flex">
+          <button
+            v-for="t in themeOptions"
+            :key="t.value"
+            class="btn-text text-sm"
+            :class="currentTheme === t.value ? 'text-primary font-bold' : 'text-muted'"
+            @click="toggleTheme(t.value)"
+          >
+            <el-icon :size="14" class="mr-1">
+              <component :is="themeIconMap[t.value]" />
+            </el-icon>
+            {{ t.label }}
+          </button>
         </div>
 
-        <!-- 高级搜索 -->
-        <button icon-btn class="flex items-center" @click="gameStore.showAdvanced = !gameStore.showAdvanced">
-          <div i="carbon-add-alt" class="z-20 mr-4 h-6 w-6" />
-        </button>
-      </template>
-
-      <template v-if="showEdit">
-        <!-- 下载 -->
-        <button icon-btn class="flex items-center" title="下载元数据" @click="downloadGameInfo()">
-          <div i="carbon-download" class="z-20 mr-4 h-6 w-6" />
-        </button>
-      </template>
-
-      <!-- 语言切换 -->
-      <button
-        class="rounded px-2 py-1 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
-        @click="switchLocale"
-      >
-        {{ locale === 'en' ? 'EN' : '中文' }}
-      </button>
-
-      <!-- 主题切换 -->
-      <div class="flex gap-2">
+        <!-- 移动端主题切换（循环） -->
         <button
-          v-for="t in themeOptions"
-          :key="t.value"
-          class="btn-text text-sm"
-          :class="currentTheme === t.value ? 'text-primary font-bold' : 'text-muted'"
-          @click="toggleTheme(t.value)"
+          class="rounded p-2 text-main transition md:hidden hover:bg-gray-100 dark:hover:bg-gray-800"
+          :title="`主题：${currentThemeOption.label}`"
+          aria-label="切换主题"
+          @click="cycleTheme"
         >
-          <div :class="t.icon" class="mr-1 inline-block" />
-          {{ t.label }}
+          <el-icon :size="20">
+            <component :is="currentThemeIcon" />
+          </el-icon>
         </button>
+
+        <!-- 语言切换 -->
+        <button
+          class="rounded px-2 py-1.5 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+          @click="switchLocale"
+        >
+          <span class="hidden md:inline">{{ locale === 'en' ? 'EN' : '中文' }}</span>
+          <span class="md:hidden">{{ locale === 'en' ? 'EN' : '中' }}</span>
+        </button>
+
+        <div v-if="wsState === 1" i="carbon-connection-signal" class="h-4 w-4 color-green" />
+        <div v-else i="carbon-connection-signal-off" class="h-4 w-4 color-red" />
       </div>
+    </div>
 
-      <div v-if="wsState === 1" i="carbon-connection-signal" class="z-20 h-4 w-4 color-green" />
-      <div v-else i="carbon-connection-signal-off" class="z-20 h-4 w-4 color-red" />
-
-      <!-- 移动端侧边栏按钮 -->
-      <button class="p-2 md:hidden" @click="emit('toggleSidebar')">
-        ☰
-      </button>
+    <!-- 移动端游戏搜索 -->
+    <div v-if="showSearch" class="border-t border-gray-100 px-3 pb-2 pt-2 md:hidden dark:border-gray-700">
+      <el-input
+        v-model="searchQuery"
+        placeholder="搜索游戏..."
+        clearable
+        @keydown.enter="handleEnter"
+      >
+        <template #prefix>
+          <el-icon><Search /></el-icon>
+        </template>
+      </el-input>
     </div>
   </header>
 </template>

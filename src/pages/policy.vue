@@ -4,10 +4,12 @@ import {
   Delete,
   DocumentAdd,
   Folder,
+  Headset,
   Plus,
   Setting,
   Warning,
 } from '@element-plus/icons-vue'
+import { useMediaQuery } from '@vueuse/core'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { policyApi } from '~/apis/game'
@@ -35,9 +37,15 @@ const saving = ref(false)
 const form = reactive({
   system: {
     game_library: [] as string[],
+    asmr_library: [] as string[],
   },
   scraper: {} as Record<string, ScraperConfig>,
 })
+
+// 保留 system 策略的完整原始内容，保存时合并，避免丢失 manga_library 等字段
+const rawSystem = ref<Record<string, unknown>>({})
+const systemParseError = ref(false)
+const isMobile = useMediaQuery('(max-width: 639px)')
 
 // --- 核心逻辑 ---
 
@@ -50,10 +58,25 @@ async function loadSettings() {
 
     // 解析 System
     if (data.system) {
-      const sys = JSON.parse(data.system)
-      form.system.game_library = sys.game_library || []
+      try {
+        const sys = JSON.parse(data.system)
+        rawSystem.value = sys && typeof sys === 'object' && !Array.isArray(sys) ? sys : {}
+        systemParseError.value = false
+
+        form.system.game_library = Array.isArray(sys.game_library) ? [...sys.game_library] : []
+        form.system.asmr_library = Array.isArray(sys.asmr_library) ? [...sys.asmr_library] : []
+      }
+      catch (err) {
+        console.error(err)
+        systemParseError.value = true
+        ElMessage.error('系统策略解析失败，已禁用 SYSTEM 策略保存')
+      }
+
       if (form.system.game_library.length === 0) {
         form.system.game_library.push('')
+      }
+      if (form.system.asmr_library.length === 0) {
+        form.system.asmr_library.push('')
       }
     }
 
@@ -93,14 +116,24 @@ async function saveSettings() {
       type: 'warning',
     })
 
+    if (systemParseError.value) {
+      ElMessage.error('系统策略解析失败，已取消保存以免覆盖原配置')
+      return
+    }
+
     saving.value = true
 
     // 2.1 保存 System
-    // 过滤空路径
-    const cleanLibrary = form.system.game_library.filter(p => p.trim() !== '')
+    // 过滤空路径，并保留原始策略中的其他字段
+    const cleanLibrary = form.system.game_library.map(p => p.trim()).filter(Boolean)
+    const cleanAsmrLibrary = form.system.asmr_library.map(p => p.trim()).filter(Boolean)
     await policyApi.update({
       key: 'system',
-      policy: JSON.stringify({ game_library: cleanLibrary }),
+      policy: JSON.stringify({
+        ...rawSystem.value,
+        game_library: cleanLibrary,
+        asmr_library: cleanAsmrLibrary,
+      }),
     })
 
     // 2.2 保存 Scraper
@@ -144,6 +177,13 @@ function removeLibraryPath(index: number) {
   form.system.game_library.splice(index, 1)
 }
 
+function addAsmrLibraryPath() {
+  form.system.asmr_library.push('')
+}
+function removeAsmrLibraryPath(index: number) {
+  form.system.asmr_library.splice(index, 1)
+}
+
 function addHeader(scraperName: string) {
   form.scraper[scraperName].header.push({ key: '', value: '' })
 }
@@ -157,19 +197,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl p-6 pb-24 text-main">
+  <div class="mx-auto max-w-5xl p-4 pb-24 text-left text-main md:p-6">
     <!-- 顶部标题 -->
-    <div class="mb-8 flex items-center justify-between">
+    <div class="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="mb-2 text-3xl text-main font-extrabold">
+        <h1 class="mb-2 text-2xl text-main font-extrabold sm:text-3xl">
           系统设置
         </h1>
         <p class="text-sm text-muted">
-          管理游戏库路径与刮削器配置
+          管理游戏库、ASMR 库路径与刮削器配置
         </p>
       </div>
       <!-- 顶部保存按钮 (快捷) -->
-      <el-button type="primary" size="large" :loading="saving" @click="saveSettings">
+      <el-button type="primary" size="large" class="w-full sm:w-auto" :loading="saving" @click="saveSettings">
         保存修改
       </el-button>
     </div>
@@ -177,7 +217,7 @@ onMounted(() => {
     <div v-loading="loading" class="space-y-8">
       <!-- 1. 游戏库设置 -->
       <div class="overflow-hidden border border-base rounded-xl bg-card shadow-sm">
-        <div class="flex items-center justify-between border-b border-base bg-page/50 px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base bg-page/50 px-4 py-4 sm:px-6">
           <h2 class="flex items-center gap-2 text-lg font-bold">
             <el-icon class="text-primary">
               <Folder />
@@ -189,13 +229,13 @@ onMounted(() => {
           </el-button>
         </div>
 
-        <div class="p-6 space-y-3">
+        <div class="p-4 space-y-3 sm:p-6">
           <div v-if="form.system.game_library.length === 0" class="py-4 text-center text-muted">
             暂无配置路径，请添加。
           </div>
 
           <div
-            v-for="(path, idx) in form.system.game_library"
+            v-for="(_path, idx) in form.system.game_library"
             :key="idx"
             class="group flex items-center gap-3"
           >
@@ -216,16 +256,68 @@ onMounted(() => {
               plain
               circle
               :icon="Delete"
-              class="opacity-0 transition-opacity group-hover:opacity-100"
+              class="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
               @click="removeLibraryPath(idx)"
             />
           </div>
         </div>
       </div>
 
-      <!-- 2. 刮削器设置 -->
+      <!-- 2. ASMR 库设置 -->
       <div class="overflow-hidden border border-base rounded-xl bg-card shadow-sm">
-        <div class="border-b border-base bg-page/50 px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base bg-page/50 px-4 py-4 sm:px-6">
+          <h2 class="flex items-center gap-2 text-lg font-bold">
+            <el-icon class="text-primary">
+              <Headset />
+            </el-icon>
+            ASMR 库路径
+          </h2>
+          <el-button size="small" plain :icon="Plus" @click="addAsmrLibraryPath">
+            添加路径
+          </el-button>
+        </div>
+
+        <div class="p-4 space-y-3 sm:p-6">
+          <p class="text-xs text-muted">
+            「导入全部」只扫描每个根目录的一级子文件夹，请将作品文件夹直接放在根目录下；文件夹名建议包含 RJ 编号（如 RJ01683351）。
+          </p>
+
+          <div v-if="form.system.asmr_library.length === 0" class="py-4 text-center text-muted">
+            暂无配置路径，请添加。
+          </div>
+
+          <div
+            v-for="(_path, idx) in form.system.asmr_library"
+            :key="idx"
+            class="group flex items-center gap-3"
+          >
+            <div class="w-8 text-right text-sm text-muted font-mono">
+              {{ idx + 1 }}
+            </div>
+            <el-input
+              v-model="form.system.asmr_library[idx]"
+              placeholder="ASMR 库绝对路径 (例如 /home/user/Downloads/asmr)"
+              class="flex-1"
+            >
+              <template #prefix>
+                <el-icon><Folder /></el-icon>
+              </template>
+            </el-input>
+            <el-button
+              type="danger"
+              plain
+              circle
+              :icon="Delete"
+              class="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+              @click="removeAsmrLibraryPath(idx)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 刮削器设置 -->
+      <div class="overflow-hidden border border-base rounded-xl bg-card shadow-sm">
+        <div class="border-b border-base bg-page/50 px-4 py-4 sm:px-6">
           <h2 class="flex items-center gap-2 text-lg font-bold">
             <el-icon class="text-primary">
               <Connection />
@@ -235,13 +327,13 @@ onMounted(() => {
         </div>
 
         <div class="p-0">
-          <el-tabs tab-position="left" class="demo-tabs custom-tabs">
+          <el-tabs :tab-position="isMobile ? 'top' : 'left'" class="demo-tabs custom-tabs">
             <el-tab-pane
               v-for="(config, name) in form.scraper"
               :key="name"
               :label="name"
             >
-              <div class="h-full min-h-[300px] p-6">
+              <div class="h-full min-h-[300px] p-4 sm:p-6">
                 <!-- 代理设置 -->
                 <div class="mb-8">
                   <h3 class="mb-3 flex items-center gap-2 text-sm text-muted font-bold tracking-wider uppercase">
@@ -280,15 +372,17 @@ onMounted(() => {
                     <div
                       v-for="(header, idx) in config.header"
                       :key="idx"
-                      class="flex items-center gap-2"
+                      class="flex flex-col gap-2 sm:flex-row sm:items-center"
                     >
-                      <el-input v-model="header.key" placeholder="Key (e.g. User-Agent)" class="w-1/3" />
-                      <span class="text-muted">:</span>
-                      <el-input v-model="header.value" placeholder="Value" class="flex-1" />
+                      <el-input v-model="header.key" placeholder="Key (e.g. User-Agent)" class="w-full sm:w-1/3" />
+                      <span class="hidden text-muted sm:inline">:</span>
+                      <el-input v-model="header.value" placeholder="Value" class="min-w-0 flex-1" />
                       <el-button
                         type="danger"
                         link
                         :icon="Delete"
+                        class="self-end sm:self-auto"
+                        aria-label="删除请求头"
                         @click="removeHeader(name as string, idx)"
                       />
                     </div>
@@ -320,24 +414,36 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* 优化 Tabs 样式，使其适应卡片 */
-:deep(.el-tabs__header) {
-  margin-right: 0 !important;
-  background-color: rgba(var(--c-bg-page), 0.5);
-  border-right: 1px solid rgba(var(--c-border), 1);
-  min-height: 400px;
+/* 优化 Tabs 样式，使其适应卡片（仅桌面侧边栏布局） */
+@media (min-width: 640px) {
+  :deep(.el-tabs__header) {
+    margin-right: 0 !important;
+    background-color: rgba(var(--c-bg-page), 0.5);
+    border-right: 1px solid rgba(var(--c-border), 1);
+    min-height: 400px;
+  }
+  :deep(.el-tabs__item) {
+    text-align: left;
+    padding-left: 20px !important;
+    justify-content: flex-start;
+  }
+  :deep(.el-tabs__item.is-active) {
+    background-color: rgba(var(--c-bg-card), 1);
+    font-weight: bold;
+    border-right: 2px solid rgba(var(--c-primary), 1);
+    color: rgba(var(--c-primary), 1);
+    z-index: 1;
+  }
 }
-:deep(.el-tabs__item) {
-  text-align: left;
-  padding-left: 20px !important;
-  justify-content: flex-start;
-}
-:deep(.el-tabs__item.is-active) {
-  background-color: rgba(var(--c-bg-card), 1);
-  font-weight: bold;
-  border-right: 2px solid rgba(var(--c-primary), 1);
-  color: rgba(var(--c-primary), 1);
-  z-index: 1;
+
+/* 移动端顶部标签可横向滚动 */
+@media (max-width: 639px) {
+  :deep(.el-tabs__nav-wrap) {
+    overflow-x: auto;
+  }
+  :deep(.el-tabs__nav) {
+    white-space: nowrap;
+  }
 }
 /* 输入框背景适配 */
 :deep(.el-input__wrapper) {

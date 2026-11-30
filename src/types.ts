@@ -30,12 +30,14 @@ export interface Series {
   games: number
 }
 
-// 游戏厂商
+// 游戏厂商（ASMR 场景还会返回 rel_ids / link）
 export interface Brand {
   id: number
   name: string
   created_at: string
   updated_at: string
+  rel_ids?: string[] | null
+  link?: Link[] | null
 }
 
 // 游戏参与人员
@@ -260,5 +262,88 @@ export interface ListTaskReq {
 
 export interface TaskListResponse {
   list: Task[]
+  total: number
+}
+
+// --- ASMR ---
+
+// ASMR 文件树节点（children 为 null 表示文件）
+export interface AsmrFileEntity {
+  name: string
+  // 后端取值：folder | image | aduio（后端拼写错误） | video | subtitle | ''
+  type: string
+  children?: AsmrFileEntity[] | null
+}
+
+// ASMR 语言版本（一个 ASMR 下可有多个 work）
+export interface AsmrWork {
+  id: number
+  rel_ids: string[] | null
+  title: string
+  description: string
+  // 注意：后端 JSON 键为大写 Language，取值 ja / zh-cn / zh-tw 等
+  Language: string
+  release_date: string
+  sale_cnt: number
+  links: Link[] | null
+  path: string
+  work_tree: AsmrFileEntity[] | null
+  asmr_id: number
+  created_at: string
+  updated_at: string
+}
+
+// ASMR 参与人员（relation: unknown | painter | writer | cv | music）
+export interface AsmrStaffVo {
+  id: number
+  name: string
+  relation: string[] | null
+}
+
+export interface Asmr {
+  id: number
+  cover: string
+  price: number
+  currency: string
+  rate: number
+  rate_cnt: number
+  duration: number
+  age_category: string
+  // 后端恒为 0，请使用 brand.id
+  brand_id: number
+  brand: Brand | null
+  // 搜索接口当前返回 null，详情接口返回数组
+  works: AsmrWork[] | null
+  staff: AsmrStaffVo[] | null
+  tags: Tag[] | null
+}
+
+export interface AsmrListReq {
+  keyword: string
+  full_text: boolean
+  tags: number[]
+  staff: string
+  page: number
+  page_size: number
+  order_by: string
+}
+
+export interface AsmrListResponse {
+  list: Asmr[]
+  total: number
+}
+
+// 系统策略（/policy 的 system 字段解析后）
+export interface SystemPolicy {
+  game_library?: string[]
+  asmr_library?: string[]
+  manga_library?: string[]
+  scrap_name_exts?: string[]
+  [key: string]: unknown
+}
+
+// GET /library 响应
+export interface LibraryListData {
+  list: PathInfo[] | null
   total: number
 }

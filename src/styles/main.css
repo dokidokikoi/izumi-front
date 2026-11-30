@@ -34,3 +34,54 @@ html.dark {
   width: 100%;
   height: 2px;
 }
+
+/* @unocss/reset 会清空按钮背景，这里恢复 Element Plus 的实心按钮 */
+.el-button--primary:not(.is-text):not(.is-link):not(.is-plain) {
+  color: var(--el-color-white) !important;
+  background-color: var(--el-color-primary) !important;
+  border-color: var(--el-color-primary) !important;
+}
+
+.el-button--primary:not(.is-text):not(.is-link):not(.is-plain):hover,
+.el-button--primary:not(.is-text):not(.is-link):not(.is-plain):focus {
+  color: var(--el-color-white) !important;
+  background-color: var(--el-color-primary-light-3) !important;
+  border-color: var(--el-color-primary-light-3) !important;
+}
+
+.el-button--danger:not(.is-text):not(.is-link):not(.is-plain) {
+  color: var(--el-color-white) !important;
+  background-color: var(--el-color-danger) !important;
+  border-color: var(--el-color-danger) !important;
+}
+
+.el-button--success:not(.is-text):not(.is-link):not(.is-plain) {
+  color: var(--el-color-white) !important;
+  background-color: var(--el-color-success) !important;
+  border-color: var(--el-color-success) !important;
+}
+
+.el-button--warning:not(.is-text):not(.is-link):not(.is-plain) {
+  color: var(--el-color-white) !important;
+  background-color: var(--el-color-warning) !important;
+  border-color: var(--el-color-warning) !important;
+}
+
+/* 弹窗/抽屉内容默认左对齐（部分弹窗渲染在页面滚动容器内） */
+.el-dialog,
+.el-drawer,
+.el-message-box {
+  text-align: left;
+}
+
+/* 移动端：所有弹窗不超过屏幕宽度 */
+@media (max-width: 640px) {
+  .el-dialog {
+    max-width: calc(100vw - 24px);
+  }
+
+  .el-dialog__body {
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+  }
+}

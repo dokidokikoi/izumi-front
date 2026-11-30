@@ -58,12 +58,12 @@ function go(seriesId: number) {
 
 <template>
   <!-- 外层容器：限制最大宽度，居中，使用主题背景色 -->
-  <div class="min-h-full w-full p-6 text-main lg:p-10">
+  <div class="min-h-full w-full p-4 text-main lg:p-10 sm:p-6">
     <!-- 1. 头部区域 (Hero Section) -->
     <div class="mb-10 flex flex-col items-center gap-4 md:flex-row md:items-start">
       <img src="/pwa-512x512.png" alt="Logo" class="h-20 w-20 rounded-xl shadow-sm transition hover:scale-105">
       <div class="text-center md:text-left">
-        <h1 class="text-3xl font-bold tracking-tight">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
           Game Library
         </h1>
         <p class="mt-1 text-muted">
@@ -128,13 +128,13 @@ function go(seriesId: number) {
             class="group flex cursor-pointer items-center justify-between rounded-lg p-3 transition hover:bg-page"
             @click="go(series.id)"
           >
-            <div class="flex items-center gap-3">
-              <div class="h-8 w-8 flex items-center justify-center rounded bg-input text-sm text-muted font-bold transition group-hover:bg-primary group-hover:text-white">
+            <div class="min-w-0 flex items-center gap-3">
+              <div class="h-8 w-8 flex shrink-0 items-center justify-center rounded bg-input text-sm text-muted font-bold transition group-hover:bg-primary group-hover:text-white">
                 {{ idx + 1 }}
               </div>
-              <span class="font-medium">{{ series.name }}</span>
+              <span class="min-w-0 truncate font-medium">{{ series.name }}</span>
             </div>
-            <span class="border border-base rounded-full bg-input px-2.5 py-0.5 text-xs text-muted">
+            <span class="shrink-0 border border-base rounded-full bg-input px-2.5 py-0.5 text-xs text-muted">
               {{ series.games }} games
             </span>
           </li>

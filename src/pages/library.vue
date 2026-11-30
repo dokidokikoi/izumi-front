@@ -91,13 +91,18 @@ const filteredLibraries = computed(() => {
 
 const libraryNoScrap = ref(true)
 // 获取列表数据
-function list(path: string) {
+function list(path: string, attempt = 0) {
   if (!path)
     return
-  // loading.value = true
+  // 后端首次扫描路径时缓存尚未预热，会返回 null，稍后重试
   libraryApi.ls(path, libraryNoScrap.value)
     .then((res) => {
-      libraries.value = res.data.list.filter((e: PathInfo) => e.is_dir)
+      const data = res.data.list
+      if (!data && attempt < 3) {
+        setTimeout(() => list(path, attempt + 1), 500)
+        return
+      }
+      libraries.value = (data ?? []).filter((e: PathInfo) => e.is_dir)
     })
     .finally(() => {
       loading.value = false
@@ -142,11 +147,11 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 <template>
   <div class="min-h-screen from-gray-50 to-gray-100 bg-gradient-to-br dark:from-[#0f1216] dark:to-[#14181d]">
     <!-- 顶部工具栏 -->
-    <div class="sticky top-0 z-40 border-b border-gray-200 bg-white/95 px-6 py-4 shadow-sm backdrop-blur-md dark:border-gray-700 dark:bg-gray-900/95">
+    <div class="border-b border-gray-200 bg-white/95 px-3 py-3 shadow-sm backdrop-blur-md md:sticky md:top-0 md:z-40 dark:border-gray-700 dark:bg-gray-900/95 md:px-6 md:py-4">
       <div class="mx-auto max-w-7xl">
-        <div class="flex items-center gap-6">
+        <div class="flex flex-wrap items-center gap-3 md:gap-6">
           <!-- Logo / 标题 -->
-          <div class="flex items-center gap-3">
+          <div class="flex shrink-0 items-center gap-3">
             <div class="h-11 w-11 flex items-center justify-center rounded-xl from-blue-500 to-indigo-600 bg-gradient-to-br shadow-lg">
               <el-icon :size="24" class="text-white">
                 <FolderOpened />
@@ -163,10 +168,10 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           </div>
 
           <!-- 分隔线 -->
-          <div class="h-8 w-px bg-gray-200 dark:bg-gray-700" />
+          <div class="hidden h-8 w-px bg-gray-200 sm:block dark:bg-gray-700" />
 
           <!-- 搜索框 -->
-          <div class="relative max-w-md flex-1">
+          <div class="relative order-last w-full sm:order-none sm:max-w-md sm:flex-1">
             <el-icon :size="18" class="absolute left-3 top-1/2 text-gray-400 -translate-y-1/2">
               <Search />
             </el-icon>
@@ -183,7 +188,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             v-model="selectedGameLibrary"
             placeholder="选择库"
             popper-class="library-select-popper"
-            class="w-48"
+            class="w-full sm:w-48"
           >
             <template #prefix>
               <el-icon><Folder /></el-icon>
@@ -204,10 +209,10 @@ watch(() => selectedGameLibrary.value, (newVal) => {
     </div>
 
     <!-- 内容区域 -->
-    <div class="mx-auto max-w-7xl px-6 py-6">
+    <div class="mx-auto max-w-7xl px-3 py-4 md:px-6 md:py-6">
       <!-- 批量操作栏 -->
-      <div class="mb-4 flex items-center justify-between">
-        <div class="flex items-center gap-4">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 md:gap-4">
           <label class="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800">
             <input
               type="checkbox"
@@ -263,8 +268,8 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 
         <!-- 列表 -->
         <div v-else>
-          <!-- 表头 -->
-          <div class="flex items-center gap-4 border-b border-gray-100 px-6 py-3 text-xs text-gray-500 font-semibold tracking-wider uppercase dark:border-gray-800 dark:text-gray-400">
+          <!-- 表头（移动端隐藏，行内以卡片形式展示） -->
+          <div class="hidden items-center gap-4 border-b border-gray-100 px-6 py-3 text-xs text-gray-500 font-semibold tracking-wider uppercase sm:flex dark:border-gray-800 dark:text-gray-400">
             <div class="w-10" />
             <div class="flex-1">
               游戏名称
@@ -298,7 +303,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </div>
 
         <!-- 底部统计栏 -->
-        <div v-if="filteredLibraries.length > 0" class="flex items-center justify-between border-t border-gray-100 px-6 py-3 text-sm dark:border-gray-800">
+        <div v-if="filteredLibraries.length > 0" class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-4 py-3 text-sm dark:border-gray-800 md:px-6">
           <span class="text-gray-500 dark:text-gray-400">
             共找到 <span class="text-gray-700 font-semibold dark:text-gray-300">{{ filteredLibraries.length }}</span> 个未入库的游戏
           </span>

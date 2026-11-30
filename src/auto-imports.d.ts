@@ -135,6 +135,9 @@ declare global {
   const useArrayReduce: typeof import('@vueuse/core')['useArrayReduce']
   const useArraySome: typeof import('@vueuse/core')['useArraySome']
   const useArrayUnique: typeof import('@vueuse/core')['useArrayUnique']
+  const useAsmrBrowser: typeof import('./composables/useAsmrBrowser')['useAsmrBrowser']
+  const useAsmrDetail: typeof import('./composables/useAsmrDetail')['useAsmrDetail']
+  const useAsmrList: typeof import('./composables/useAsmrList')['useAsmrList']
   const useAsyncQueue: typeof import('@vueuse/core')['useAsyncQueue']
   const useAsyncState: typeof import('@vueuse/core')['useAsyncState']
   const useAttrs: typeof import('vue')['useAttrs']
@@ -323,6 +326,9 @@ declare global {
   export type { Component, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
   // @ts-ignore
+  export type { AsmrWorkPreference } from './composables/useAsmrDetail'
+  import('./composables/useAsmrDetail')
+  // @ts-ignore
   export type { ThemeType } from './composables/useTheme'
   import('./composables/useTheme')
 }
@@ -455,6 +461,9 @@ declare module 'vue' {
     readonly useArrayReduce: UnwrapRef<typeof import('@vueuse/core')['useArrayReduce']>
     readonly useArraySome: UnwrapRef<typeof import('@vueuse/core')['useArraySome']>
     readonly useArrayUnique: UnwrapRef<typeof import('@vueuse/core')['useArrayUnique']>
+    readonly useAsmrBrowser: UnwrapRef<typeof import('./composables/useAsmrBrowser')['useAsmrBrowser']>
+    readonly useAsmrDetail: UnwrapRef<typeof import('./composables/useAsmrDetail')['useAsmrDetail']>
+    readonly useAsmrList: UnwrapRef<typeof import('./composables/useAsmrList')['useAsmrList']>
     readonly useAsyncQueue: UnwrapRef<typeof import('@vueuse/core')['useAsyncQueue']>
     readonly useAsyncState: UnwrapRef<typeof import('@vueuse/core')['useAsyncState']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>

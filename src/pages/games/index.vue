@@ -234,11 +234,11 @@ function go(id: number) {
       class="sticky top-0 z-30 border-b transition-all"
       :class="gameStore.showAdvanced ? 'bg-white/95 dark:bg-[#1a1d21]/95 shadow-lg border-gray-200/80 dark:border-gray-700/50 backdrop-blur-2xl' : 'bg-transparent border-transparent'"
     >
-      <div v-show="gameStore.showAdvanced" class="mx-auto max-w-[1600px] px-4 py-5 sm:px-6">
+      <div v-show="gameStore.showAdvanced" class="mx-auto max-h-[70vh] max-w-[1600px] overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
         <!-- 筛选器网格 -->
-        <div class="grid grid-cols-2 mb-5 gap-4 lg:grid-cols-4 xl:grid-cols-5 sm:gap-5">
+        <div class="grid grid-cols-1 mb-5 gap-4 lg:grid-cols-4 sm:grid-cols-2 xl:grid-cols-5 sm:gap-5">
           <!-- 标签 (多选) - 占据更大空间 -->
-          <div class="col-span-2 lg:col-span-2 xl:col-span-2">
+          <div class="col-span-1 lg:col-span-2 sm:col-span-2 xl:col-span-2">
             <label class="mb-1.5 block text-[10px] text-gray-400 font-semibold tracking-widest uppercase">
               Tags
             </label>
@@ -285,8 +285,8 @@ function go(id: number) {
         </div>
 
         <!-- 底部状态行 -->
-        <div class="flex items-center justify-between border-t border-gray-100/50 pt-4 dark:border-gray-700/30">
-          <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100/50 pt-4 dark:border-gray-700/30">
+          <div class="flex flex-wrap items-center gap-2 sm:gap-4">
             <!-- 加载状态 -->
             <transition name="fade">
               <span v-if="loading" class="flex items-center gap-2 text-sm text-blue-600 font-medium dark:text-blue-400">
@@ -322,7 +322,7 @@ function go(id: number) {
           <transition name="slide-up">
             <button
               v-if="hasActiveFilters"
-              class="group flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-gray-500 font-medium transition-all hover:bg-red-50 dark:text-gray-400 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+              class="group flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-gray-500 font-medium transition-all hover:bg-red-50 dark:text-gray-400 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
               @click="resetFilters"
             >
               <el-icon class="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-180">

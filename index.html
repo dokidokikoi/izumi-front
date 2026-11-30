@@ -8,10 +8,17 @@
     <meta name="msapplication-TileColor" content="#00aba9" />
     <script>
       ;(function () {
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        const setting = localStorage.getItem('vueuse-color-scheme') || 'auto'
-        if (setting === 'dark' || (prefersDark && setting !== 'light'))
-          document.documentElement.classList.toggle('dark', true)
+        try {
+          const theme = localStorage.getItem('app-theme')
+          const legacy = localStorage.getItem('vueuse-color-scheme')
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          const dark = theme
+            ? theme === 'dark' || theme === 'tokyo-night'
+            : legacy === 'dark' || (prefersDark && legacy !== 'light')
+          document.documentElement.classList.toggle('dark', dark)
+          if (theme === 'tokyo-night') document.documentElement.setAttribute('data-theme', 'tokyo-night')
+          else document.documentElement.removeAttribute('data-theme')
+        } catch {}
       })()
     </script>
   </head>

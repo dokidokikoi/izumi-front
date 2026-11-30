@@ -75,7 +75,7 @@ function handleImageError() {
 
       <!-- 常驻信息:左下角类型胶囊 -->
       <div class="pointer-events-none absolute bottom-2 left-2 z-10">
-        <span class="shrink-0 rounded-full bg-black/55 px-2 py-0.5 text-[11px] text-white/90 font-medium backdrop-blur-sm">
+        <span class="max-w-[calc(100%-16px)] truncate rounded-full bg-black/55 px-2 py-0.5 text-[11px] text-white/90 font-medium backdrop-blur-sm">
           {{ game.category?.name || '-' }}
         </span>
       </div>

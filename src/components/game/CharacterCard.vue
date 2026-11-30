@@ -55,14 +55,14 @@ const emit = defineEmits<{
 
     <div v-if="showEdit" class="character-container absolute right-2 top-2 z-10">
       <button
-        class="z-10 h-9 w-9 flex items-center justify-center rounded-full bg-white/90 shadow-md transition-all dark:bg-gray-700/90 hover:bg-blue-500 hover:text-white"
+        class="z-10 h-10 w-10 flex items-center justify-center rounded-full bg-white/90 shadow-md transition-all dark:bg-gray-700/90 hover:bg-blue-500 hover:text-white"
         aria-label="编辑角色"
         @click="emit('edit')"
       >
         <Edit :size="14" />
       </button>
       <button
-        class="delete-btn absolute top-0 h-9 w-9 flex items-center justify-center rounded-full bg-white/90 shadow-md transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white"
+        class="delete-btn absolute top-0 h-10 w-10 flex items-center justify-center rounded-full bg-white/90 shadow-md transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white"
         aria-label="删除角色"
         @click="emit('remove')"
       >
@@ -83,9 +83,20 @@ const emit = defineEmits<{
   transform: translateY(-100%);
 }
 
-.character-container:hover .delete-btn {
-  top: 38px;
-  opacity: 1;
-  transform: translateY(0);
+@media (hover: hover) {
+  .character-container:hover .delete-btn {
+    top: 44px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 触屏设备没有 hover，直接展示删除按钮 */
+@media (hover: none) {
+  .character-container .delete-btn {
+    top: 44px;
+    opacity: 1;
+    transform: none;
+  }
 }
 </style>
