@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import type { AsmrWork } from '~/types'
-import { CopyDocument, Refresh } from '@element-plus/icons-vue'
+import {
+  CopyDocument,
+  Document,
+  FolderOpened,
+  Headset,
+  Picture,
+  Refresh,
+  Tickets,
+  VideoCamera,
+} from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 import { computed, ref, watch } from 'vue'
@@ -16,6 +25,7 @@ import {
 const props = defineProps<{
   works: AsmrWork[]
   reimportingId: number | null
+  cover?: string
 }>()
 
 const emit = defineEmits<{
@@ -73,45 +83,47 @@ watch(() => selectedWork.value?.id, () => {
 <template>
   <div class="text-left space-y-5">
     <!-- 语言版本 -->
-    <div class="flex flex-wrap gap-2">
+    <div class="max-w-full inline-flex flex-wrap items-center gap-1 border border-base rounded-2xl bg-page/60 p-1">
       <button
         v-for="(tab, index) in tabs"
         :key="tab.work.id"
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition"
-        :class="index === selectedIndex ? 'bg-primary text-white shadow-sm' : 'bg-input text-main hover:text-primary'"
+        class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm transition-all"
+        :class="index === selectedIndex
+          ? 'asmr-tab-active shadow-md shadow-primary/20'
+          : 'text-main hover:bg-card hover:text-primary'"
         @click="selectedIndex = index"
       >
-        {{ tab.label }}
         <span
-          v-if="tab.work.path"
-          class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"
-          title="已导入本地目录"
+          class="h-1.5 w-1.5 rounded-full"
+          :class="index === selectedIndex ? 'bg-text/80' : (tab.work.path ? 'bg-success' : 'bg-strong')"
+          :title="tab.work.path ? '已导入本地目录' : ''"
         />
+        {{ tab.label }}
       </button>
     </div>
 
     <template v-if="selectedWork">
       <!-- 标题与元信息 -->
       <div class="space-y-1.5">
-        <h2 class="text-lg text-main font-bold">
+        <h2 class="text-xl text-main font-bold leading-snug">
           {{ selectedWork.title || `版本 #${selectedWork.id}` }}
         </h2>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-          <span v-if="releaseDate">发售 {{ releaseDate }}</span>
-          <span v-if="sales">销量 {{ sales }}</span>
-          <span>语言 {{ languageLabel(selectedWork.Language) }}</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span v-if="releaseDate" class="rounded-md bg-page/60 px-2 py-0.5 text-muted">发售 {{ releaseDate }}</span>
+          <span v-if="sales" class="rounded-md bg-page/60 px-2 py-0.5 text-muted">销量 {{ sales }}</span>
+          <span class="rounded-md bg-primary/8 px-2 py-0.5 text-primary">语言 {{ languageLabel(selectedWork.Language) }}</span>
         </div>
       </div>
 
       <!-- RJ 号 -->
       <div v-if="selectedWork.rel_ids?.length" class="flex flex-wrap items-center gap-1.5">
-        <span class="text-xs text-faint">RJ</span>
+        <span class="text-xs text-muted">RJ</span>
         <button
           v-for="relId in selectedWork.rel_ids"
           :key="relId"
           type="button"
-          class="rounded bg-input px-2 py-0.5 text-xs text-main font-mono transition hover:text-primary"
+          class="border border-base rounded-md bg-page/60 px-2 py-0.5 text-xs text-main font-mono transition hover:border-primary/40 hover:text-primary"
           title="点击复制"
           @click="copyText(relId, 'RJ 号已复制')"
         >
@@ -127,20 +139,30 @@ watch(() => selectedWork.value?.id, () => {
           :href="link.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 border border-base rounded-lg bg-card px-3 py-1.5 text-sm text-main transition hover:border-primary/40 hover:text-primary"
+          class="group inline-flex items-center gap-2 border border-base rounded-xl bg-card px-3 py-2 text-sm text-main transition-all hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5"
         >
-          <span class="h-5 w-5 inline-flex items-center justify-center rounded bg-gradient-to-br text-white" :class="link.iconBg">
-            <el-icon :size="12">
+          <span class="h-6 w-6 inline-flex items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm" :class="link.iconBg">
+            <el-icon :size="13">
               <component :is="link.icon" />
             </el-icon>
           </span>
-          {{ link.name }}
-          <span class="text-[10px] text-faint">{{ link.label }}</span>
+          <span class="flex flex-col leading-tight">
+            <span class="transition-colors group-hover:text-primary">{{ link.name }}</span>
+            <span class="text-[10px] text-muted">{{ link.label }}</span>
+          </span>
         </a>
       </div>
 
       <!-- 简介 -->
-      <div v-if="selectedWork.description" class="rounded-lg bg-page p-3">
+      <div v-if="selectedWork.description" class="border border-base rounded-2xl bg-page/50 p-4">
+        <div class="mb-2 flex items-center gap-2">
+          <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <el-icon :size="13">
+              <Document />
+            </el-icon>
+          </div>
+          <span class="text-xs text-main font-semibold">简介</span>
+        </div>
         <p
           class="whitespace-pre-wrap text-sm text-main leading-relaxed"
           :class="!expanded ? 'line-clamp-[10]' : ''"
@@ -151,7 +173,7 @@ watch(() => selectedWork.value?.id, () => {
           v-if="hasLongDescription"
           link
           size="small"
-          class="mt-1"
+          class="mt-2"
           @click="expanded = !expanded"
         >
           {{ expanded ? '收起' : '展开全部' }}
@@ -159,9 +181,14 @@ watch(() => selectedWork.value?.id, () => {
       </div>
 
       <!-- 本地路径 -->
-      <div class="border border-base rounded-lg px-3 py-2">
+      <div class="border border-base rounded-2xl bg-card p-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="shrink-0 text-xs text-faint">本地路径</span>
+          <div class="h-7 w-7 flex items-center justify-center rounded-lg bg-input text-muted">
+            <el-icon :size="14">
+              <FolderOpened />
+            </el-icon>
+          </div>
+          <span class="text-xs text-main font-semibold">本地路径</span>
           <div class="ml-auto flex items-center gap-1">
             <el-button
               v-if="selectedWork.path"
@@ -187,8 +214,8 @@ watch(() => selectedWork.value?.id, () => {
           </div>
         </div>
         <div
-          class="mt-1 break-all text-xs font-mono"
-          :class="selectedWork.path ? 'text-main' : 'text-faint'"
+          class="mt-2 break-all rounded-lg bg-page/60 px-2.5 py-1.5 text-[11px] font-mono"
+          :class="selectedWork.path ? 'text-main' : 'text-muted'"
         >
           {{ selectedWork.path || '未关联本地目录' }}
         </div>
@@ -196,42 +223,100 @@ watch(() => selectedWork.value?.id, () => {
 
       <!-- 在线播放 + 字幕 -->
       <div>
-        <h3 class="mb-2 text-xs text-muted font-bold tracking-wider uppercase">
-          试听 / 字幕
-        </h3>
+        <div class="mb-2 flex items-center gap-2">
+          <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <el-icon :size="13">
+              <Headset />
+            </el-icon>
+          </div>
+          <h3 class="text-xs text-main font-semibold">
+            试听 / 字幕
+          </h3>
+        </div>
         <AsmrPlayer
           v-model:current-path="playingPath"
           :work-id="selectedWork.id"
           :tracks="tracks"
+          :cover="cover"
         />
       </div>
 
       <!-- 文件统计与文件树 -->
       <div>
-        <div class="mb-2 flex flex-wrap items-center gap-3 text-xs text-muted">
-          <span class="text-main font-semibold">文件</span>
-          <span>音频 {{ fileCount.audio }}</span>
-          <span>图片 {{ fileCount.image }}</span>
-          <span>视频 {{ fileCount.video }}</span>
-          <span>字幕 {{ fileCount.subtitle }}</span>
-          <span v-if="selectedWork.path && !fileCount.total" class="text-amber-500">文件树为空，可尝试重新导入</span>
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+          <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-input text-muted">
+            <el-icon :size="13">
+              <FolderOpened />
+            </el-icon>
+          </div>
+          <h3 class="text-xs text-main font-semibold">
+            文件
+          </h3>
+          <span v-if="selectedWork.path && !fileCount.total" class="text-[11px] text-amber-500">文件树为空，可尝试重新导入</span>
         </div>
 
-        <div v-if="selectedWork.work_tree?.length" class="border border-base rounded-lg bg-page p-2">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="flex items-center gap-2 border border-base rounded-xl bg-card px-2.5 py-2">
+            <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <el-icon :size="14"><Headset /></el-icon>
+            </span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[10px] text-muted">音频</span>
+              <span class="text-sm text-main font-semibold">{{ fileCount.audio }}</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2 border border-base rounded-xl bg-card px-2.5 py-2">
+            <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-pink-500/10 text-pink-500">
+              <el-icon :size="14"><Picture /></el-icon>
+            </span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[10px] text-muted">图片</span>
+              <span class="text-sm text-main font-semibold">{{ fileCount.image }}</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2 border border-base rounded-xl bg-card px-2.5 py-2">
+            <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-violet-500/10 text-violet-500">
+              <el-icon :size="14"><VideoCamera /></el-icon>
+            </span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[10px] text-muted">视频</span>
+              <span class="text-sm text-main font-semibold">{{ fileCount.video }}</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2 border border-base rounded-xl bg-card px-2.5 py-2">
+            <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-sky-500/10 text-sky-500">
+              <el-icon :size="14"><Tickets /></el-icon>
+            </span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[10px] text-muted">字幕</span>
+              <span class="text-sm text-main font-semibold">{{ fileCount.subtitle }}</span>
+            </span>
+          </div>
+        </div>
+
+        <div v-if="selectedWork.work_tree?.length" class="mt-2 border border-base rounded-2xl bg-page/50 p-2">
           <AsmrFileTree
             :nodes="selectedWork.work_tree"
             :work-id="selectedWork.id"
+            :active-path="playingPath"
             @play="playingPath = $event"
           />
         </div>
-        <div v-else class="border border-base rounded-lg border-dashed px-3 py-6 text-center text-xs text-faint">
+        <div v-else class="mt-2 border border-base rounded-2xl border-dashed px-3 py-6 text-center text-xs text-muted">
           {{ selectedWork.path ? '暂无文件树，可尝试重新导入' : '该版本尚未关联本地目录' }}
         </div>
 
-        <p class="mt-2 text-[11px] text-faint">
+        <p class="mt-2 rounded-lg bg-input/50 px-2.5 py-2 text-[11px] text-muted">
           点击音轨或音频文件即可试听；图片、视频、字幕等其它文件会在新标签页打开。字幕会自动关联同名 .vtt / .srt / .ass 文件。
         </p>
       </div>
     </template>
   </div>
 </template>
+
+<style scoped>
+.asmr-tab-active {
+  color: rgb(var(--c-text-on-primary));
+  background-image: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1));
+}
+</style>

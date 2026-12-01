@@ -19,14 +19,14 @@ const model = defineModel<boolean>({ required: true })
   >
     <div v-if="character" class="flex flex-col gap-4 -mx-4 -mb-4 -mt-4 md:flex-row sm:gap-8 md:-mx-6 md:-mb-6 md:-mt-6">
       <!-- 左侧：立绘大图 -->
-      <div class="relative w-full flex-shrink-0 bg-gray-100 md:w-80 dark:bg-gray-900">
+      <div class="relative w-full flex-shrink-0 bg-input md:w-80">
         <img
           :src="imageUrl(character.cover)"
           class="h-64 w-full object-cover md:h-[600px] sm:h-80"
         >
         <!-- CV 浮层 -->
         <div class="absolute bottom-0 left-0 w-full from-black/80 to-transparent bg-gradient-to-t p-6 pt-20">
-          <div class="mb-1 text-xs text-gray-300 tracking-wider uppercase">
+          <div class="mb-1 text-xs text-muted tracking-wider uppercase">
             Voice Actor
           </div>
           <div class="text-xl text-white font-bold">
@@ -39,28 +39,28 @@ const model = defineModel<boolean>({ required: true })
         <!-- 头部：姓名与性别 -->
         <div class="mb-6 flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <h2 class="mb-1 mb-4 break-words text-2xl text-gray-900 font-extrabold md:text-3xl dark:text-white">
+            <h2 class="mb-1 mb-4 break-words text-2xl text-main font-extrabold md:text-3xl dark:text-white">
               {{ character.name }}
             </h2>
             <div class="flex flex-wrap gap-2">
-              <span v-for="alias in character.alias" :key="alias" class="rounded bg-gray-100 px-2 py-0.5 text-nowrap text-sm text-gray-500 dark:bg-gray-800">{{ alias }}</span>
+              <span v-for="alias in character.alias" :key="alias" class="rounded-full bg-input px-2.5 py-0.5 text-nowrap text-sm text-muted">{{ alias }}</span>
             </div>
           </div>
-          <div class="flex rounded-full bg-gray-50 p-2 dark:bg-gray-800">
-            <el-icon v-if="character.gender === 'female'" :size="20" color="pink">
+          <div class="flex rounded-full bg-page p-2">
+            <el-icon v-if="character.gender === 'female'" :size="20" class="text-pink-400">
               <Female />
             </el-icon>
-            <el-icon v-else-if="character.gender === 'male'" :size="20" color="#409EFF">
+            <el-icon v-else-if="character.gender === 'male'" :size="20" class="text-primary">
               <Male />
             </el-icon>
           </div>
         </div>
         <!-- 简介 -->
-        <div class="mb-8 border border-gray-100 rounded-xl bg-gray-50 p-4 text-sm text-gray-600 leading-relaxed prose dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-300 dark:prose-invert" v-html="character.summary || '暂无角色简介...'" />
+        <div class="mb-8 border border-base rounded-xl bg-page p-4 text-sm text-muted leading-relaxed prose dark:prose-invert" v-html="character.summary || '暂无角色简介...'" />
         <!-- 属性网格 -->
         <div class="grid grid-cols-2 mb-8 gap-4 sm:grid-cols-3">
-          <div class="border border-gray-100 rounded-lg bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-1 text-xs text-gray-400">
+          <div class="border border-base rounded-lg bg-card p-3">
+            <div class="mb-1 text-xs text-muted">
               生日
             </div>
             <div class="font-medium">
@@ -75,40 +75,40 @@ const model = defineModel<boolean>({ required: true })
               </template>
             </div>
           </div>
-          <div class="border border-gray-100 rounded-lg bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-1 text-xs text-gray-400">
+          <div class="border border-base rounded-lg bg-card p-3">
+            <div class="mb-1 text-xs text-muted">
               身高
             </div>
             <div class="font-medium">
               {{ character.personal_info?.height || '-' }}
             </div>
           </div>
-          <div class="border border-gray-100 rounded-lg bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-1 text-xs text-gray-400">
+          <div class="border border-base rounded-lg bg-card p-3">
+            <div class="mb-1 text-xs text-muted">
               体重
             </div>
             <div class="font-medium">
               {{ character.personal_info?.weight || '-' }}
             </div>
           </div>
-          <div class="border border-gray-100 rounded-lg bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-1 text-xs text-gray-400">
+          <div class="border border-base rounded-lg bg-card p-3">
+            <div class="mb-1 text-xs text-muted">
               B (胸围)
             </div>
             <div class="font-medium">
-              {{ character.personal_info?.bust || '-' }} <span v-if="character.personal_info?.cup" class="text-xs text-gray-400">({{ character.personal_info.cup }})</span>
+              {{ character.personal_info?.bust || '-' }} <span v-if="character.personal_info?.cup" class="text-xs text-muted">({{ character.personal_info.cup }})</span>
             </div>
           </div>
-          <div class="border border-gray-100 rounded-lg bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-1 text-xs text-gray-400">
+          <div class="border border-base rounded-lg bg-card p-3">
+            <div class="mb-1 text-xs text-muted">
               W (腰围)
             </div>
             <div class="font-medium">
               {{ character.personal_info?.waist || '-' }}
             </div>
           </div>
-          <div class="border border-gray-100 rounded-lg bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-            <div class="mb-1 text-xs text-gray-400">
+          <div class="border border-base rounded-lg bg-card p-3">
+            <div class="mb-1 text-xs text-muted">
               H (臀围)
             </div>
             <div class="font-medium">
@@ -118,7 +118,7 @@ const model = defineModel<boolean>({ required: true })
         </div>
         <!-- 图集 -->
         <div v-if="character.images && character.images.length > 0">
-          <h3 class="mb-4 text-xs text-gray-400 font-bold tracking-wider uppercase">
+          <h3 class="mb-4 text-xs text-main font-bold tracking-wider uppercase">
             图集
           </h3>
           <div class="no-scrollbar flex gap-3 overflow-x-auto pb-2">
@@ -129,7 +129,7 @@ const model = defineModel<boolean>({ required: true })
               hide-on-click-modal
               :preview-src-list="character.images.map(i => imageUrl(i))"
               :initial-index="idx"
-              class="h-24 w-24 flex-shrink-0 cursor-pointer border border-gray-200 rounded-lg object-cover dark:border-gray-700"
+              class="h-24 w-24 flex-shrink-0 cursor-pointer border border-base rounded-lg object-cover"
               fit="cover"
             />
           </div>

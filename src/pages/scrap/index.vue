@@ -251,20 +251,20 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 </script>
 
 <template>
-  <div class="min-h-full flex flex-col bg-gray-50 md:h-full dark:bg-gray-950">
+  <div class="min-h-full flex flex-col bg-page md:h-full">
     <!-- Header -->
-    <div class="border-b border-gray-200 bg-white px-3 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:px-6">
+    <div class="border-b border-base bg-card px-3 py-3 shadow-sm md:px-6">
       <div class="flex flex-wrap items-center gap-3 md:gap-6">
         <!-- Logo / Title -->
         <div class="flex items-center gap-3">
-          <div class="rounded-lg from-blue-500 to-indigo-600 bg-gradient-to-br p-2 shadow-lg">
+          <div class="rounded-lg from-primary to-hover bg-gradient-to-br p-2 shadow-lg">
             <MagicStick :size="18" class="text-white" />
           </div>
           <div>
-            <h1 class="text-lg text-gray-900 font-bold dark:text-white">
+            <h1 class="text-lg text-main font-bold dark:text-white">
               游戏刮削
             </h1>
-            <p class="hidden text-xs text-gray-500 sm:block">
+            <p class="hidden text-xs text-muted sm:block">
               TMM 风格单页工作流
             </p>
           </div>
@@ -283,8 +283,8 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </el-select>
 
         <!-- Filter Toggle -->
-        <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800">
-          <span class="text-xs text-gray-500">仅未入库</span>
+        <div class="flex items-center gap-2 border border-base rounded-lg bg-page px-3 py-1.5">
+          <span class="text-xs text-muted">仅未入库</span>
           <el-switch v-model="libraryNoScrap" size="small" />
         </div>
 
@@ -295,13 +295,13 @@ watch(() => selectedGameLibrary.value, (newVal) => {
     <!-- Main Content -->
     <div class="flex flex-1 flex-col md:min-h-0 md:flex-row md:overflow-hidden">
       <!-- Left Panel: Library Browser -->
-      <div class="w-full flex flex-col border-b border-gray-200 bg-white md:w-80 md:border-b-0 md:border-r dark:border-gray-800 dark:bg-gray-900">
-        <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-          <h2 class="flex items-center gap-2 text-sm text-gray-800 font-semibold dark:text-white">
-            <FolderOpened :size="16" class="text-blue-500" />
+      <div class="w-full flex flex-col border-b border-base bg-card md:w-80 md:border-b-0 md:border-r">
+        <div class="border-b border-base px-4 py-3">
+          <h2 class="flex items-center gap-2 text-sm text-main font-semibold dark:text-white">
+            <FolderOpened :size="16" class="text-primary" />
             未入库游戏
           </h2>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs text-muted">
             {{ filteredLibraries.length }} 个文件夹
           </p>
         </div>
@@ -311,22 +311,22 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           <div
             v-for="item in filteredLibraries"
             :key="item.path"
-            class="group cursor-pointer border-b border-gray-100 transition-all dark:border-gray-800 hover:bg-blue-50/50 dark:hover:bg-blue-900/10"
-            :class="{ 'bg-blue-50 dark:bg-blue-900/20': selectedItem?.path === item.path }"
+            class="group cursor-pointer border-b border-base transition-all hover:bg-primary/8"
+            :class="{ 'bg-primary/8': selectedItem?.path === item.path }"
             @click="selectItem(item)"
           >
             <div class="flex items-center gap-3 px-4 py-3">
               <!-- Folder Icon -->
-              <div class="h-10 w-10 flex shrink-0 items-center justify-center rounded-lg from-gray-100 to-gray-200 bg-gradient-to-br dark:from-gray-800 dark:to-gray-700">
-                <Folder :size="18" class="text-gray-500 dark:text-gray-400" />
+              <div class="h-10 w-10 flex shrink-0 items-center justify-center rounded-lg bg-input">
+                <Folder :size="18" class="text-faint" />
               </div>
 
               <!-- Info -->
               <div class="min-w-0 flex-1">
-                <h3 class="truncate text-sm text-gray-900 font-medium dark:text-white">
+                <h3 class="truncate text-sm text-main font-medium dark:text-white">
                   {{ getName(item.path) }}
                 </h3>
-                <p class="flex items-center gap-1 text-xs text-gray-500">
+                <p class="flex items-center gap-1 text-xs text-muted">
                   <Document :size="10" />
                   {{ item.child?.length || 0 }} 个文件
                 </p>
@@ -346,21 +346,21 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             </div>
 
             <!-- Expanded Files -->
-            <div v-show="expandedItems[item.path]" class="border-t border-gray-100 bg-gray-50/50 px-4 py-2 dark:border-gray-800 dark:bg-gray-800/50">
+            <div v-show="expandedItems[item.path]" class="border-t border-base bg-page px-4 py-2">
               <div
                 v-for="file in item.child"
                 :key="file.path"
-                class="flex items-center justify-between rounded px-2 py-1.5 hover:bg-white dark:hover:bg-gray-800"
+                class="flex items-center justify-between rounded px-2 py-1.5 hover:bg-card"
                 @click.stop="selectItem(item)"
               >
                 <div class="flex items-center gap-2">
-                  <el-icon v-if="file.is_dir" class="text-yellow-500">
+                  <el-icon v-if="file.is_dir" class="text-warning">
                     <Folder :size="14" />
                   </el-icon>
-                  <el-icon v-else class="text-gray-400">
+                  <el-icon v-else class="text-faint">
                     <Document :size="14" />
                   </el-icon>
-                  <span class="truncate text-xs text-gray-700 dark:text-gray-300">
+                  <span class="truncate text-xs text-muted">
                     {{ getName(file.path) }}
                   </span>
                 </div>
@@ -371,9 +371,9 @@ watch(() => selectedGameLibrary.value, (newVal) => {
       </div>
 
       <!-- Middle Panel: Search Results -->
-      <div class="min-w-0 flex flex-1 flex-col bg-gray-50 dark:bg-gray-950">
+      <div class="min-w-0 flex flex-1 flex-col bg-page">
         <!-- Search Bar -->
-        <div class="border-b border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900 md:p-4">
+        <div class="border-b border-base bg-card p-3 md:p-4">
           <div class="flex flex-wrap items-center gap-2 md:gap-3">
             <el-select v-model="searchParam.name" class="w-24 sm:w-32" placeholder="源">
               <el-option v-for="s in scrapers" :key="s.value" :value="s.value" :label="s.label" />
@@ -405,12 +405,12 @@ watch(() => selectedGameLibrary.value, (newVal) => {
               :key="source"
               class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
               :class="activeSource === source
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300'"
+                ? 'bg-primary text-text'
+                : 'bg-input text-muted hover:bg-primary/10 hover:text-primary'"
               @click="activeSource = source"
             >
               {{ source.toUpperCase() }}
-              <span class="ml-1 rounded-full bg-white/20 px-1">
+              <span class="ml-1 rounded-full bg-card/20 px-1">
                 {{ scrapResultsMap.get(source)?.length }}
               </span>
             </button>
@@ -430,17 +430,17 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           <!-- Loading -->
           <div v-if="loading" class="h-full flex items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-              <el-icon class="is-loading text-blue-500" :size="40">
+              <el-icon class="is-loading text-primary" :size="40">
                 <Loading />
               </el-icon>
-              <p class="text-sm text-gray-500">
+              <p class="text-sm text-muted">
                 正在从各大站点抓取数据...
               </p>
             </div>
           </div>
 
           <!-- Empty State -->
-          <div v-else-if="resultSources.length === 0" class="h-full flex flex-col items-center justify-center text-gray-400">
+          <div v-else-if="resultSources.length === 0" class="h-full flex flex-col items-center justify-center text-muted">
             <el-icon :size="48" class="mb-3 opacity-30">
               <Search />
             </el-icon>
@@ -454,17 +454,17 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             <div
               v-for="g in currentDisplayGames"
               :key="g.url"
-              class="group relative cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all dark:bg-gray-900 hover:shadow-lg"
-              :class="isSelected(g) ? 'ring-2 ring-blue-500' : ''"
+              class="group relative cursor-pointer overflow-hidden rounded-xl bg-card shadow-sm transition-all hover:shadow-lg"
+              :class="isSelected(g) ? 'ring-2 ring-primary/30' : ''"
               @click="toggleSelect(g)"
             >
               <!-- Selected Badge -->
-              <div v-if="isSelected(g)" class="absolute right-0 top-0 z-10 rounded-bl-lg bg-blue-500 px-2 py-1 text-white shadow-sm">
+              <div v-if="isSelected(g)" class="absolute right-0 top-0 z-10 rounded-bl-lg bg-primary px-2 py-1 text-text shadow-sm">
                 <el-icon><Check :size="14" /></el-icon>
               </div>
 
               <!-- Image -->
-              <div class="aspect-[9/12] w-full bg-gray-100 dark:bg-gray-800">
+              <div class="aspect-[9/12] w-full bg-input">
                 <img
                   v-if="g.cover"
                   :src="imageUrl(g.cover)"
@@ -472,17 +472,17 @@ watch(() => selectedGameLibrary.value, (newVal) => {
                   loading="lazy"
                   class="h-full w-full object-cover"
                 >
-                <div v-else class="h-full flex items-center justify-center text-gray-400">
+                <div v-else class="h-full flex items-center justify-center text-muted">
                   <span class="text-xs">No Cover</span>
                 </div>
               </div>
 
               <!-- Hover Info -->
               <div class="p-2">
-                <h3 class="truncate text-xs text-gray-900 font-medium dark:text-white" :title="g.name">
+                <h3 class="truncate text-xs text-main font-medium dark:text-white" :title="g.name">
                   {{ g.name }}
                 </h3>
-                <p class="text-[10px] text-gray-500">
+                <p class="text-[10px] text-muted">
                   {{ g.scraper_name }}
                 </p>
               </div>
@@ -492,20 +492,20 @@ watch(() => selectedGameLibrary.value, (newVal) => {
       </div>
 
       <!-- Right Panel: Cart -->
-      <div class="w-full flex flex-col border-t border-gray-200 bg-white md:w-72 md:border-l md:border-t-0 dark:border-gray-800 dark:bg-gray-900">
-        <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-          <h2 class="flex items-center gap-2 text-sm text-gray-800 font-semibold dark:text-white">
-            <MagicStick :size="16" class="text-indigo-500" />
+      <div class="w-full flex flex-col border-t border-base bg-card md:w-72 md:border-l md:border-t-0">
+        <div class="border-b border-base px-4 py-3">
+          <h2 class="flex items-center gap-2 text-sm text-main font-semibold dark:text-white">
+            <MagicStick :size="16" class="text-primary" />
             待刮削 ({{ selectedGames.length }})
           </h2>
-          <p v-if="selectedLibraryPath" class="mt-1 truncate text-xs text-gray-500" :title="selectedLibraryPath">
+          <p v-if="selectedLibraryPath" class="mt-1 truncate text-xs text-muted" :title="selectedLibraryPath">
             {{ getName(selectedLibraryPath) }}
           </p>
         </div>
 
         <!-- Selected List -->
         <div class="p-3 md:flex-1 md:overflow-y-auto">
-          <div v-if="selectedGames.length === 0" class="py-8 text-center text-sm text-gray-400">
+          <div v-if="selectedGames.length === 0" class="py-8 text-center text-sm text-muted">
             点击搜索结果<br>添加到刮削队列
           </div>
 
@@ -513,19 +513,19 @@ watch(() => selectedGameLibrary.value, (newVal) => {
             <div
               v-for="g in selectedGames"
               :key="g.url"
-              class="group flex items-center gap-2 border border-gray-200 rounded-lg p-2 transition dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+              class="group flex items-center gap-2 border border-base rounded-lg p-2 transition hover:border-base"
             >
-              <img :src="imageUrl(g.cover)" class="h-12 w-10 rounded bg-gray-100 object-cover">
+              <img :src="imageUrl(g.cover)" class="h-12 w-10 rounded bg-input object-cover">
               <div class="min-w-0 flex-1">
-                <div class="truncate text-xs text-gray-900 font-medium dark:text-white">
+                <div class="truncate text-xs text-main font-medium dark:text-white">
                   {{ g.name }}
                 </div>
-                <div class="text-xs text-gray-500">
+                <div class="text-xs text-muted">
                   {{ g.scraper_name }}
                 </div>
               </div>
               <button
-                class="h-9 w-9 flex shrink-0 items-center justify-center rounded text-gray-400 transition hover:bg-gray-100 hover:text-red-500 dark:hover:bg-gray-800"
+                class="h-9 w-9 flex shrink-0 items-center justify-center rounded text-muted transition hover:bg-input hover:text-error"
                 aria-label="移出刮削队列"
                 @click="toggleSelect(g)"
               >
@@ -536,7 +536,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </div>
 
         <!-- Actions -->
-        <div class="border-t border-gray-200 p-3 dark:border-gray-800">
+        <div class="border-t border-base p-3">
           <el-button
             type="primary"
             class="w-full"

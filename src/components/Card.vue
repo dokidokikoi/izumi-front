@@ -27,7 +27,7 @@ defineProps<{
     </div>
 
     <!-- Footer -->
-    <div v-if="$slots.footer" class="border-t border-gray-200 px-4 py-3 text-right dark:border-gray-700">
+    <div v-if="$slots.footer" class="border-t border-base px-4 py-3 text-right">
       <slot name="footer" />
     </div>
   </div>

@@ -35,39 +35,39 @@ function getName(path: string) {
 <template>
   <div class="library-row">
     <div
-      class="group flex items-center gap-3 px-4 py-3 transition-all sm:gap-4 hover:bg-blue-50/50 sm:px-6 sm:py-4 dark:hover:bg-blue-900/10"
-      :class="{ 'bg-blue-50/30 dark:bg-blue-900/20': selected }"
+      class="group flex items-center gap-3 px-4 py-3 transition-all sm:gap-4 hover:bg-primary/8 sm:px-6 sm:py-4"
+      :class="{ 'bg-primary/8': selected }"
     >
       <!-- 选择框 -->
       <div class="w-6 shrink-0 sm:w-10">
         <input
           type="checkbox"
           :checked="selected"
-          class="h-5 w-5 border-gray-300 rounded text-blue-600 dark:border-gray-600 dark:bg-gray-800 focus:ring-blue-500"
+          class="h-5 w-5 border-base rounded accent-primary focus:ring-primary/30"
           @change="emit('toggleSelect', item.path)"
         >
       </div>
 
       <!-- 游戏图标/封面占位 -->
       <div class="min-w-0 flex flex-1 items-center gap-3 sm:gap-4">
-        <div class="h-11 w-11 flex shrink-0 items-center justify-center rounded-lg from-gray-100 to-gray-200 bg-gradient-to-br sm:h-12 sm:w-12 dark:from-gray-800 dark:to-gray-700">
-          <el-icon :size="20" class="text-gray-500 dark:text-gray-400">
+        <div class="h-11 w-11 flex shrink-0 items-center justify-center rounded-lg bg-input sm:h-12 sm:w-12">
+          <el-icon :size="20" class="text-muted">
             <Folder />
           </el-icon>
         </div>
         <div class="min-w-0 flex-1">
           <div class="min-w-0 flex items-center gap-2">
-            <h3 class="truncate text-gray-900 font-semibold dark:text-white" :title="getName(item.path)">
+            <h3 class="truncate text-main font-semibold" :title="getName(item.path)">
               {{ getName(item.path) }}
             </h3>
-            <span v-if="!item.is_scraped" class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] text-amber-700 font-medium sm:hidden dark:bg-amber-900/30 dark:text-amber-400">
+            <span v-if="!item.is_scraped" class="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] text-warning font-medium sm:hidden">
               未入库
             </span>
-            <span v-else class="shrink-0 rounded-full bg-green-50 px-2 py-0.5 text-[10px] text-green-700 font-medium sm:hidden dark:bg-green-900/30 dark:text-green-400">
+            <span v-else class="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[10px] text-success font-medium sm:hidden">
               已入库
             </span>
           </div>
-          <p class="truncate text-xs text-gray-400 font-mono" :title="item.path">
+          <p class="truncate text-xs text-muted font-mono" :title="item.path">
             {{ item.path }}
           </p>
         </div>
@@ -75,7 +75,7 @@ function getName(path: string) {
 
       <!-- 文件数量 -->
       <div class="hidden w-48 text-center sm:block">
-        <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 font-medium dark:bg-gray-800 dark:text-gray-400">
+        <span class="inline-flex items-center gap-1 rounded-full bg-input px-2.5 py-1 text-xs text-main font-medium">
           <el-icon :size="12">
             <Document />
           </el-icon>
@@ -85,20 +85,20 @@ function getName(path: string) {
 
       <!-- 路径 -->
       <div class="hidden w-48 truncate text-center sm:block">
-        <span class="text-xs text-gray-500 dark:text-gray-400">
+        <span class="text-xs text-muted">
           {{ library }}
         </span>
       </div>
 
       <!-- 状态 -->
       <div class="hidden w-32 text-center sm:block">
-        <span v-if="!item.is_scraped" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-400">
+        <span v-if="!item.is_scraped" class="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning font-medium">
           <el-icon :size="12">
             <Clock />
           </el-icon>
           未入库
         </span>
-        <span v-else class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs text-green-700 font-medium dark:bg-green-900/30 dark:text-green-400">
+        <span v-else class="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs text-success font-medium">
           <el-icon :size="12">
             <Checked />
           </el-icon>
@@ -132,22 +132,22 @@ function getName(path: string) {
     </div>
 
     <!-- 展开的文件列表 -->
-    <div v-if="expanded" class="border-t border-gray-100 bg-gray-50/50 dark:border-gray-800 dark:bg-gray-900/30">
+    <div v-if="expanded" class="border-t border-base bg-page">
       <div class="px-4 py-2 sm:px-6">
         <div class="grid gap-1">
           <div
             v-for="file in item.child"
             :key="file.path"
-            class="flex items-center justify-between gap-2 rounded-lg px-2 py-2 transition hover:bg-white sm:px-4 dark:hover:bg-gray-800"
+            class="flex items-center justify-between gap-2 rounded-lg px-2 py-2 transition hover:bg-card sm:px-4"
           >
             <div class="min-w-0 flex items-center gap-2 sm:gap-3">
-              <el-icon v-if="file.is_dir" :size="16" class="shrink-0 text-yellow-500">
+              <el-icon v-if="file.is_dir" :size="16" class="shrink-0 text-warning">
                 <Folder />
               </el-icon>
-              <el-icon v-else :size="16" class="shrink-0 text-gray-400">
+              <el-icon v-else :size="16" class="shrink-0 text-faint">
                 <Document />
               </el-icon>
-              <span class="min-w-0 truncate text-sm text-gray-700 dark:text-gray-300" :title="getName(file.path)">
+              <span class="min-w-0 truncate text-sm text-muted" :title="getName(file.path)">
                 {{ getName(file.path) }}
               </span>
             </div>

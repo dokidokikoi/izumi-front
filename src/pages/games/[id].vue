@@ -196,7 +196,7 @@ function rmImage(img: string) {
 
 <template>
   <!-- 全局容器：相对定位，用于放置背景 -->
-  <div class="relative min-h-screen w-full from-gray-50 via-white to-gray-50 bg-gradient-to-b pb-24 text-gray-800 dark:from-[#0f1216] dark:via-[#14181d] dark:to-[#0f1216] dark:text-gray-100">
+  <div class="relative min-h-screen w-full from-page via-card to-page bg-gradient-to-b pb-24 text-main">
     <!-- === 顶部 Banner (Hero Section) === -->
     <GameHero v-model:edit-game="editGame" :game="game" :show-edit="gameStore.showEdit" />
 
@@ -233,14 +233,14 @@ function rmImage(img: string) {
         <GameTagCloud v-model:edit-game="editGame" v-model:tags="tags" :game="game" :show-edit="gameStore.showEdit" @goto="goto" @tag-matched="onTagMatched" />
 
         <!-- 4. 简介 (带折叠) -->
-        <div class="relative overflow-hidden rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:bg-gray-800/60 sm:p-8">
+        <div class="relative overflow-hidden rounded-2xl bg-card/80 p-4 shadow-sm backdrop-blur-sm sm:p-8">
           <div class="mb-4 flex items-center gap-3">
-            <div class="rounded-lg from-blue-500 to-indigo-500 bg-gradient-to-br p-2">
-              <el-icon :size="20" class="text-white">
+            <div class="rounded-lg from-primary to-hover bg-gradient-to-br p-2">
+              <el-icon :size="20" class="text-text">
                 <Document />
               </el-icon>
             </div>
-            <h3 class="text-sm text-gray-400 font-bold tracking-wider uppercase">
+            <h3 class="text-sm text-main font-bold tracking-wider uppercase">
               游戏简介
             </h3>
           </div>
@@ -248,10 +248,10 @@ function rmImage(img: string) {
             <div
               class="story-prose prose-sm max-w-none overflow-hidden text-left leading-relaxed transition-all duration-300 prose dark:prose-invert"
               :class="isStoryExpanded ? '' : 'line-clamp-[18] max-h-[400px]'"
-              v-html="game?.story || '<span class=\'text-gray-500 italic dark:text-gray-400\'>暂无简介</span>'"
+              v-html="game?.story || '<span class=\'text-faint italic\'>暂无简介</span>'"
             />
-            <div v-if="!isStoryExpanded && (game.story?.length || 0) > 100" class="absolute bottom-0 left-0 h-24 w-full flex items-end justify-center rounded-b-2xl from-white via-white/90 to-transparent bg-gradient-to-t pb-6 dark:from-gray-800 dark:via-gray-800/90">
-              <button class="group inline-flex items-center gap-2 rounded-full from-blue-500 to-indigo-500 bg-gradient-to-r px-6 py-2.5 text-sm text-white font-semibold shadow-blue-500/25 shadow-lg transition-all hover:scale-105 hover:shadow-blue-500/30 hover:shadow-xl" @click="isStoryExpanded = true">
+            <div v-if="!isStoryExpanded && (game.story?.length || 0) > 100" class="absolute bottom-0 left-0 h-24 w-full flex items-end justify-center rounded-b-2xl from-card via-card/90 to-transparent bg-gradient-to-t pb-6">
+              <button class="group inline-flex items-center gap-2 rounded-full from-primary to-hover bg-gradient-to-r px-6 py-2.5 text-sm text-text font-semibold shadow-lg shadow-primary/20 transition-all hover:scale-105 hover:shadow-primary/20 hover:shadow-xl" @click="isStoryExpanded = true">
                 <span>展开阅读全文</span>
                 <el-icon class="transition-transform group-hover:translate-y-0.5">
                   <ArrowDown />
@@ -259,7 +259,7 @@ function rmImage(img: string) {
               </button>
             </div>
             <div v-else-if="isStoryExpanded" class="mt-6 text-center">
-              <button class="text-sm text-gray-400 font-medium hover:text-gray-600 dark:hover:text-gray-300" @click="isStoryExpanded = false">
+              <button class="text-sm text-main font-medium hover:text-main" @click="isStoryExpanded = false">
                 收起简介
               </button>
             </div>
@@ -270,14 +270,14 @@ function rmImage(img: string) {
         <!-- 5. Tabs 导航与内容 -->
         <div>
           <!-- Sticky Tab Header(胶囊式) -->
-          <div class="sticky top-0 z-20 border-b border-gray-200/60 bg-white/75 py-3 backdrop-blur-md dark:border-gray-700/50 dark:bg-gray-900/75">
+          <div class="sticky top-0 z-20 border-b border-base/60 bg-card/75 py-3 backdrop-blur-md">
             <div class="no-scrollbar flex gap-2 overflow-x-auto" role="tablist">
               <button
                 v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab"
-                class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all sm:py-1.5 focus-visible:outline-2 focus-visible:outline-blue-500"
+                class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all sm:py-1.5 focus-visible:outline-2 focus-visible:outline-primary"
                 :class="activeTab === tab
-                  ? 'from-blue-500 to-indigo-500 bg-gradient-to-r text-white shadow-md shadow-blue-500/25'
-                  : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200'"
+                  ? 'from-primary to-hover bg-gradient-to-r text-text shadow-md shadow-primary/20'
+                  : 'text-muted hover:bg-input hover:text-primary'"
                 @click="activeTab = tab"
               >
                 {{ tab }}
@@ -290,13 +290,13 @@ function rmImage(img: string) {
             <!-- 角色 Tab -->
             <div v-show="activeTab === '角色'" class="animate-fade-in">
               <div v-if="gameStore.showEdit" class="mb-6 flex justify-end">
-                <el-button type="primary" :icon="Plus" class="rounded-xl shadow-blue-500/25 shadow-lg" @click="addCharacter">
+                <el-button type="primary" :icon="Plus" class="rounded-xl shadow-lg shadow-primary/20" @click="addCharacter">
                   添加角色
                 </el-button>
               </div>
 
               <!-- 空状态 -->
-              <div v-if="!(gameStore.showEdit ? editGame.characters : game.characters)?.length" class="flex flex-col items-center justify-center border border-gray-200 rounded-2xl border-dashed py-16 text-gray-300 dark:border-gray-700 dark:text-gray-600">
+              <div v-if="!(gameStore.showEdit ? editGame.characters : game.characters)?.length" class="flex flex-col items-center justify-center border border-base rounded-2xl border-dashed py-16 text-muted">
                 <div i="carbon-user-avatar-filled-alt" class="mb-3 h-12 w-12" />
                 <span class="text-sm">暂无角色信息</span>
               </div>
@@ -317,32 +317,32 @@ function rmImage(img: string) {
             <!-- 图片集 Tab -->
             <div v-show="activeTab === '图片集'" class="animate-fade-in">
               <div class="grid grid-cols-2 gap-4 lg:grid-cols-4 sm:grid-cols-3">
-                <div v-if="gameStore.showEdit" class="group relative aspect-video flex cursor-pointer items-center justify-center border-2 border-gray-300 rounded-2xl border-dashed bg-gray-50/50 transition dark:border-gray-700 hover:border-blue-400 dark:bg-gray-800/50 hover:bg-blue-50/50 dark:hover:border-blue-500 dark:hover:bg-blue-900/20">
+                <div v-if="gameStore.showEdit" class="group relative aspect-video flex cursor-pointer items-center justify-center border-2 border-base rounded-2xl border-dashed bg-page transition hover:border-primary/30 hover:bg-primary/8">
                   <Upload
                     :action="getUploadUrl()"
                     class="h-full w-full"
                     @success="handleImageUploadSuccess"
                   >
                     <div class="h-full flex flex-col items-center justify-center gap-2">
-                      <div class="rounded-full bg-gray-200 p-3 transition-colors dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50">
-                        <Plus class="text-gray-500 transition-colors dark:text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400" :size="24" />
+                      <div class="rounded-full bg-input p-3 transition-colors group-hover:bg-primary/10 group-hover:bg-primary/8">
+                        <Plus class="text-faint transition-colors group-hover:text-primary" :size="24" />
                       </div>
-                      <span class="text-sm text-gray-500 font-medium transition-colors dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">添加图片</span>
+                      <span class="text-sm text-main font-medium transition-colors group-hover:text-primary">添加图片</span>
                     </div>
                   </Upload>
                 </div>
                 <!-- 空状态 -->
-                <div v-if="!(gameStore.showEdit ? editGame.images : game.images)?.length && !gameStore.showEdit" class="col-span-full flex flex-col items-center justify-center border border-gray-200 rounded-2xl border-dashed py-16 text-gray-300 dark:border-gray-700 dark:text-gray-600">
+                <div v-if="!(gameStore.showEdit ? editGame.images : game.images)?.length && !gameStore.showEdit" class="col-span-full flex flex-col items-center justify-center border border-base rounded-2xl border-dashed py-16 text-muted">
                   <div i="carbon-image" class="mb-3 h-12 w-12" />
                   <span class="text-sm">暂无图片,敬请期待</span>
                 </div>
-                <div v-for="(img, i) in (gameStore.showEdit ? editGame.images : game.images)" :key="i" class="group relative aspect-video cursor-pointer overflow-hidden rounded-2xl bg-gray-100">
+                <div v-for="(img, i) in (gameStore.showEdit ? editGame.images : game.images)" :key="i" class="group relative aspect-video cursor-pointer overflow-hidden rounded-2xl bg-input">
                   <el-image
                     :src="imageUrl(img)"
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     fit="cover"
-                    hide-on-click-modal
-                    preview-teleported
+
+                    preview-teleported hide-on-click-modal
                     :preview-src-list="(gameStore.showEdit ? editGame.images : game.images)?.map(u => imageUrl(u))"
                     :initial-index="i"
                     loading="lazy"
@@ -351,7 +351,7 @@ function rmImage(img: string) {
                   <div class="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
                   <button
                     v-if="gameStore.showEdit"
-                    class="absolute right-2 top-2 h-9 w-9 flex items-center justify-center rounded-full bg-white/90 opacity-100 shadow-lg transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+                    class="absolute right-2 top-2 h-9 w-9 flex items-center justify-center rounded-full bg-card/90 opacity-100 shadow-lg transition-all hover:bg-error hover:text-text sm:opacity-0 sm:group-hover:opacity-100"
                     aria-label="删除图片"
                     @click="rmImage(img)"
                   >
@@ -362,26 +362,26 @@ function rmImage(img: string) {
             </div>
 
             <!-- 参与成员 Tab -->
-            <div v-show="activeTab === '参与成员'" class="animate-fade-in rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
+            <div v-show="activeTab === '参与成员'" class="animate-fade-in rounded-2xl bg-card/80 p-6 shadow-sm backdrop-blur-sm">
               <div v-if="gameStore.showEdit" class="mb-6 flex justify-end">
-                <el-button type="primary" :icon="Plus" class="rounded-xl shadow-blue-500/25 shadow-lg" @click="addStaff">
+                <el-button type="primary" :icon="Plus" class="rounded-xl shadow-lg shadow-primary/20" @click="addStaff">
                   添加成员
                 </el-button>
               </div>
               <div class="space-y-8">
                 <div v-for="(_, roleName) in { writer: '剧本', painter: '原画', cv: '声优', music: '音乐' }" :key="roleName">
                   <div class="mb-4 flex items-center gap-3">
-                    <div class="h-1 flex-1 from-blue-500/50 to-transparent bg-gradient-to-r" />
-                    <h4 class="px-4 text-center text-sm text-gray-400 font-bold tracking-widest uppercase">
+                    <div class="h-1 flex-1 from-primary to-transparent bg-gradient-to-r" />
+                    <h4 class="px-4 text-center text-sm text-main font-bold tracking-widest uppercase">
                       {{ roleName }}
                     </h4>
-                    <div class="h-1 flex-1 from-blue-500/50 to-transparent bg-gradient-to-l" />
+                    <div class="h-1 flex-1 from-primary to-transparent bg-gradient-to-l" />
                   </div>
                   <div class="flex flex-wrap gap-3">
                     <template v-for="(s, idx) in (gameStore.showEdit ? editGame.staff : game.staff)" :key="`${s.id}-${idx}`">
-                      <div v-if="s.relation.includes(roleName as any)" class="group flex items-center gap-3 rounded-xl from-gray-50 to-gray-100 bg-gradient-to-br px-4 py-2.5 transition-all dark:from-gray-700/50 dark:to-gray-800/50 hover:shadow-md">
-                        <el-avatar :size="40" :src="imageUrl(s.cover)" class="ring-2 ring-white dark:ring-gray-700" />
-                        <span class="text-sm text-gray-800 font-semibold dark:text-gray-200">{{ s.name }}</span>
+                      <div v-if="s.relation.includes(roleName as any)" class="group flex items-center gap-3 rounded-xl from-input to-card bg-gradient-to-br px-4 py-2.5 transition-all hover:shadow-md">
+                        <el-avatar :size="40" :src="imageUrl(s.cover)" class="ring-2 ring-white" />
+                        <span class="text-sm text-main font-semibold">{{ s.name }}</span>
                         <div v-if="gameStore.showEdit" class="flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                           <el-button size="small" type="primary" link :icon="Edit" @click="showStaffEdit = true; editGameStaffIdx = idx" />
                           <el-button size="small" type="danger" link :icon="Close" @click="editGame.staff?.splice(idx, 1)" />
@@ -397,7 +397,7 @@ function rmImage(img: string) {
             <div v-show="activeTab === '相关链接'" class="animate-fade-in">
               <template v-if="!gameStore.showEdit">
                 <!-- 空状态 -->
-                <div v-if="!game.links?.length" class="flex flex-col items-center justify-center border border-gray-200 rounded-2xl border-dashed bg-white/80 py-16 text-gray-300 shadow-sm backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-600">
+                <div v-if="!game.links?.length" class="flex flex-col items-center justify-center border border-base rounded-2xl border-dashed bg-card/80 py-16 text-muted shadow-sm backdrop-blur-sm">
                   <div i="carbon-link" class="mb-3 h-12 w-12" />
                   <span class="text-sm">暂无相关链接</span>
                 </div>
@@ -407,7 +407,7 @@ function rmImage(img: string) {
                   <section
                     v-for="group in groupedLinks"
                     :key="group.type"
-                    class="rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60"
+                    class="rounded-2xl bg-card/80 p-6 shadow-sm backdrop-blur-sm"
                     :aria-labelledby="`links-${group.type}`"
                   >
                     <!-- 分组标题：图标 + 名称 + 数量 -->
@@ -417,13 +417,13 @@ function rmImage(img: string) {
                           <component :is="group.visual.icon" />
                         </el-icon>
                       </div>
-                      <h4 :id="`links-${group.type}`" class="text-sm text-gray-400 font-bold tracking-wider uppercase dark:text-gray-500">
+                      <h4 :id="`links-${group.type}`" class="text-sm text-main font-bold tracking-wider uppercase">
                         {{ group.label }}
                       </h4>
-                      <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 font-semibold dark:bg-gray-700 dark:text-gray-300">
+                      <span class="rounded-full bg-input px-2 py-0.5 text-xs text-main font-semibold">
                         {{ group.links.length }}
                       </span>
-                      <div class="h-px flex-1 from-gray-200 to-transparent bg-gradient-to-r dark:from-gray-700" />
+                      <div class="h-px flex-1 from-input to-transparent bg-gradient-to-r" />
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -433,7 +433,7 @@ function rmImage(img: string) {
                         :href="link.url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="group flex items-center gap-4 border border-gray-200 rounded-xl p-4 transition-all dark:border-gray-700 hover:border-blue-400 hover:shadow-blue-500/10 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-blue-500"
+                        class="group flex items-center gap-4 border border-base rounded-xl p-4 transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/20 focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         <div class="rounded-xl bg-gradient-to-br p-3 text-white shadow-md transition-transform group-hover:scale-110" :class="group.visual.iconBg">
                           <el-icon :size="22">
@@ -441,14 +441,14 @@ function rmImage(img: string) {
                           </el-icon>
                         </div>
                         <div class="min-w-0 flex-1">
-                          <div class="text-left text-gray-900 font-bold transition-colors dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                          <div class="text-left text-main font-bold transition-colors dark:text-white group-hover:text-primary">
                             {{ link.name || link.url || '未命名链接' }}
                           </div>
-                          <div class="max-w-[200px] truncate text-left text-xs text-gray-400">
+                          <div class="max-w-[200px] truncate text-left text-xs text-muted">
                             {{ link.url }}
                           </div>
                         </div>
-                        <el-icon class="text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-blue-400">
+                        <el-icon class="text-faint transition-transform group-hover:translate-x-1 group-hover:text-primary">
                           <ArrowRight />
                         </el-icon>
                       </a>
@@ -458,11 +458,11 @@ function rmImage(img: string) {
               </template>
 
               <!-- 编辑态：平铺列表 + 类型选择器 -->
-              <div v-else class="rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
+              <div v-else class="rounded-2xl bg-card/80 p-6 shadow-sm backdrop-blur-sm">
                 <div
                   v-for="(link, index) in editGame.links"
                   :key="index"
-                  class="mb-3 flex flex-col gap-2 border border-gray-200/70 rounded-xl p-2 sm:flex-row sm:items-center dark:border-gray-700/60"
+                  class="mb-3 flex flex-col gap-2 border border-base/70 rounded-xl p-2 sm:flex-row sm:items-center"
                 >
                   <el-select
                     :model-value="normalizeLinkType(link.type)"
@@ -484,9 +484,9 @@ function rmImage(img: string) {
             </div>
 
             <!-- 其他信息 Tab -->
-            <div v-show="activeTab === '其他信息'" class="animate-fade-in rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
+            <div v-show="activeTab === '其他信息'" class="animate-fade-in rounded-2xl bg-card/80 p-6 shadow-sm backdrop-blur-sm">
               <div v-if="!gameStore.showEdit && game.other_info" class="prose-sm max-w-none prose dark:prose-invert" v-html="game.other_info" />
-              <div v-else-if="!gameStore.showEdit" class="flex flex-col items-center justify-center border border-gray-200 rounded-2xl border-dashed py-16 text-gray-300 dark:border-gray-700 dark:text-gray-600">
+              <div v-else-if="!gameStore.showEdit" class="flex flex-col items-center justify-center border border-base rounded-2xl border-dashed py-16 text-muted">
                 <div i="carbon-document-blank" class="mb-3 h-12 w-12" />
                 <span class="text-sm">暂无其他信息</span>
               </div>
@@ -568,7 +568,7 @@ function rmImage(img: string) {
     <el-tooltip content="保存修改" placement="left" :show-after="300">
       <button
         v-if="gameStore.showEdit"
-        class="h-12 w-12 flex cursor-pointer items-center justify-center rounded-full from-blue-500 to-indigo-500 bg-gradient-to-br text-white shadow-blue-500/30 shadow-lg transition-all hover:scale-110 focus-visible:outline-2 focus-visible:outline-blue-500"
+        class="h-12 w-12 flex cursor-pointer items-center justify-center rounded-full from-primary to-hover bg-gradient-to-br text-text shadow-lg shadow-primary/20 transition-all hover:scale-110 focus-visible:outline-2 focus-visible:outline-primary"
         aria-label="保存修改"
         @click="showUpdate = true"
       >
@@ -577,7 +577,7 @@ function rmImage(img: string) {
     </el-tooltip>
     <el-tooltip :content="gameStore.showEdit ? '退出编辑' : '编辑游戏'" placement="left" :show-after="300">
       <button
-        class="h-12 w-12 flex cursor-pointer items-center justify-center border border-gray-200 rounded-full bg-white/90 text-gray-600 shadow-lg backdrop-blur-sm transition-all hover:scale-110 dark:border-gray-700 hover:border-blue-400 dark:bg-gray-800/90 dark:text-gray-300 hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-400"
+        class="h-12 w-12 flex cursor-pointer items-center justify-center border border-base rounded-full bg-card/90 text-muted shadow-lg backdrop-blur-sm transition-all hover:scale-110 hover:border-primary/30 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
         :aria-label="gameStore.showEdit ? '退出编辑' : '编辑游戏'"
         @click="gameStore.showEdit = !gameStore.showEdit"
       >
@@ -590,13 +590,8 @@ function rmImage(img: string) {
 <style scoped>
 /* 简介正文:加深 prose 默认正文色,保证与卡片背景的对比度 */
 .story-prose {
-  --tw-prose-body: theme('colors.gray.800');
-  --tw-prose-quotes: theme('colors.gray.700');
-}
-
-.dark .story-prose {
-  --tw-prose-body: theme('colors.gray.200');
-  --tw-prose-quotes: theme('colors.gray.300');
+  --tw-prose-body: rgba(var(--c-text-main), 1);
+  --tw-prose-quotes: rgba(var(--c-text-muted), 1);
 }
 
 /* 隐藏滚动条但允许滚动 */
@@ -627,38 +622,38 @@ function rmImage(img: string) {
 /* Element Plus 样式覆盖 */
 :deep(.el-input__wrapper) {
   background-color: transparent;
-  box-shadow: 0 0 0 1px theme('colors.gray.200') inset;
+  box-shadow: 0 0 0 1px rgba(var(--c-border), 1) inset;
   border-radius: 0.5rem;
   transition: all 0.2s;
 }
 
 :deep(.el-input__wrapper:hover) {
-  box-shadow: 0 0 0 1px theme('colors.blue.400') inset;
+  box-shadow: 0 0 0 1px rgba(var(--c-primary), 0.8) inset;
 }
 
 :deep(.el-input.is-focus .el-input__wrapper) {
-  box-shadow: 0 0 0 2px theme('colors.blue.500') inset;
+  box-shadow: 0 0 0 2px rgba(var(--c-primary), 1) inset;
 }
 
 :deep(.el-input__inner) {
-  color: theme('colors.gray.700');
+  color: rgba(var(--c-text-muted), 1);
 }
 
 :deep(.el-select__wrapper) {
   background-color: transparent;
-  box-shadow: 0 0 0 1px theme('colors.gray.200') inset;
+  box-shadow: 0 0 0 1px rgba(var(--c-border), 1) inset;
   border-radius: 0.5rem;
 }
 
 :deep(.el-textarea__inner) {
   background-color: transparent;
-  border-color: theme('colors.gray.200');
+  border-color: rgba(var(--c-border), 1);
   border-radius: 0.5rem;
-  color: theme('colors.gray.700');
+  color: rgba(var(--c-text-muted), 1);
 }
 
 :deep(.el-textarea__inner:focus) {
-  border-color: theme('colors.blue.500');
+  border-color: rgba(var(--c-primary), 1);
 }
 
 :deep(.el-button) {
@@ -668,24 +663,24 @@ function rmImage(img: string) {
 }
 
 :deep(.el-button--primary) {
-  background: linear-gradient(135deg, theme('colors.blue.500'), theme('colors.indigo.500'));
+  background: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1));
   border: none;
 }
 
 :deep(.el-button--primary:hover) {
-  background: linear-gradient(135deg, theme('colors.blue.600'), theme('colors.indigo.600'));
+  background: linear-gradient(135deg, rgba(var(--c-primary-hover), 1), rgba(var(--c-primary-hover), 1));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 4px 12px rgba(var(--c-primary), 0.4);
 }
 
 :deep(.el-button--primary.is-plain) {
   background: transparent;
-  border-color: theme('colors.blue.500');
-  color: theme('colors.blue.500');
+  border-color: rgba(var(--c-primary), 1);
+  color: rgba(var(--c-primary), 1);
 }
 
 :deep(.el-button--primary.is-plain:hover) {
-  background: theme('colors.blue.50');
+  background: rgba(var(--c-primary), 0.08);
 }
 
 /* 实心危险按钮：@unocss/reset 会把 button 背景重置为透明，这里补回 */
@@ -703,35 +698,6 @@ function rmImage(img: string) {
 }
 
 /* 暗黑模式适配 */
-.dark :deep(.el-input__wrapper) {
-  box-shadow: 0 0 0 1px theme('colors.gray.700') inset;
-}
-
-.dark :deep(.el-input__wrapper:hover) {
-  box-shadow: 0 0 0 1px theme('colors.blue.500') inset;
-}
-
-.dark :deep(.el-input.is-focus .el-input__wrapper) {
-  box-shadow: 0 0 0 2px theme('colors.blue.400') inset;
-}
-
-.dark :deep(.el-input__inner) {
-  color: theme('colors.gray.200');
-}
-
-.dark :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px theme('colors.gray.700') inset;
-}
-
-.dark :deep(.el-textarea__inner) {
-  background-color: transparent;
-  border-color: theme('colors.gray.700');
-  color: theme('colors.gray.200');
-}
-
-.dark :deep(.el-textarea__inner:focus) {
-  border-color: theme('colors.blue.400');
-}
 
 /* Dialog 样式 */
 :deep(.el-dialog) {
@@ -741,15 +707,11 @@ function rmImage(img: string) {
 
 :deep(.el-dialog__header) {
   padding: 1.5rem;
-  border-bottom: 1px solid theme('colors.gray.100');
+  border-bottom: 1px solid rgba(var(--c-bg-input), 1);
 }
 
 :deep(.el-dialog__body) {
   padding: 1.5rem;
-}
-
-.dark :deep(.el-dialog__header) {
-  border-bottom-color: theme('colors.gray.800');
 }
 
 /* Drawer 样式 */
@@ -760,11 +722,7 @@ function rmImage(img: string) {
 :deep(.el-drawer__header) {
   padding: 1.5rem;
   margin-bottom: 0;
-  border-bottom: 1px solid theme('colors.gray.100');
-}
-
-.dark :deep(.el-drawer__header) {
-  border-bottom-color: theme('colors.gray.800');
+  border-bottom: 1px solid rgba(var(--c-bg-input), 1);
 }
 
 /* 图片预览 */
@@ -779,8 +737,8 @@ function rmImage(img: string) {
 }
 
 :deep(.el-select-dropdown__item.is-selected) {
-  background: linear-gradient(135deg, theme('colors.blue.500'), theme('colors.indigo.500'));
-  color: white;
+  background: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1));
+  color: rgb(var(--c-text-on-primary));
 }
 
 /* 日期选择器 */
@@ -789,10 +747,6 @@ function rmImage(img: string) {
 }
 
 :deep(.el-date-editor .el-input__wrapper) {
-  box-shadow: 0 0 0 1px theme('colors.gray.200') inset;
-}
-
-.dark :deep(.el-date-editor .el-input__wrapper) {
-  box-shadow: 0 0 0 1px theme('colors.gray.700') inset;
+  box-shadow: 0 0 0 1px rgba(var(--c-border), 1) inset;
 }
 </style>

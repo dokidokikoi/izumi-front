@@ -151,13 +151,18 @@ function onMatched() {
   <div class="mx-auto max-w-5xl p-4 pb-24 md:p-6">
     <!-- 顶部标题 -->
     <div class="mb-6 flex flex-col items-start gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 class="mb-2 text-2xl text-main font-extrabold sm:text-3xl">
-          标签管理
-        </h1>
-        <p class="text-sm text-muted">
-          共 {{ total }} 个标签
-        </p>
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 flex shrink-0 items-center justify-center rounded-2xl from-primary to-hover bg-gradient-to-br text-text shadow-lg shadow-primary/20">
+          <div i-carbon-tag class="h-5 w-5" />
+        </div>
+        <div>
+          <h1 class="text-2xl text-main font-extrabold sm:text-3xl">
+            标签管理
+          </h1>
+          <p class="text-sm text-muted">
+            共 {{ total }} 个标签
+          </p>
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <el-button
@@ -170,7 +175,7 @@ function onMatched() {
         <el-button
           type="primary"
           :icon="CirclePlus"
-          class="rounded-xl shadow-blue-500/25 shadow-lg"
+          class="rounded-xl shadow-lg shadow-primary/20"
           @click="showCreate = true"
         >
           新建标签
@@ -201,7 +206,7 @@ function onMatched() {
     </div>
 
     <!-- 标签列表 -->
-    <div class="rounded-2xl bg-white/80 p-3 shadow-sm backdrop-blur-sm dark:bg-gray-800/60 md:p-6 sm:p-4">
+    <div class="rounded-2xl bg-card/80 p-3 shadow-sm backdrop-blur-sm md:p-6 sm:p-4">
       <!-- 移动端卡片列表 -->
       <div v-loading="loading" class="sm:hidden space-y-2">
         <div
@@ -236,12 +241,12 @@ function onMatched() {
           </template>
           <template v-else>
             <div class="flex items-start justify-between gap-2">
-              <span class="min-w-0 break-all rounded-full from-indigo-50 to-blue-50 bg-gradient-to-r px-3 py-1 text-xs text-indigo-700 font-semibold dark:from-indigo-900/40 dark:to-blue-900/40 dark:text-indigo-300">
+              <span class="min-w-0 break-all rounded-full bg-primary/10 px-3 py-1 text-xs text-primary font-semibold">
                 # {{ row.name }}
               </span>
               <span class="shrink-0 text-xs text-muted">{{ row.ns || '-' }}</span>
             </div>
-            <code class="mt-2 block break-all rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ row.key || '-' }}</code>
+            <code class="mt-2 block break-all rounded bg-input px-1.5 py-0.5 text-xs text-muted">{{ row.key || '-' }}</code>
             <div class="mt-2 flex flex-wrap justify-end gap-1">
               <el-button size="small" type="primary" link :icon="Link" @click="openMatch(row)">
                 匹配
@@ -256,7 +261,7 @@ function onMatched() {
           </template>
         </div>
 
-        <div v-if="!loading && tags.length === 0" class="py-12 text-center text-sm text-gray-400">
+        <div v-if="!loading && tags.length === 0" class="py-12 text-center text-sm text-muted">
           {{ filterNs || filterKey ? '没有匹配的标签' : '暂无标签，点击右上角新建' }}
         </div>
 
@@ -295,7 +300,7 @@ function onMatched() {
             >
               <el-option v-for="ns in ETAG_NS_OPTIONS" :key="ns" :label="ns" :value="ns" />
             </el-select>
-            <span v-else class="text-sm text-gray-500 dark:text-gray-400">{{ row.ns || '-' }}</span>
+            <span v-else class="text-sm text-muted">{{ row.ns || '-' }}</span>
           </template>
         </el-table-column>
 
@@ -309,7 +314,7 @@ function onMatched() {
               @keyup.enter="confirmEdit"
               @keyup.esc="cancelEdit"
             />
-            <code v-else class="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ row.key || '-' }}</code>
+            <code v-else class="rounded bg-input px-1.5 py-0.5 text-xs text-muted">{{ row.key || '-' }}</code>
           </template>
         </el-table-column>
 
@@ -325,7 +330,7 @@ function onMatched() {
               />
             </template>
             <template v-else>
-              <span class="rounded-full from-indigo-50 to-blue-50 bg-gradient-to-r px-3 py-1 text-xs text-indigo-700 font-semibold dark:from-indigo-900/40 dark:to-blue-900/40 dark:text-indigo-300">
+              <span class="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary font-semibold">
                 # {{ row.name }}
               </span>
             </template>
@@ -334,7 +339,7 @@ function onMatched() {
 
         <!-- <el-table-column label="创建时间" min-width="170">
           <template #default="{ row }">
-            <span class="text-sm text-gray-400">{{ formatDate(row.created_at) }}</span>
+            <span class="text-sm text-faint">{{ formatDate(row.created_at) }}</span>
           </template>
         </el-table-column> -->
 
@@ -364,7 +369,7 @@ function onMatched() {
 
         <!-- 空状态 -->
         <template #empty>
-          <div class="flex flex-col items-center py-12 text-gray-300 dark:text-gray-600">
+          <div class="flex flex-col items-center py-12 text-muted">
             <div i="carbon-tag" class="mb-3 h-12 w-12" />
             <span class="text-sm">{{ filterNs || filterKey ? '没有匹配的标签' : '暂无标签,点击右上角新建' }}</span>
           </div>
@@ -412,16 +417,14 @@ function onMatched() {
 </template>
 
 <style scoped>
-/* @unocss/reset 的 button[type="button"] 背景规则与 .el-button 同特异度且更靠后，
-   会把实心主按钮背景重置为透明；这里补回与项目其他页面一致的渐变样式。 */
-:deep(.el-button--primary:not(.is-link):not(.is-text)) {
-  border: none;
-  background: linear-gradient(135deg, theme('colors.blue.500'), theme('colors.indigo.500'));
-}
-
-:deep(.el-button--primary:not(.is-link):not(.is-text):hover) {
-  background: linear-gradient(135deg, theme('colors.blue.600'), theme('colors.indigo.600'));
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-  transform: translateY(-1px);
+:deep(.el-table) {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: transparent;
+  --el-table-row-hover-bg-color: rgba(var(--c-bg-input), 1);
+  --el-table-striped-row-bg-color: rgba(var(--c-bg-page), 0.55);
+  --el-table-border-color: rgba(var(--c-border), 1);
+  --el-table-text-color: rgb(var(--c-text-main));
+  --el-table-header-text-color: rgb(var(--c-text-muted));
 }
 </style>

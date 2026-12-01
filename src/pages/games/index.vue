@@ -228,18 +228,18 @@ function go(id: number) {
 </script>
 
 <template>
-  <div class="min-h-screen from-gray-50 to-gray-100 bg-gradient-to-b pb-16 dark:from-[#0f1216] dark:to-[#14181d]">
+  <div class="min-h-screen bg-page pb-16">
     <!-- 1. 顶部筛选控制栏 (吸顶) -->
     <div
       class="sticky top-0 z-30 border-b transition-all"
-      :class="gameStore.showAdvanced ? 'bg-white/95 dark:bg-[#1a1d21]/95 shadow-lg border-gray-200/80 dark:border-gray-700/50 backdrop-blur-2xl' : 'bg-transparent border-transparent'"
+      :class="gameStore.showAdvanced ? 'bg-card/95 shadow-lg border-base/80 backdrop-blur-2xl' : 'bg-transparent border-transparent'"
     >
       <div v-show="gameStore.showAdvanced" class="mx-auto max-h-[70vh] max-w-[1600px] overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
         <!-- 筛选器网格 -->
         <div class="grid grid-cols-1 mb-5 gap-4 lg:grid-cols-4 sm:grid-cols-2 xl:grid-cols-5 sm:gap-5">
           <!-- 标签 (多选) - 占据更大空间 -->
           <div class="col-span-1 lg:col-span-2 sm:col-span-2 xl:col-span-2">
-            <label class="mb-1.5 block text-[10px] text-gray-400 font-semibold tracking-widest uppercase">
+            <label class="mb-1.5 block text-[10px] text-main font-semibold tracking-widest uppercase">
               Tags
             </label>
             <el-select
@@ -255,7 +255,7 @@ function go(id: number) {
 
           <!-- 分类 -->
           <div>
-            <label class="mb-1.5 block text-[10px] text-gray-400 font-semibold tracking-widest uppercase">
+            <label class="mb-1.5 block text-[10px] text-main font-semibold tracking-widest uppercase">
               Category
             </label>
             <el-select v-model="filters.category" clearable placeholder="全部分类" class="w-full" size="large">
@@ -265,7 +265,7 @@ function go(id: number) {
 
           <!-- 系列 -->
           <div>
-            <label class="mb-1.5 block text-[10px] text-gray-400 font-semibold tracking-widest uppercase">
+            <label class="mb-1.5 block text-[10px] text-main font-semibold tracking-widest uppercase">
               Series
             </label>
             <el-select v-model="filters.series" clearable filterable placeholder="全部系列" class="w-full" size="large">
@@ -275,7 +275,7 @@ function go(id: number) {
 
           <!-- 开发商 -->
           <div>
-            <label class="mb-1.5 block text-[10px] text-gray-400 font-semibold tracking-widest uppercase">
+            <label class="mb-1.5 block text-[10px] text-main font-semibold tracking-widest uppercase">
               Brand
             </label>
             <el-select v-model="filters.brand" clearable filterable placeholder="全部厂商" class="w-full" size="large">
@@ -285,14 +285,14 @@ function go(id: number) {
         </div>
 
         <!-- 底部状态行 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100/50 pt-4 dark:border-gray-700/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base/50 pt-4">
           <div class="flex flex-wrap items-center gap-2 sm:gap-4">
             <!-- 加载状态 -->
             <transition name="fade">
-              <span v-if="loading" class="flex items-center gap-2 text-sm text-blue-600 font-medium dark:text-blue-400">
+              <span v-if="loading" class="flex items-center gap-2 text-sm text-primary font-medium">
                 <div class="relative h-3 w-3">
-                  <div class="absolute inset-0 animate-ping rounded-full bg-blue-400 opacity-75" />
-                  <div class="absolute inset-0 rounded-full bg-blue-500" />
+                  <div class="absolute inset-0 animate-ping rounded-full bg-primary opacity-75" />
+                  <div class="absolute inset-0 rounded-full bg-primary" />
                 </div>
                 正在搜索...
               </span>
@@ -300,16 +300,16 @@ function go(id: number) {
 
             <!-- 结果计数 -->
             <transition name="fade">
-              <span v-if="!loading" class="text-sm text-gray-500 dark:text-gray-400">
-                <span class="text-gray-800 font-semibold dark:text-gray-200">{{ games.length }}</span>
-                <span class="mx-1 text-gray-300">/</span>
+              <span v-if="!loading" class="text-sm text-muted">
+                <span class="text-main font-semibold">{{ games.length }}</span>
+                <span class="mx-1 text-muted">/</span>
                 个结果
               </span>
             </transition>
 
             <!-- 已选条件徽章 -->
             <transition name="scale-in">
-              <span v-if="hasActiveFilters" class="inline-flex items-center gap-1.5 rounded-full from-blue-50 to-indigo-50 bg-gradient-to-r px-3 py-1 text-[11px] text-blue-700 font-medium ring-1 ring-blue-200 dark:from-blue-500/10 dark:to-indigo-500/10 dark:text-blue-300 dark:ring-blue-500/30">
+              <span v-if="hasActiveFilters" class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] text-primary font-medium ring-1 ring-primary/20">
                 <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd" />
                 </svg>
@@ -322,7 +322,7 @@ function go(id: number) {
           <transition name="slide-up">
             <button
               v-if="hasActiveFilters"
-              class="group flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-gray-500 font-medium transition-all hover:bg-red-50 dark:text-gray-400 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+              class="group flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-main font-medium transition-all hover:bg-error/10 hover:text-error"
               @click="resetFilters"
             >
               <el-icon class="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-180">
@@ -353,10 +353,10 @@ function go(id: number) {
       <transition name="fade" mode="out-in">
         <div v-if="isInitialLoad" key="skeleton" class="grid grid-cols-2 gap-4 2xl:grid-cols-6 lg:grid-cols-4 md:grid-cols-3 xl:grid-cols-5 2xl:gap-5 sm:gap-5">
           <div v-for="i in 18" :key="i" class="flex flex-col gap-3">
-            <div class="aspect-[9/12] w-full animate-pulse rounded-2xl from-gray-200 to-gray-300 bg-gradient-to-br dark:from-gray-800 dark:to-gray-700" />
+            <div class="aspect-[9/12] w-full animate-pulse rounded-2xl from-input to-card bg-gradient-to-br" />
             <div class="space-y-2">
-              <div class="h-4 w-full animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
-              <div class="h-3 w-1/2 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
+              <div class="h-4 w-full animate-pulse rounded bg-input" />
+              <div class="h-3 w-1/2 animate-pulse rounded bg-input" />
             </div>
           </div>
         </div>
@@ -376,39 +376,39 @@ function go(id: number) {
       <!-- 3. 底部状态与触发器 -->
       <div ref="loadMoreTrigger" class="mt-16 flex flex-col items-center justify-center gap-6 py-10">
         <!-- 加载中动画 -->
-        <div v-if="loading && !isInitialLoad" class="dark:to-gray-850 flex items-center gap-3 rounded-full from-blue-50 to-indigo-50 bg-gradient-to-r px-6 py-3 shadow-blue-500/10 shadow-lg ring-1 ring-blue-100 dark:from-gray-800 dark:ring-gray-700">
+        <div v-if="loading && !isInitialLoad" class="flex items-center gap-3 border border-base rounded-full bg-card px-6 py-3 shadow-sm">
           <div class="relative h-5 w-5">
-            <div class="absolute inset-0 animate-spin border-2 border-blue-500/30 rounded-full" />
-            <div class="absolute inset-0 animate-spin border-2 border-transparent border-t-blue-500 rounded-full" />
+            <div class="absolute inset-0 animate-spin border-2 border-primary/30 rounded-full" />
+            <div class="absolute inset-0 animate-spin border-2 border-transparent border-t-primary rounded-full" />
           </div>
-          <span class="text-sm text-gray-700 font-medium dark:text-gray-300">加载更多游戏...</span>
+          <span class="text-sm text-muted font-medium">加载更多游戏...</span>
         </div>
 
         <!-- 到底了 -->
-        <div v-else-if="!hasMore && games.length > 0" class="flex items-center gap-5 text-xs text-gray-400 tracking-[0.2em] uppercase dark:text-gray-600">
-          <span class="h-px w-16 from-transparent to-gray-300 bg-gradient-to-r dark:to-gray-700" />
+        <div v-else-if="!hasMore && games.length > 0" class="flex items-center gap-5 text-xs text-muted tracking-[0.2em] uppercase">
+          <span class="h-px w-16 from-transparent to-input bg-gradient-to-r" />
           <span class="font-medium">已到底部</span>
-          <span class="h-px w-16 from-transparent to-gray-300 bg-gradient-to-l dark:to-gray-700" />
+          <span class="h-px w-16 from-transparent to-input bg-gradient-to-l" />
         </div>
 
         <!-- 空状态 -->
         <div v-else-if="!loading && games.length === 0" class="flex flex-col items-center py-16">
           <div class="relative mb-6">
-            <div class="absolute inset-0 animate-pulse rounded-full bg-blue-500/10 blur-2xl" />
-            <div class="relative h-24 w-24 flex items-center justify-center rounded-full from-gray-100 to-gray-200 bg-gradient-to-br shadow-xl dark:from-gray-800 dark:to-gray-700">
-              <el-icon :size="40" class="text-gray-400 dark:text-gray-500">
+            <div class="absolute inset-0 animate-pulse rounded-full bg-primary/10 blur-2xl" />
+            <div class="relative h-24 w-24 flex items-center justify-center rounded-full from-input to-card bg-gradient-to-br shadow-xl">
+              <el-icon :size="40" class="text-faint">
                 <Search />
               </el-icon>
             </div>
           </div>
-          <h3 class="mb-2 text-xl text-gray-800 font-bold dark:text-gray-100">
+          <h3 class="mb-2 text-xl text-main font-bold">
             没有找到相关游戏
           </h3>
-          <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mb-6 text-sm text-muted">
             尝试切换筛选条件或更换搜索关键词
           </p>
           <button
-            class="group inline-flex items-center gap-2 rounded-xl from-blue-500 to-indigo-500 bg-gradient-to-r px-6 py-2.5 text-sm text-white font-semibold shadow-blue-500/25 shadow-lg transition-all hover:scale-105 hover:shadow-blue-500/30 hover:shadow-xl"
+            class="group inline-flex items-center gap-2 rounded-xl from-primary to-hover bg-gradient-to-r px-6 py-2.5 text-sm text-text font-semibold shadow-lg shadow-primary/20 transition-all hover:scale-105 hover:shadow-primary/20 hover:shadow-xl"
             @click="resetFilters"
           >
             <el-icon class="transition-transform group-hover:-rotate-180">
@@ -426,59 +426,36 @@ function go(id: number) {
 /* Element UI 覆盖样式：让 Select 看起来更干净 */
 :deep(.el-input__wrapper) {
   box-shadow: none !important;
-  background-color: theme('colors.gray.50') !important;
-  border: 1px solid theme('colors.gray.200') !important;
+  background-color: rgba(var(--c-bg-input), 1) !important;
+  border: 1px solid rgba(var(--c-border), 1) !important;
   border-radius: 0.75rem !important;
   transition: all 0.2s ease;
   padding: 0.5rem 0.75rem !important;
 }
 
 :deep(.el-select:hover .el-input__wrapper) {
-  border-color: theme('colors.blue.400') !important;
-  background-color: theme('colors.gray.100') !important;
+  border-color: rgba(var(--c-primary), 0.8) !important;
+  background-color: rgba(var(--c-bg-input), 1) !important;
 }
 
 :deep(.el-select .el-input.is-focus .el-input__wrapper) {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
-  border-color: theme('colors.blue.500') !important;
-  background-color: white !important;
+  box-shadow: 0 0 0 3px rgba(var(--c-primary), 0.1) !important;
+  border-color: rgba(var(--c-primary), 1) !important;
+  background-color: rgba(var(--c-bg-card), 1) !important;
 }
 
 :deep(.el-input__inner) {
   font-size: 0.875rem;
   font-weight: 500;
-  color: theme('colors.gray.700');
+  color: rgba(var(--c-text-muted), 1);
 }
 
 :deep(.el-select__placeholder) {
-  color: theme('colors.gray.400');
+  color: rgba(var(--c-text-faint), 1);
   font-weight: 400;
 }
 
 /* 暗黑模式适配 */
-.dark :deep(.el-input__wrapper) {
-  background-color: theme('colors.gray.800') !important;
-  border-color: theme('colors.gray.700') !important;
-}
-
-.dark :deep(.el-select:hover .el-input__wrapper) {
-  border-color: theme('colors.blue.500') !important;
-  background-color: theme('colors.gray.700') !important;
-}
-
-.dark :deep(.el-select .el-input.is-focus .el-input__wrapper) {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
-  border-color: theme('colors.blue.400') !important;
-  background-color: theme('colors.gray.900') !important;
-}
-
-.dark :deep(.el-input__inner) {
-  color: theme('colors.gray.200');
-}
-
-.dark :deep(.el-select__placeholder) {
-  color: theme('colors.gray.500');
-}
 
 /* 下拉菜单样式 */
 :deep(.el-select-dropdown__item) {
@@ -488,21 +465,13 @@ function go(id: number) {
 }
 
 :deep(.el-select-dropdown__item:hover) {
-  background-color: theme('colors.blue.50');
+  background-color: rgba(var(--c-primary), 0.08);
 }
 
 :deep(.el-select-dropdown__item.is-selected) {
-  background-color: theme('colors.blue.500');
-  color: white;
+  background-color: rgba(var(--c-primary), 1);
+  color: rgb(var(--c-text-on-primary));
   font-weight: 500;
-}
-
-.dark :deep(.el-select-dropdown__item:hover) {
-  background-color: rgba(59, 130, 246, 0.15);
-}
-
-.dark :deep(.el-select-dropdown__item.is-selected) {
-  background-color: theme('colors.blue.600');
 }
 
 /* 过渡动画 */

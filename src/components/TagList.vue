@@ -45,7 +45,7 @@ onMounted(async () => {
         <slot name="tag" :tag="tag">
           <!-- 默认渲染样式 -->
           <span
-            class="cursor-default rounded-md bg-gray-200 px-2 py-1 text-sm dark:bg-gray-700"
+            class="cursor-default rounded-full bg-input px-2.5 py-1 text-sm text-muted"
           >
             {{ tag }}
           </span>
@@ -62,12 +62,12 @@ onMounted(async () => {
       <!-- 半透明渐变层 -->
       <div
         v-if="!expanded"
-        class="pointer-events-none absolute inset-0 from-white/95 via-white/60 to-transparent bg-gradient-to-t dark:from-gray-900/95 dark:via-gray-900/60 dark:to-transparent"
+        class="pointer-events-none absolute inset-0 from-card via-card/60 to-transparent bg-gradient-to-t"
       />
 
       <!-- 按钮浮在渐变上 -->
       <button
-        class="relative z-10 mb-1 rounded-md bg-white/80 px-3 py-1 text-sm text-blue-500 backdrop-blur-sm transition dark:bg-gray-800/80 hover:bg-white/90 dark:hover:bg-gray-700/90"
+        class="relative z-10 mb-1 rounded-full bg-card/80 px-3 py-1 text-sm text-primary shadow-sm backdrop-blur-sm transition hover:bg-card/95"
         @click="expanded = !expanded"
       >
         {{ expanded ? '收起' : '显示全部' }}

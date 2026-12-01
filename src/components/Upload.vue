@@ -90,8 +90,8 @@ function onDrop(e: DragEvent) {
 
 <template>
   <div
-    class="upload-wrapper flex cursor-pointer select-none items-center justify-center border-2 border-gray-300 rounded-xl border-dashed p4 transition dark:border-gray-700 hover:border-primary"
-    :class="dragActive ? 'border-primary' : 'border-gray-300 dark:border-gray-600'"
+    class="upload-wrapper flex cursor-pointer select-none items-center justify-center border-2 border-strong rounded-xl border-dashed p4 transition hover:border-primary"
+    :class="dragActive ? 'border-primary bg-primary/10' : ''"
     @click="openPicker"
     @dragover="onDragOver"
     @dragleave="onDragLeave"
@@ -112,14 +112,14 @@ function onDrop(e: DragEvent) {
       <div class="flex flex-col items-center gap2 text-center">
         <div
           v-if="!uploading"
-          class="i-carbon-upload h-8 w-8 text-gray-400"
+          class="i-carbon-upload h-8 w-8 text-faint"
         />
         <div
           v-else
-          class="i-carbon-circle-dash relative h-8 w-8 animate-spin text-blue-500"
+          class="i-carbon-circle-dash relative h-8 w-8 animate-spin text-primary"
         />
 
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-muted">
           <template v-if="!uploading">
             点击或拖拽上传
           </template>
@@ -133,7 +133,7 @@ function onDrop(e: DragEvent) {
     <!-- 进度条 -->
     <div
       v-if="uploading"
-      class="absolute bottom-0 left-0 h-1 bg-blue-500 transition-all"
+      class="absolute bottom-0 left-0 h-1 bg-primary transition-all"
       :style="{ width: `${progress}%` }"
     />
   </div>

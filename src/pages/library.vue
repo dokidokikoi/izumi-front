@@ -145,41 +145,41 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 </script>
 
 <template>
-  <div class="min-h-screen from-gray-50 to-gray-100 bg-gradient-to-br dark:from-[#0f1216] dark:to-[#14181d]">
+  <div class="min-h-screen bg-page">
     <!-- 顶部工具栏 -->
-    <div class="border-b border-gray-200 bg-white/95 px-3 py-3 shadow-sm backdrop-blur-md md:sticky md:top-0 md:z-40 dark:border-gray-700 dark:bg-gray-900/95 md:px-6 md:py-4">
+    <div class="border-b border-base bg-card/95 px-3 py-3 shadow-sm backdrop-blur-md md:sticky md:top-0 md:z-40 md:px-6 md:py-4">
       <div class="mx-auto max-w-7xl">
         <div class="flex flex-wrap items-center gap-3 md:gap-6">
           <!-- Logo / 标题 -->
           <div class="flex shrink-0 items-center gap-3">
-            <div class="h-11 w-11 flex items-center justify-center rounded-xl from-blue-500 to-indigo-600 bg-gradient-to-br shadow-lg">
-              <el-icon :size="24" class="text-white">
+            <div class="h-11 w-11 flex items-center justify-center rounded-xl from-primary to-hover bg-gradient-to-br shadow-lg">
+              <el-icon :size="24" class="text-text">
                 <FolderOpened />
               </el-icon>
             </div>
             <div>
-              <h1 class="text-xl text-gray-900 font-extrabold dark:text-white">
+              <h1 class="text-xl text-main font-extrabold">
                 媒体库扫描
               </h1>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
+              <p class="text-xs text-muted">
                 发现并刮削本地游戏
               </p>
             </div>
           </div>
 
           <!-- 分隔线 -->
-          <div class="hidden h-8 w-px bg-gray-200 sm:block dark:bg-gray-700" />
+          <div class="hidden h-8 w-px bg-input sm:block" />
 
           <!-- 搜索框 -->
           <div class="relative order-last w-full sm:order-none sm:max-w-md sm:flex-1">
-            <el-icon :size="18" class="absolute left-3 top-1/2 text-gray-400 -translate-y-1/2">
+            <el-icon :size="18" class="absolute left-3 top-1/2 text-faint -translate-y-1/2">
               <Search />
             </el-icon>
             <input
               v-model="searchKeyword"
               type="text"
               placeholder="搜索游戏名称..."
-              class="w-full border border-gray-200 rounded-lg bg-gray-50 py-2.5 pl-10 pr-4 text-sm outline-none transition-all dark:border-gray-700 focus:border-blue-500 dark:bg-gray-800 focus:bg-white dark:text-gray-200 focus:ring-2 focus:ring-blue-500/20"
+              class="w-full border border-base rounded-lg bg-page py-2.5 pl-10 pr-4 text-sm outline-none transition-all focus:border-primary/30 focus:bg-card focus:ring-2 focus:ring-primary/30"
             >
           </div>
 
@@ -200,8 +200,8 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           <el-button circle :icon="Refresh" :loading="loading" @click="list(selectedGameLibrary)" />
 
           <!-- 过滤开关 -->
-          <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800">
-            <span class="text-xs text-gray-500 dark:text-gray-400">仅未入库</span>
+          <div class="flex items-center gap-2 border border-base rounded-lg bg-page px-3 py-1.5">
+            <span class="text-xs text-muted">仅未入库</span>
             <el-switch v-model="libraryNoScrap" size="small" />
           </div>
         </div>
@@ -213,18 +213,18 @@ watch(() => selectedGameLibrary.value, (newVal) => {
       <!-- 批量操作栏 -->
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 md:gap-4">
-          <label class="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800">
+          <label class="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-input">
             <input
               type="checkbox"
               :checked="isAllSelected"
-              class="h-4 w-4 border-gray-300 rounded text-blue-600 dark:border-gray-600 dark:bg-gray-800 focus:ring-blue-500"
+              class="h-4 w-4 border-base rounded accent-primary focus:ring-primary/30"
               @change="toggleSelectAll"
             >
-            <span class="text-sm text-gray-700 font-medium dark:text-gray-300">
+            <span class="text-sm text-main font-medium">
               全选
             </span>
           </label>
-          <span v-if="selectedCount > 0" class="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
+          <span v-if="selectedCount > 0" class="flex items-center gap-2 text-sm text-primary">
             <el-icon :size="16">
               <Check />
             </el-icon>
@@ -242,34 +242,34 @@ watch(() => selectedGameLibrary.value, (newVal) => {
       </div>
 
       <!-- 列表区域 -->
-      <div class="rounded-2xl bg-white shadow-xl dark:bg-gray-900 dark:shadow-gray-900/50">
+      <div class="rounded-2xl bg-card shadow-black/10 shadow-xl">
         <!-- 加载状态 -->
         <div v-if="loading" class="flex flex-col items-center justify-center py-32">
-          <div class="mb-4 h-12 w-12 animate-spin border-4 border-gray-200 border-t-blue-500 rounded-full" />
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+          <div class="mb-4 h-12 w-12 animate-spin border-4 border-base border-t-primary rounded-full" />
+          <p class="text-sm text-muted">
             正在扫描目录...
           </p>
         </div>
 
         <!-- 空状态 -->
         <div v-else-if="filteredLibraries.length === 0" class="flex flex-col items-center justify-center py-32">
-          <div class="mb-4 h-24 w-24 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-            <el-icon :size="48" class="text-gray-400 dark:text-gray-600">
+          <div class="mb-4 h-24 w-24 flex items-center justify-center rounded-full bg-input">
+            <el-icon :size="48" class="text-faint">
               <Folder />
             </el-icon>
           </div>
-          <p class="text-lg text-gray-600 font-medium dark:text-gray-400">
-            {{ searchKeyword ? '未找到匹配的项目' : '没有发现未入库的游戏' }}
+          <p class="text-lg text-main font-medium">
+            {{ searchKeyword ? '未找到匹配的项目' : libraryNoScrap ? '没有发现未入库的游戏' : '当前目录暂无游戏' }}
           </p>
-          <p v-if="!searchKeyword" class="mt-1 text-sm text-gray-400 dark:text-gray-500">
-            所有游戏可能已经完成刮削
+          <p v-if="!searchKeyword" class="mt-1 text-sm text-muted">
+            {{ libraryNoScrap ? '所有游戏可能已经完成刮削' : '尝试切换目录或刷新缓存' }}
           </p>
         </div>
 
         <!-- 列表 -->
         <div v-else>
           <!-- 表头（移动端隐藏，行内以卡片形式展示） -->
-          <div class="hidden items-center gap-4 border-b border-gray-100 px-6 py-3 text-xs text-gray-500 font-semibold tracking-wider uppercase sm:flex dark:border-gray-800 dark:text-gray-400">
+          <div class="hidden items-center gap-4 border-b border-base px-6 py-3 text-xs text-main font-semibold tracking-wider uppercase sm:flex">
             <div class="w-10" />
             <div class="flex-1">
               游戏名称
@@ -289,7 +289,7 @@ watch(() => selectedGameLibrary.value, (newVal) => {
           </div>
 
           <!-- 列表项 -->
-          <div class="divide-y divide-gray-100 dark:divide-gray-800">
+          <div class="divide-y divide-base">
             <LibraryRow
               v-for="item in filteredLibraries"
               :key="item.path"
@@ -303,11 +303,11 @@ watch(() => selectedGameLibrary.value, (newVal) => {
         </div>
 
         <!-- 底部统计栏 -->
-        <div v-if="filteredLibraries.length > 0" class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-4 py-3 text-sm dark:border-gray-800 md:px-6">
-          <span class="text-gray-500 dark:text-gray-400">
-            共找到 <span class="text-gray-700 font-semibold dark:text-gray-300">{{ filteredLibraries.length }}</span> 个未入库的游戏
+        <div v-if="filteredLibraries.length > 0" class="flex flex-wrap items-center justify-between gap-2 border-t border-base px-4 py-3 text-sm md:px-6">
+          <span class="text-muted">
+            共找到 <span class="text-main font-semibold">{{ filteredLibraries.length }}</span> 个项目
           </span>
-          <div class="flex items-center gap-2 text-gray-400">
+          <div class="flex items-center gap-2 text-muted">
             <el-icon :size="14">
               <Star />
             </el-icon>
@@ -337,15 +337,10 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 
 .library-select-popper.el-popper {
   border-radius: 0.75rem;
-  border-color: theme('colors.gray.200');
+  border-color: rgba(var(--c-border), 1);
   box-shadow:
     0 12px 32px -8px rgb(15 23 42 / 18%),
     0 2px 8px -2px rgb(15 23 42 / 8%);
-}
-
-.dark .library-select-popper.el-popper {
-  border-color: theme('colors.gray.700');
-  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 50%);
 }
 
 .library-select-popper .el-select-dropdown__list {
@@ -362,31 +357,19 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 }
 
 .library-select-popper .el-select-dropdown__item.is-hovering {
-  background-color: theme('colors.gray.100');
+  background-color: rgba(var(--c-bg-input), 1);
 }
 
 .library-select-popper .el-select-dropdown__item.is-selected {
-  background-color: theme('colors.blue.50');
-}
-
-.dark .library-select-popper .el-select-dropdown__item.is-hovering {
-  background-color: theme('colors.gray.700');
-}
-
-.dark .library-select-popper .el-select-dropdown__item.is-selected {
-  background-color: rgb(30 58 138 / 30%);
+  background-color: rgba(var(--c-primary), 0.08);
 }
 </style>
 
 <style scoped>
 :deep(.el-select__wrapper) {
   background-color: transparent;
-  box-shadow: 0 0 0 1px theme('colors.gray.200') inset;
+  box-shadow: 0 0 0 1px rgba(var(--c-border), 1) inset;
   border-radius: 0.5rem;
-}
-
-.dark :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px theme('colors.gray.700') inset;
 }
 
 :deep(.el-button) {
@@ -394,18 +377,18 @@ watch(() => selectedGameLibrary.value, (newVal) => {
 }
 
 :deep(.el-button--primary) {
-  background: linear-gradient(135deg, theme('colors.blue.500'), theme('colors.indigo.500'));
+  background: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1));
   border: none;
 }
 
 :deep(.el-button--primary:hover) {
-  background: linear-gradient(135deg, theme('colors.blue.600'), theme('colors.indigo.600'));
+  background: linear-gradient(135deg, rgba(var(--c-primary-hover), 1), rgba(var(--c-primary-hover), 1));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 4px 12px rgba(var(--c-primary), 0.4);
 }
 
 :deep(.el-switch.is-checked) {
-  --el-switch-on-color: theme('colors.blue.500');
+  --el-switch-on-color: rgb(var(--c-primary));
 }
 </style>
 

@@ -61,18 +61,18 @@ function formatDate(date?: string | null) {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white/80 p-5 text-left shadow-sm backdrop-blur-sm dark:bg-gray-800/60">
+  <div class="rounded-2xl bg-card/80 p-5 text-left shadow-sm backdrop-blur-sm">
     <!-- 标题栏 -->
     <div class="mb-4 flex flex-wrap items-center gap-2.5">
-      <div class="rounded-lg from-rose-500 to-pink-500 bg-gradient-to-br p-1.5">
-        <el-icon :size="15" class="text-white">
+      <div class="rounded-lg from-primary to-hover bg-gradient-to-br p-1.5">
+        <el-icon :size="15" class="text-text">
           <Box />
         </el-icon>
       </div>
-      <h4 class="text-xs text-gray-400 font-bold tracking-wider uppercase dark:text-gray-500">
+      <h4 class="text-xs text-main font-bold tracking-wider uppercase">
         游戏版本
       </h4>
-      <span v-if="list.length" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 font-semibold dark:bg-gray-700 dark:text-gray-300">
+      <span v-if="list.length" class="rounded-full bg-input px-2 py-0.5 text-xs text-main font-semibold">
         {{ list.length }}
       </span>
       <el-button
@@ -89,7 +89,7 @@ function formatDate(date?: string | null) {
     </div>
 
     <!-- 空状态 -->
-    <div v-if="!list.length" class="flex flex-col items-center justify-center border border-gray-200 rounded-xl border-dashed py-8 text-gray-300 dark:border-gray-700 dark:text-gray-600">
+    <div v-if="!list.length" class="flex flex-col items-center justify-center border border-base rounded-xl border-dashed py-8 text-muted">
       <div i="carbon-data-base" class="mb-2 h-10 w-10" />
       <span class="text-sm">暂无游戏资源</span>
     </div>
@@ -101,10 +101,10 @@ function formatDate(date?: string | null) {
           v-for="(ins, idx) in list"
           :key="ins.id ?? idx"
           type="button"
-          class="rounded-full px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-rose-500"
+          class="rounded-full px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-error"
           :class="idx === selectedIdx
-            ? 'from-rose-500 to-pink-500 bg-gradient-to-r text-white shadow-md shadow-rose-500/25'
-            : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'"
+            ? 'from-primary to-hover bg-gradient-to-r text-text shadow-md shadow-primary/25'
+            : 'bg-input text-muted hover:bg-primary/10 hover:text-primary'"
           @click="selectedIdx = idx"
         >
           {{ versionLabel(ins, idx) }}
@@ -112,16 +112,16 @@ function formatDate(date?: string | null) {
       </div>
 
       <!-- 版本详情 -->
-      <div v-if="current" class="border border-gray-100 rounded-xl bg-gray-50/60 p-4 dark:border-gray-700/60 dark:bg-gray-900/30">
+      <div v-if="current" class="border border-base rounded-xl bg-page p-4">
         <div class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
           <!-- 路径 -->
           <div class="sm:col-span-2">
             <div class="mb-1 flex items-center gap-2">
-              <span class="text-xs text-gray-400 dark:text-gray-500">游戏路径</span>
+              <span class="text-xs text-muted">游戏路径</span>
               <button
                 v-if="!showEdit && current.path"
                 type="button"
-                class="flex items-center gap-1 text-xs text-blue-500 transition-colors dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300"
+                class="flex items-center gap-1 text-xs text-primary transition-colors hover:text-primary"
                 @click="copyPath(current.path)"
               >
                 <el-icon :size="12">
@@ -131,35 +131,35 @@ function formatDate(date?: string | null) {
               </button>
             </div>
             <el-input v-if="showEdit" v-model="current.path" size="small" placeholder="游戏路径" />
-            <code v-else class="block break-all rounded-lg bg-white px-3 py-2 text-xs text-gray-600 font-mono dark:bg-gray-800 dark:text-gray-300">
+            <code v-else class="block break-all rounded-lg bg-card px-3 py-2 text-xs text-muted font-mono">
               {{ current.path || '-' }}
             </code>
           </div>
 
           <!-- 版本名 -->
           <div>
-            <span class="mb-1 block text-xs text-gray-400 dark:text-gray-500">版本名</span>
+            <span class="mb-1 block text-xs text-muted">版本名</span>
             <el-input v-if="showEdit" v-model="current.version" size="small" placeholder="版本名" />
-            <span v-else class="text-sm text-gray-700 font-medium dark:text-gray-200">{{ current.version || '-' }}</span>
+            <span v-else class="text-sm text-main font-medium">{{ current.version || '-' }}</span>
           </div>
 
           <!-- 大小 -->
           <div>
-            <span class="mb-1 block text-xs text-gray-400 dark:text-gray-500">大小</span>
-            <span class="text-sm text-gray-700 font-medium dark:text-gray-200">{{ formatSize(current.size) }}</span>
+            <span class="mb-1 block text-xs text-muted">大小</span>
+            <span class="text-sm text-main font-medium">{{ formatSize(current.size) }}</span>
           </div>
 
           <!-- 添加时间 -->
           <div>
-            <span class="mb-1 block text-xs text-gray-400 dark:text-gray-500">添加时间</span>
-            <span class="text-sm text-gray-700 font-medium dark:text-gray-200">{{ formatDate(current.created_at) }}</span>
+            <span class="mb-1 block text-xs text-muted">添加时间</span>
+            <span class="text-sm text-main font-medium">{{ formatDate(current.created_at) }}</span>
           </div>
 
           <!-- 平台 -->
           <div v-if="platformList.length">
-            <span class="mb-1 block text-xs text-gray-400 dark:text-gray-500">平台</span>
+            <span class="mb-1 block text-xs text-muted">平台</span>
             <div class="flex flex-wrap items-center gap-2">
-              <span v-for="p in platformList" :key="p" class="flex items-center gap-1 text-sm text-gray-700 dark:text-gray-200">
+              <span v-for="p in platformList" :key="p" class="flex items-center gap-1 text-sm text-muted">
                 <span v-if="iconMap[p]" :class="iconMap[p]" class="h-4 w-4" />
                 <span class="text-xs">{{ p }}</span>
               </span>
@@ -168,9 +168,9 @@ function formatDate(date?: string | null) {
 
           <!-- 语言 -->
           <div v-if="languageList.length">
-            <span class="mb-1 block text-xs text-gray-400 dark:text-gray-500">语言</span>
+            <span class="mb-1 block text-xs text-muted">语言</span>
             <div class="flex flex-wrap gap-1">
-              <span v-for="l in languageList" :key="l" class="rounded-full bg-white px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+              <span v-for="l in languageList" :key="l" class="rounded-full bg-card px-2 py-0.5 text-xs text-muted">
                 {{ languageEnum[l] || l }}
               </span>
             </div>
@@ -178,9 +178,9 @@ function formatDate(date?: string | null) {
 
           <!-- 备注 -->
           <div class="sm:col-span-2">
-            <span class="mb-1 block text-xs text-gray-400 dark:text-gray-500">备注</span>
+            <span class="mb-1 block text-xs text-muted">备注</span>
             <el-input v-if="showEdit" v-model="current.comment" size="small" placeholder="备注" />
-            <span v-else class="text-sm text-gray-700 dark:text-gray-200">{{ current.comment || '—' }}</span>
+            <span v-else class="text-sm text-muted">{{ current.comment || '—' }}</span>
           </div>
         </div>
       </div>

@@ -22,9 +22,11 @@ defineOptions({ name: 'AsmrFileTree' })
 const props = withDefaults(defineProps<{
   nodes: AsmrFileEntity[] | null
   workId: number
+  activePath?: string | null
   depth?: number
   basePath?: string[]
 }>(), {
+  activePath: null,
   depth: 0,
   basePath: () => [],
 })
@@ -64,6 +66,24 @@ function iconFor(node: AsmrFileEntity, index: number): Component {
     return Tickets
   return Document
 }
+
+function tileClass(node: AsmrFileEntity) {
+  if (node.type === 'folder')
+    return 'bg-amber-500/12 text-amber-500'
+  if (node.type === 'image')
+    return 'bg-pink-500/12 text-pink-500'
+  if (isAudioType(node.type))
+    return 'bg-primary/10 text-primary'
+  if (node.type === 'video')
+    return 'bg-violet-500/12 text-violet-500'
+  if (node.type === 'subtitle')
+    return 'bg-sky-500/12 text-sky-500'
+  return 'bg-input text-muted'
+}
+
+function isActiveAudio(node: AsmrFileEntity) {
+  return isAudioType(node.type) && props.activePath === relativePath(node)
+}
 </script>
 
 <template>
@@ -73,14 +93,18 @@ function iconFor(node: AsmrFileEntity, index: number): Component {
       <button
         v-if="node.type === 'folder'"
         type="button"
-        class="group w-full flex items-center gap-1.5 rounded px-1 py-1 text-left transition hover:bg-hover"
+        class="group w-full flex items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-page"
         @click="toggle(index)"
       >
-        <el-icon class="shrink-0 text-amber-500">
-          <component :is="iconFor(node, index)" />
-        </el-icon>
+        <span class="h-8 w-8 flex shrink-0 items-center justify-center rounded-lg" :class="tileClass(node)">
+          <el-icon :size="16">
+            <component :is="iconFor(node, index)" />
+          </el-icon>
+        </span>
         <span class="min-w-0 flex-1 break-all text-base text-main">{{ node.name }}</span>
-        <span class="shrink-0 text-xs text-faint">{{ node.children?.length ?? 0 }}</span>
+        <span class="shrink-0 rounded-md bg-input px-1.5 py-0.5 text-[10px] text-muted font-medium">
+          {{ node.children?.length ?? 0 }}
+        </span>
         <el-icon class="shrink-0 text-faint transition-transform" :class="isOpen(index) ? 'rotate-90' : ''">
           <ArrowRight />
         </el-icon>
@@ -90,18 +114,34 @@ function iconFor(node: AsmrFileEntity, index: number): Component {
       <button
         v-else-if="isAudioType(node.type)"
         type="button"
-        class="group w-full flex items-start gap-1.5 rounded px-1 py-1 text-left transition hover:bg-hover"
+        class="group w-full flex items-center gap-2 rounded-xl px-2 py-1.5 text-left transition"
+        :class="isActiveAudio(node) ? 'bg-primary/8 ring-1 ring-primary/15' : 'hover:bg-page'"
         title="点击播放"
         @click="emit('play', relativePath(node))"
       >
-        <el-icon class="mt-0.5 shrink-0 text-muted group-hover:text-primary">
-          <component :is="iconFor(node, index)" />
-        </el-icon>
-        <span class="min-w-0 flex-1 break-all text-base text-main group-hover:text-primary">{{ node.name }}</span>
-        <el-icon class="mt-0.5 shrink-0 text-faint opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+        <span
+          class="h-8 w-8 flex shrink-0 items-center justify-center rounded-lg transition"
+          :class="isActiveAudio(node) ? 'bg-primary text-text shadow-md shadow-primary/20' : tileClass(node)"
+        >
+          <el-icon :size="16">
+            <component :is="iconFor(node, index)" />
+          </el-icon>
+        </span>
+        <span
+          class="min-w-0 flex-1 break-all text-base"
+          :class="isActiveAudio(node) ? 'text-primary font-medium' : 'text-main'"
+        >
+          {{ node.name }}
+        </span>
+        <el-icon
+          class="shrink-0 text-faint transition"
+          :class="isActiveAudio(node) ? 'text-primary opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100'"
+        >
           <VideoPlay />
         </el-icon>
-        <span class="shrink-0 text-xs text-faint">{{ asmrFileTypeLabel(node.type) }}</span>
+        <span class="shrink-0 rounded-md bg-input px-1.5 py-0.5 text-[10px] text-muted font-medium">
+          {{ asmrFileTypeLabel(node.type) }}
+        </span>
       </button>
 
       <!-- 其他文件：新标签页打开外链 -->
@@ -110,17 +150,21 @@ function iconFor(node: AsmrFileEntity, index: number): Component {
         :href="externalUrl(node)"
         target="_blank"
         rel="noopener noreferrer"
-        class="group flex items-start gap-1.5 rounded px-1 py-1 text-left transition hover:bg-hover"
+        class="group w-full flex items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-page"
         :title="`在新标签页打开：${node.name}`"
       >
-        <el-icon class="mt-0.5 shrink-0 text-muted group-hover:text-primary">
-          <component :is="iconFor(node, index)" />
-        </el-icon>
-        <span class="min-w-0 flex-1 break-all text-base text-main group-hover:text-primary">{{ node.name }}</span>
-        <el-icon class="mt-0.5 shrink-0 text-faint opacity-60 transition group-hover:opacity-100">
+        <span class="h-8 w-8 flex shrink-0 items-center justify-center rounded-lg" :class="tileClass(node)">
+          <el-icon :size="16">
+            <component :is="iconFor(node, index)" />
+          </el-icon>
+        </span>
+        <span class="min-w-0 flex-1 break-all text-base text-main transition-colors group-hover:text-primary">{{ node.name }}</span>
+        <el-icon class="shrink-0 text-faint opacity-60 transition group-hover:text-primary group-hover:opacity-100">
           <Link />
         </el-icon>
-        <span class="shrink-0 text-xs text-faint">{{ asmrFileTypeLabel(node.type) }}</span>
+        <span class="shrink-0 rounded-md bg-input px-1.5 py-0.5 text-[10px] text-muted font-medium">
+          {{ asmrFileTypeLabel(node.type) }}
+        </span>
       </a>
 
       <!-- 子节点 -->
@@ -131,6 +175,7 @@ function iconFor(node: AsmrFileEntity, index: number): Component {
         <AsmrFileTree
           :nodes="node.children"
           :work-id="workId"
+          :active-path="activePath"
           :depth="depth + 1"
           :base-path="[...basePath, node.name]"
           @play="emit('play', $event)"

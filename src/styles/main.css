@@ -10,14 +10,66 @@ body,
   overflow: hidden;
 }
 
+/* 让 Element Plus 的白底/灰字体系跟随应用主题 */
+html,
+html.dark,
+html[data-theme='tokyo-night'] {
+  --el-color-primary: rgb(var(--c-primary));
+  --el-color-primary-light-3: rgba(var(--c-primary), 0.72);
+  --el-color-primary-light-5: rgba(var(--c-primary), 0.5);
+  --el-color-primary-light-7: rgba(var(--c-primary), 0.3);
+  --el-color-primary-light-8: rgba(var(--c-primary), 0.22);
+  --el-color-primary-light-9: rgba(var(--c-primary), 0.12);
+  --el-color-primary-dark-2: rgb(var(--c-primary-hover));
+  --el-color-success: rgb(var(--c-success));
+  --el-color-warning: rgb(var(--c-warning));
+  --el-color-danger: rgb(var(--c-error));
+  --el-color-error: rgb(var(--c-error));
+  --el-color-info: rgb(var(--c-text-muted));
+
+  --el-bg-color: rgb(var(--c-bg-card));
+  --el-bg-color-page: rgb(var(--c-bg-page));
+  --el-bg-color-overlay: rgb(var(--c-bg-overlay));
+  --el-fill-color-blank: rgb(var(--c-bg-card));
+  --el-fill-color: rgba(var(--c-bg-input), 1);
+  --el-fill-color-light: rgba(var(--c-bg-input), 0.7);
+  --el-fill-color-lighter: rgba(var(--c-bg-input), 0.45);
+  --el-fill-color-extra-light: rgba(var(--c-bg-input), 0.25);
+  --el-fill-color-dark: rgba(var(--c-border), 1);
+  --el-fill-color-darker: rgba(var(--c-border-strong), 1);
+
+  --el-border-color: rgba(var(--c-border), 1);
+  --el-border-color-light: rgba(var(--c-border), 0.8);
+  --el-border-color-lighter: rgba(var(--c-border), 0.6);
+  --el-border-color-extra-light: rgba(var(--c-border), 0.35);
+  --el-border-color-dark: rgba(var(--c-border-strong), 1);
+  --el-border-color-darker: rgba(var(--c-border-strong), 1);
+  --el-border-color-hover: rgba(var(--c-border-strong), 1);
+  --el-border-color-focus: rgb(var(--c-primary));
+
+  --el-text-color-primary: rgb(var(--c-text-main));
+  --el-text-color-regular: rgb(var(--c-text-main));
+  --el-text-color-secondary: rgb(var(--c-text-muted));
+  --el-text-color-placeholder: rgba(var(--c-text-muted), 0.8);
+  --el-text-color-disabled: rgb(var(--c-text-faint));
+
+  --el-input-bg-color: rgba(var(--c-bg-input), 1);
+  --el-input-border-color: rgba(var(--c-border-strong), 1);
+  --el-input-hover-border-color: rgb(var(--c-primary));
+  --el-input-focus-border-color: rgb(var(--c-primary));
+  --el-input-text-color: rgb(var(--c-text-main));
+  --el-input-placeholder-color: rgba(var(--c-text-muted), 0.8);
+  --el-disabled-bg-color: rgba(var(--c-bg-input), 1);
+  --el-disabled-text-color: rgb(var(--c-text-faint));
+  --el-disabled-border-color: rgba(var(--c-border), 1);
+
+  --el-mask-color: rgba(0, 0, 0, 0.5);
+  --el-mask-color-extra-light: rgba(0, 0, 0, 0.3);
+}
+
 html.dark {
-  background: #121212;
+  background: rgb(var(--c-bg-page));
   color-scheme: dark;
-  --el-fill-color-blank: #3b3b3b;
-  --el-border-color: white;
-  --el-border-color-hover: white;
-  --el-border-color-focus: white;
-  --el-text-color-placeholder: white;
 }
 
 #nprogress {
@@ -35,36 +87,74 @@ html.dark {
   height: 2px;
 }
 
-/* @unocss/reset 会清空按钮背景，这里恢复 Element Plus 的实心按钮 */
+/* 全局 Element Plus 视觉基线：主题渐变主按钮、统一圆角 */
+.el-button {
+  border-radius: 0.625rem;
+}
+
+.el-button.is-circle {
+  border-radius: 9999px;
+}
+
+/* @unocss/reset 会清空按钮背景，这里恢复并升级为品牌渐变 */
 .el-button--primary:not(.is-text):not(.is-link):not(.is-plain) {
-  color: var(--el-color-white) !important;
-  background-color: var(--el-color-primary) !important;
-  border-color: var(--el-color-primary) !important;
+  color: rgb(var(--c-text-on-primary)) !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 10px 24px -12px rgba(var(--c-primary), 0.55);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
 }
 
 .el-button--primary:not(.is-text):not(.is-link):not(.is-plain):hover,
 .el-button--primary:not(.is-text):not(.is-link):not(.is-plain):focus {
-  color: var(--el-color-white) !important;
-  background-color: var(--el-color-primary-light-3) !important;
-  border-color: var(--el-color-primary-light-3) !important;
+  color: rgb(var(--c-text-on-primary)) !important;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -12px rgba(var(--c-primary), 0.7);
 }
 
 .el-button--danger:not(.is-text):not(.is-link):not(.is-plain) {
-  color: var(--el-color-white) !important;
-  background-color: var(--el-color-danger) !important;
-  border-color: var(--el-color-danger) !important;
+  color: rgb(var(--c-text-on-primary)) !important;
+  background-color: rgb(var(--c-error)) !important;
+  border-color: transparent !important;
 }
 
 .el-button--success:not(.is-text):not(.is-link):not(.is-plain) {
-  color: var(--el-color-white) !important;
-  background-color: var(--el-color-success) !important;
-  border-color: var(--el-color-success) !important;
+  color: rgb(var(--c-text-on-primary)) !important;
+  background-color: rgb(var(--c-success)) !important;
+  border-color: transparent !important;
 }
 
 .el-button--warning:not(.is-text):not(.is-link):not(.is-plain) {
-  color: var(--el-color-white) !important;
-  background-color: var(--el-color-warning) !important;
-  border-color: var(--el-color-warning) !important;
+  color: rgb(var(--c-text-on-primary)) !important;
+  background-color: rgb(var(--c-warning)) !important;
+  border-color: transparent !important;
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner,
+.el-input-number {
+  border-radius: 0.75rem;
+}
+
+.el-dialog,
+.el-message-box {
+  border-radius: 1rem;
+}
+
+.el-table {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.el-pager li,
+.el-pagination button {
+  border-radius: 0.5rem;
 }
 
 /* 弹窗/抽屉内容默认左对齐（部分弹窗渲染在页面滚动容器内） */

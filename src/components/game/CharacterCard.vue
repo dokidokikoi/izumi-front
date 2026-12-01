@@ -17,7 +17,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="group relative cursor-pointer overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 dark:bg-gray-800 hover:shadow-indigo-500/20 hover:shadow-xl focus-within:ring-2 focus-within:ring-blue-500 hover:-translate-y-1"
+    class="group relative cursor-pointer overflow-hidden rounded-2xl bg-card shadow-md transition-all duration-300 hover:shadow-primary/20 hover:shadow-xl focus-within:ring-2 focus-within:ring-primary/30 hover:-translate-y-1"
     tabindex="0"
     @click="!showEdit && emit('open', char)"
     @keydown.enter="!showEdit && emit('open', char)"
@@ -26,7 +26,7 @@ const emit = defineEmits<{
       <img :src="imageUrl(char.cover)" :alt="`角色 ${char.name} 封面`" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:rotate-1 group-hover:scale-110">
       <div class="absolute inset-0 from-black/0 via-black/0 to-black/60 bg-gradient-to-t transition-all duration-300" />
       <div class="absolute bottom-0 left-0 w-full p-4 pt-10 transition-transform duration-300 group-hover:translate-y-[-4px]">
-        <div class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur-sm">
+        <div class="inline-flex items-center gap-1.5 rounded-full bg-card/20 px-2.5 py-1 backdrop-blur-sm">
           <el-icon :size="12" class="text-white">
             <Microphone />
           </el-icon>
@@ -38,31 +38,31 @@ const emit = defineEmits<{
     </div>
     <div class="p-4">
       <div class="mb-2 flex items-start justify-between gap-2">
-        <div class="flex-1 truncate text-lg text-gray-900 font-bold dark:text-white" :title="char.name">
+        <div class="flex-1 truncate text-lg text-main font-bold dark:text-white" :title="char.name">
           {{ char.name }}
         </div>
         <div class="shrink-0 rounded-full p-1">
-          <el-icon v-if="char.gender === 'female'" :size="16" color="pink">
+          <el-icon v-if="char.gender === 'female'" :size="16" class="text-pink-400">
             <Female />
           </el-icon>
-          <el-icon v-else-if="char.gender === 'male'" :size="16" color="#409EFF">
+          <el-icon v-else-if="char.gender === 'male'" :size="16" class="text-primary">
             <Male />
           </el-icon>
         </div>
       </div>
-      <p class="line-clamp-2 text-sm text-gray-500 dark:text-gray-400" v-html="char.summary || '暂无描述'" />
+      <p class="line-clamp-2 text-sm text-muted" v-html="char.summary || '暂无描述'" />
     </div>
 
     <div v-if="showEdit" class="character-container absolute right-2 top-2 z-10">
       <button
-        class="z-10 h-10 w-10 flex items-center justify-center rounded-full bg-white/90 shadow-md transition-all dark:bg-gray-700/90 hover:bg-blue-500 hover:text-white"
+        class="z-10 h-10 w-10 flex items-center justify-center rounded-full bg-card/90 shadow-md transition-all hover:bg-primary hover:text-text"
         aria-label="编辑角色"
         @click="emit('edit')"
       >
         <Edit :size="14" />
       </button>
       <button
-        class="delete-btn absolute top-0 h-10 w-10 flex items-center justify-center rounded-full bg-white/90 shadow-md transition-all dark:bg-gray-700/90 hover:bg-red-500 hover:text-white"
+        class="delete-btn absolute top-0 h-10 w-10 flex items-center justify-center rounded-full bg-card/90 shadow-md transition-all hover:bg-error hover:text-text"
         aria-label="删除角色"
         @click="emit('remove')"
       >

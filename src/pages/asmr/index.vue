@@ -1,7 +1,19 @@
 <script setup lang="ts">
-import { FolderOpened, List, Refresh, RefreshLeft, Search, Upload } from '@element-plus/icons-vue'
+import {
+  Filter,
+  FolderOpened,
+  Headset,
+  List,
+  PriceTag,
+  Refresh,
+  RefreshLeft,
+  Search,
+  Sort,
+  Upload,
+  User,
+} from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { asmrApi, getAsmrLibraryRoots } from '~/apis/asmr'
 import { useAsmrList } from '~/composables/useAsmrList'
@@ -35,6 +47,20 @@ const {
 const showImport = ref(false)
 const importingAll = ref(false)
 const loadAllPending = ref(false)
+
+const activeFilterCount = computed(() => {
+  let count = 0
+  if (filters.keyword.trim())
+    count++
+  count += filters.tags.length
+  if (filters.staff.trim())
+    count++
+  if (filters.full_text)
+    count++
+  if (filters.order_by !== 'id desc')
+    count++
+  return count
+})
 
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
@@ -173,14 +199,26 @@ onBeforeUnmount(() => {
 <template>
   <div class="mx-auto max-w-[1600px] px-4 py-6 lg:px-8 sm:px-6">
     <!-- 标题与操作 -->
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <h1 class="text-2xl text-main font-extrabold">
-          ASMR 库
-        </h1>
-        <span class="rounded-full bg-input px-2.5 py-0.5 text-xs text-muted font-semibold">
-          {{ total }}
-        </span>
+        <div class="asmr-gradient h-11 w-11 flex shrink-0 items-center justify-center rounded-2xl text-text shadow-lg shadow-primary/20">
+          <el-icon :size="22">
+            <Headset />
+          </el-icon>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl text-main font-extrabold tracking-tight">
+              ASMR 库
+            </h1>
+            <span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs text-primary font-semibold">
+              {{ total }}
+            </span>
+          </div>
+          <p class="mt-0.5 text-xs text-muted">
+            本地音声作品、字幕与文件管理
+          </p>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -198,84 +236,106 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 筛选栏 -->
-    <div class="z-30 mb-6 border border-base rounded-2xl bg-card p-4 shadow-sm md:sticky md:top-0">
-      <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <div class="xl:col-span-2">
-          <label class="mb-1.5 block text-[10px] text-faint font-semibold tracking-widest uppercase">
-            搜索
-          </label>
-          <el-input
-            v-model="filters.keyword"
-            clearable
-            size="large"
-            placeholder="作品标题 / RJ 号"
-            :prefix-icon="Search"
-            @keyup.enter="submitSearch"
-            @clear="submitSearch"
-          >
-            <template #append>
-              <el-button :icon="Search" @click="submitSearch">
-                搜索
-              </el-button>
-            </template>
-          </el-input>
+    <div class="z-30 mb-6 border border-base rounded-2xl bg-card/90 shadow-sm backdrop-blur md:sticky md:top-0">
+      <div class="flex flex-wrap items-center gap-2 border-b border-base bg-page/40 px-4 py-3">
+        <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <el-icon :size="14">
+            <Filter />
+          </el-icon>
         </div>
-
-        <div>
-          <label class="mb-1.5 block text-[10px] text-faint font-semibold tracking-widest uppercase">
-            标签
-          </label>
-          <el-select
-            v-model="filters.tags"
-
-            clearable filterable multiple collapse-tags collapse-tags-tooltip
-            placeholder="同时包含所选标签"
-            class="w-full"
-            size="large"
-            :loading="tagsLoading"
-          >
-            <el-option v-for="tag in tags" :key="tag.id" :value="tag.id" :label="tag.name" />
-          </el-select>
-        </div>
-
-        <div>
-          <label class="mb-1.5 block text-[10px] text-faint font-semibold tracking-widest uppercase">
-            声优
-          </label>
-          <el-input
-            v-model="filters.staff"
-            clearable
-            size="large"
-            placeholder="人员姓名（精确匹配）"
-            @keyup.enter="submitSearch"
-          />
-        </div>
-      </div>
-
-      <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-base pt-3">
-        <el-switch v-model="filters.full_text" active-text="搜索简介" />
-
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-muted">排序</span>
-          <el-select v-model="filters.order_by" class="w-32" size="small">
-            <el-option v-for="option in orderOptions" :key="option.value" :label="option.label" :value="option.value" />
-          </el-select>
-        </div>
-
-        <el-button v-if="hasActiveFilters" text :icon="RefreshLeft" @click="resetAndSearch">
+        <span class="text-sm text-main font-semibold">筛选</span>
+        <span v-if="activeFilterCount" class="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary font-semibold">
+          {{ activeFilterCount }}
+        </span>
+        <el-button v-if="hasActiveFilters" text size="small" :icon="RefreshLeft" class="ml-auto" @click="resetAndSearch">
           清除筛选
         </el-button>
-
-        <span class="ml-auto text-xs text-faint">
-          多选标签为同时包含（AND）；声优为精确姓名
-        </span>
       </div>
 
-      <div v-if="tagsError" class="mt-2 flex items-center gap-2 text-xs text-amber-500">
-        <span>标签列表加载失败</span>
-        <el-button link size="small" @click="loadTags">
-          重试
-        </el-button>
+      <div class="p-4">
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div class="xl:col-span-2">
+            <label class="mb-1.5 flex items-center gap-1 text-[10px] text-muted font-semibold tracking-widest uppercase">
+              <el-icon :size="11"><Search /></el-icon>
+              搜索
+            </label>
+            <el-input
+              v-model="filters.keyword"
+              clearable
+              size="large"
+              placeholder="作品标题 / RJ 号"
+              :prefix-icon="Search"
+              @keyup.enter="submitSearch"
+              @clear="submitSearch"
+            >
+              <template #append>
+                <el-button :icon="Search" @click="submitSearch">
+                  搜索
+                </el-button>
+              </template>
+            </el-input>
+          </div>
+
+          <div>
+            <label class="mb-1.5 flex items-center gap-1 text-[10px] text-muted font-semibold tracking-widest uppercase">
+              <el-icon :size="11"><PriceTag /></el-icon>
+              标签
+            </label>
+            <el-select
+              v-model="filters.tags"
+              clearable filterable multiple collapse-tags collapse-tags-tooltip
+              placeholder="同时包含所选标签"
+              class="w-full"
+              size="large"
+              :loading="tagsLoading"
+            >
+              <template #prefix>
+                <el-icon><PriceTag /></el-icon>
+              </template>
+              <el-option v-for="tag in tags" :key="tag.id" :value="tag.id" :label="tag.name" />
+            </el-select>
+          </div>
+
+          <div>
+            <label class="mb-1.5 flex items-center gap-1 text-[10px] text-muted font-semibold tracking-widest uppercase">
+              <el-icon :size="11"><User /></el-icon>
+              声优
+            </label>
+            <el-input
+              v-model="filters.staff"
+              clearable
+              size="large"
+              placeholder="人员姓名（精确匹配）"
+              :prefix-icon="User"
+              @keyup.enter="submitSearch"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-base pt-3">
+          <el-switch v-model="filters.full_text" active-text="搜索简介" />
+
+          <div class="flex items-center gap-2">
+            <span class="flex items-center gap-1 text-xs text-muted">
+              <el-icon :size="12"><Sort /></el-icon>
+              排序
+            </span>
+            <el-select v-model="filters.order_by" class="w-32" size="small">
+              <el-option v-for="option in orderOptions" :key="option.value" :label="option.label" :value="option.value" />
+            </el-select>
+          </div>
+
+          <span class="ml-auto text-xs text-muted">
+            多选标签为同时包含（AND）；声优为精确姓名
+          </span>
+        </div>
+
+        <div v-if="tagsError" class="mt-2 flex items-center gap-2 text-xs text-amber-500">
+          <span>标签列表加载失败</span>
+          <el-button link size="small" @click="loadTags">
+            重试
+          </el-button>
+        </div>
       </div>
     </div>
 
@@ -284,11 +344,12 @@ onBeforeUnmount(() => {
       v-if="initialLoading"
       class="grid grid-cols-1 gap-4 2xl:grid-cols-5 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-5"
     >
-      <div v-for="i in 18" :key="i" class="flex flex-col gap-3">
-        <div class="aspect-[4/3] w-full animate-pulse rounded-xl from-gray-200 to-gray-300 bg-gradient-to-br dark:from-gray-800 dark:to-gray-700" />
-        <div class="space-y-2">
-          <div class="h-4 w-full animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
-          <div class="h-3 w-1/2 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
+      <div v-for="i in 18" :key="i" class="overflow-hidden border border-base rounded-2xl bg-card shadow-sm">
+        <div class="aspect-[4/3] w-full animate-pulse from-input to-strong/60 bg-gradient-to-br" />
+        <div class="p-3 space-y-2">
+          <div class="h-4 w-full animate-pulse rounded bg-input" />
+          <div class="h-3 w-2/3 animate-pulse rounded bg-input" />
+          <div class="h-3 w-1/2 animate-pulse rounded bg-input" />
         </div>
       </div>
     </div>
@@ -296,8 +357,13 @@ onBeforeUnmount(() => {
     <!-- 首屏错误 -->
     <div
       v-else-if="error && !list.length"
-      class="flex flex-col items-center border border-base rounded-2xl bg-card px-6 py-16 text-center"
+      class="flex flex-col items-center border border-base rounded-2xl from-card to-page bg-gradient-to-b px-6 py-16 text-center"
     >
+      <div class="mb-5 h-16 w-16 flex items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+        <el-icon :size="30">
+          <Refresh />
+        </el-icon>
+      </div>
       <h3 class="mb-2 text-lg text-main font-semibold">
         ASMR 列表加载失败
       </h3>
@@ -312,11 +378,11 @@ onBeforeUnmount(() => {
     <!-- 空状态 -->
     <div
       v-else-if="!list.length"
-      class="flex flex-col items-center border border-base rounded-2xl bg-card px-6 py-16 text-center"
+      class="flex flex-col items-center border border-base rounded-2xl from-card to-page bg-gradient-to-b px-6 py-16 text-center"
     >
-      <div class="mb-5 h-20 w-20 flex items-center justify-center rounded-full bg-input">
-        <el-icon :size="34" class="text-faint">
-          <Search />
+      <div class="mb-5 h-20 w-20 flex items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
+        <el-icon :size="34">
+          <Headset />
         </el-icon>
       </div>
       <h3 class="mb-2 text-lg text-main font-semibold">
@@ -364,13 +430,39 @@ onBeforeUnmount(() => {
         加载更多
       </el-button>
 
-      <div v-else-if="list.length" class="flex items-center gap-4 text-xs text-faint tracking-[0.2em] uppercase">
-        <span class="h-px w-14 from-transparent to-gray-300 bg-gradient-to-r dark:to-gray-700" />
+      <div v-else-if="list.length" class="flex items-center gap-4 text-xs text-muted tracking-[0.2em] uppercase">
+        <span class="h-px w-14 from-transparent to-strong bg-gradient-to-r" />
         <span>已到底部</span>
-        <span class="h-px w-14 from-transparent to-gray-300 bg-gradient-to-l dark:to-gray-700" />
+        <span class="h-px w-14 from-transparent to-strong bg-gradient-to-l" />
       </div>
     </div>
 
     <AsmrImportDialog v-model:visible="showImport" @imported="onImported" />
   </div>
 </template>
+
+<style scoped>
+.asmr-gradient {
+  background-image: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1));
+}
+
+:deep(.el-button--primary:not(.is-link):not(.is-text):not(.is-plain)) {
+  border: none !important;
+  color: rgb(var(--c-text-on-primary)) !important;
+  background-image: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1)) !important;
+  box-shadow: 0 10px 24px -12px rgba(var(--c-primary), 0.65);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+:deep(.el-button--primary:not(.is-link):not(.is-text):not(.is-plain):hover) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -12px rgba(var(--c-primary), 0.75);
+}
+
+:deep(.el-input__wrapper),
+:deep(.el-select__wrapper) {
+  border-radius: 0.75rem;
+}
+</style>

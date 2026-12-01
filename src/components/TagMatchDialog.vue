@@ -110,25 +110,25 @@ function confirmMatch(c: ETagCandidate) {
       <button
         v-for="(c, idx) in matchResults"
         :key="idx"
-        class="w-full cursor-pointer border border-gray-200 rounded-xl bg-white p-3 text-left transition-all dark:border-gray-700 hover:border-blue-400 dark:bg-gray-800 hover:shadow-md dark:hover:border-blue-500"
+        class="w-full cursor-pointer border border-base rounded-xl bg-card p-3 text-left transition-all hover:border-primary/30 hover:shadow-md"
         @click="confirmMatch(c)"
       >
         <div class="flex items-center justify-between gap-2">
-          <span class="text-gray-800 font-semibold dark:text-gray-100">{{ candidateName(c) }}</span>
+          <span class="text-main font-semibold">{{ candidateName(c) }}</span>
           <el-tag v-if="c.ns" size="small" type="info">
             {{ c.ns }}
           </el-tag>
         </div>
-        <div v-if="c.key && c.key !== candidateName(c)" class="mt-1 truncate text-xs text-gray-400">
+        <div v-if="c.key && c.key !== candidateName(c)" class="mt-1 truncate text-xs text-muted">
           原始值:{{ c.key }}
         </div>
-        <p v-if="c.intro" class="line-clamp-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p v-if="c.intro" class="line-clamp-2 mt-1 text-xs text-muted">
           {{ c.intro }}
         </p>
       </button>
 
       <!-- 空状态 -->
-      <div v-if="!matchLoading && !matchResults.length" class="flex flex-col items-center py-10 text-gray-300 dark:text-gray-600">
+      <div v-if="!matchLoading && !matchResults.length" class="flex flex-col items-center py-10 text-muted">
         <div i="carbon-search-location" class="mb-3 h-10 w-10" />
         <span class="text-sm">没有搜索结果,换个关键词试试</span>
       </div>

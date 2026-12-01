@@ -92,7 +92,7 @@ function rmImage(image: string) {
                   <span class="mt-1 text-sm text-white font-bold">更换封面</span>
                   <button
                     type="button"
-                    class="mt-2 h-8 w-8 flex items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-red-500"
+                    class="mt-2 h-8 w-8 flex items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-error"
                     aria-label="恢复原封面"
                     @click.stop="entity.cover = originalCover"
                   >
@@ -112,11 +112,11 @@ function rmImage(image: string) {
             <span
               v-for="alias in entity.alias"
               :key="alias"
-              class="flex items-center gap-1 border rounded bg-gray-50 px-2 py-0.5 text-sm dark:bg-gray-600"
+              class="flex items-center gap-1 border rounded bg-page px-2 py-0.5 text-sm"
             >
               {{ alias }}
               <button
-                class="h-6 w-6 flex items-center justify-center rounded-full transition hover:bg-gray-200 dark:hover:bg-gray-500"
+                class="h-6 w-6 flex items-center justify-center rounded-full transition hover:bg-input"
                 aria-label="删除别名"
                 @click="removeAlias(alias)"
               >
@@ -133,7 +133,7 @@ function rmImage(image: string) {
             />
             <button
               v-else
-              class="h-7 w-7 flex items-center justify-center rounded-full bg-green-500 text-white"
+              class="h-7 w-7 flex items-center justify-center rounded-full bg-success text-text"
               aria-label="添加别名"
               @click="showAddAlias = true"
             >
@@ -194,7 +194,7 @@ function rmImage(image: string) {
       <div class="flex flex-wrap gap-2">
         <Upload
           :action="getUploadUrl()"
-          class="h-24 w-20 bg-gray-50 sm:h-40 sm:w-34 dark:bg-gray-800/50"
+          class="h-24 w-20 bg-page sm:h-40 sm:w-34"
           @success="handleImageUploadSuccess"
         />
         <div
@@ -215,14 +215,14 @@ function rmImage(image: string) {
             <!-- 当前封面标记 -->
             <span
               v-if="entity.cover === image"
-              class="pointer-events-none absolute left-1 top-1 z-10 rounded-full bg-blue-500/90 px-2 py-0.5 text-xs text-white shadow"
+              class="pointer-events-none absolute left-1 top-1 z-10 rounded-full bg-primary/90 px-2 py-0.5 text-xs text-text shadow"
             >
               封面
             </span>
             <!-- 从图片中选择封面 -->
             <button
               v-else
-              class="absolute inset-x-0 bottom-0 z-10 flex translate-y-0 items-center justify-center gap-1 bg-black/60 py-1.5 text-xs text-white transition-all duration-200 sm:translate-y-full hover:bg-blue-500/90 sm:group-hover:translate-y-0"
+              class="absolute inset-x-0 bottom-0 z-10 flex translate-y-0 items-center justify-center gap-1 bg-black/60 py-1.5 text-xs text-white transition-all duration-200 sm:translate-y-full hover:bg-primary/90 sm:group-hover:translate-y-0"
               @click.stop="entity.cover = image"
             >
               <el-icon :size="14">
@@ -232,7 +232,7 @@ function rmImage(image: string) {
             </button>
           </div>
           <button
-            class="absolute right-1 top-1 z-20 h-7 w-7 flex items-center justify-center rounded-full bg-red-500 text-white shadow"
+            class="absolute right-1 top-1 z-20 h-7 w-7 flex items-center justify-center rounded-full bg-error text-text shadow"
             aria-label="删除图片"
             @click.stop="rmImage(image)"
           >

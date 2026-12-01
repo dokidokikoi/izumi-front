@@ -200,13 +200,18 @@ onMounted(() => {
   <div class="mx-auto max-w-5xl p-4 pb-24 text-left text-main md:p-6">
     <!-- 顶部标题 -->
     <div class="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="mb-2 text-2xl text-main font-extrabold sm:text-3xl">
-          系统设置
-        </h1>
-        <p class="text-sm text-muted">
-          管理游戏库、ASMR 库路径与刮削器配置
-        </p>
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 flex shrink-0 items-center justify-center rounded-2xl from-primary to-hover bg-gradient-to-br text-text shadow-lg shadow-primary/20">
+          <div i-carbon-settings-adjust class="h-5 w-5" />
+        </div>
+        <div>
+          <h1 class="text-2xl text-main font-extrabold sm:text-3xl">
+            系统设置
+          </h1>
+          <p class="text-sm text-muted">
+            管理游戏库、ASMR 库路径与刮削器配置
+          </p>
+        </div>
       </div>
       <!-- 顶部保存按钮 (快捷) -->
       <el-button type="primary" size="large" class="w-full sm:w-auto" :loading="saving" @click="saveSettings">
@@ -451,11 +456,6 @@ onMounted(() => {
   box-shadow: 0 0 0 1px rgba(var(--c-border-strong), 1) inset;
 }
 
-:deep(.el-button:hover) {
-  background-color: rgba(var(--c-primary), 1);
-  border-color: rgba(var(--c-border-strong), 1);
-  color: white;
-}
 :deep(.el-button) {
   border-color: rgba(var(--c-border), 1);
 }

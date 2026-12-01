@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import type { AsmrWork } from '~/types'
-import { ArrowLeft, PictureFilled, Refresh } from '@element-plus/icons-vue'
+import {
+  ArrowLeft,
+  FolderChecked,
+  Headset,
+  InfoFilled,
+  Money,
+  PictureFilled,
+  PriceTag,
+  Refresh,
+  Timer,
+  User,
+  Warning,
+} from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -100,13 +112,13 @@ watch(asmrId, () => scrollToTop())
     <!-- 加载中 -->
     <div v-if="loading" class="grid gap-6 md:grid-cols-[280px_minmax(0,1fr)]">
       <div class="space-y-4">
-        <div class="aspect-[4/3] w-full animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />
-        <div class="h-28 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />
+        <div class="aspect-[4/3] w-full animate-pulse rounded-2xl bg-input" />
+        <div class="h-28 animate-pulse rounded-2xl bg-input" />
       </div>
       <div class="space-y-4">
-        <div class="h-6 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
-        <div class="h-4 w-1/2 animate-pulse rounded bg-gray-200 dark:bg-gray-800" />
-        <div class="h-40 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" />
+        <div class="h-6 w-2/3 animate-pulse rounded bg-input" />
+        <div class="h-4 w-1/2 animate-pulse rounded bg-input" />
+        <div class="h-40 animate-pulse rounded-2xl bg-input" />
       </div>
     </div>
 
@@ -131,32 +143,50 @@ watch(asmrId, () => scrollToTop())
     <div v-else class="grid gap-6 md:grid-cols-[280px_minmax(0,1fr)]">
       <!-- 左栏 -->
       <aside class="self-start md:sticky md:top-4 space-y-4">
-        <div class="overflow-hidden border border-base rounded-2xl bg-card shadow-sm">
+        <div class="group relative overflow-hidden border border-base rounded-2xl bg-card p-1.5 shadow-sm">
           <el-image
             v-if="coverUrl"
             :src="coverUrl"
             :preview-src-list="[coverUrl]"
             preview-teleported
             fit="cover"
-            class="aspect-[4/3] w-full"
+            class="aspect-[4/3] w-full rounded-xl"
           >
             <template #error>
-              <div class="aspect-[4/3] flex items-center justify-center bg-input text-faint">
+              <div class="aspect-[4/3] flex items-center justify-center rounded-xl bg-input text-faint">
                 <el-icon :size="34">
                   <PictureFilled />
                 </el-icon>
               </div>
             </template>
           </el-image>
-          <div v-else class="aspect-[4/3] flex items-center justify-center bg-input text-faint">
+          <div v-else class="aspect-[4/3] flex items-center justify-center rounded-xl bg-input text-faint">
             <el-icon :size="34">
               <PictureFilled />
             </el-icon>
           </div>
+          <div class="pointer-events-none absolute inset-x-1.5 bottom-1.5 flex items-end justify-between from-black/70 via-black/20 to-transparent bg-gradient-to-t px-3 pb-2 pt-10">
+            <span class="rounded-md bg-white/15 px-2 py-0.5 text-[11px] text-white font-semibold backdrop-blur-sm">
+              {{ price || '-' }}
+            </span>
+            <span v-if="adult" class="rounded-md from-rose-500 to-red-600 bg-gradient-to-r px-2 py-0.5 text-[10px] text-white font-bold shadow-lg shadow-rose-500/20">
+              18+
+            </span>
+          </div>
         </div>
 
-        <div class="border border-base rounded-2xl bg-card p-4 space-y-3">
-          <div v-if="rating > 0" class="flex flex-wrap items-center gap-2">
+        <div class="border border-base rounded-2xl bg-card p-4 shadow-sm">
+          <div class="mb-3 flex items-center gap-2">
+            <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <el-icon :size="13">
+                <InfoFilled />
+              </el-icon>
+            </div>
+            <span class="text-xs text-main font-semibold">作品信息</span>
+            <span v-if="adult" class="ml-auto rounded-md bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-500 font-semibold">18+</span>
+          </div>
+
+          <div v-if="rating > 0" class="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-page/60 px-2.5 py-2">
             <el-rate
               :model-value="rating"
               disabled
@@ -166,46 +196,51 @@ watch(asmrId, () => scrollToTop())
             <span class="text-xs text-muted">{{ asmr.rate_cnt }} 条评价</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <div class="text-[11px] text-faint">
-                价格
-              </div>
-              <div class="text-main">
-                {{ price || '-' }}
-              </div>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="flex items-center gap-2 rounded-xl bg-page/60 p-2.5">
+              <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                <el-icon :size="14"><Money /></el-icon>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[10px] text-muted">价格</span>
+                <span class="block truncate text-main font-medium">{{ price || '-' }}</span>
+              </span>
             </div>
-            <div>
-              <div class="text-[11px] text-faint">
-                时长
-              </div>
-              <div class="text-main">
-                {{ duration || '-' }}
-              </div>
+            <div class="flex items-center gap-2 rounded-xl bg-page/60 p-2.5">
+              <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-sky-500/10 text-sky-500">
+                <el-icon :size="14"><Timer /></el-icon>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[10px] text-muted">时长</span>
+                <span class="block truncate text-main font-medium">{{ duration || '-' }}</span>
+              </span>
             </div>
-            <div>
-              <div class="text-[11px] text-faint">
-                作品 ID
-              </div>
-              <div class="text-main">
-                #{{ asmr.id }}
-              </div>
+            <div class="flex items-center gap-2 rounded-xl bg-page/60 p-2.5">
+              <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-violet-500/10 text-violet-500">
+                <el-icon :size="14"><PriceTag /></el-icon>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[10px] text-muted">作品 ID</span>
+                <span class="block truncate text-main font-medium">#{{ asmr.id }}</span>
+              </span>
             </div>
-            <div v-if="adult">
-              <div class="text-[11px] text-faint">
-                分级
-              </div>
-              <div class="text-rose-500 font-semibold">
-                18+
-              </div>
+            <div v-if="adult" class="flex items-center gap-2 rounded-xl bg-page/60 p-2.5">
+              <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-rose-500/10 text-rose-500">
+                <el-icon :size="14"><Warning /></el-icon>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[10px] text-muted">分级</span>
+                <span class="block truncate text-rose-500 font-medium">18+</span>
+              </span>
             </div>
-            <div v-if="importedCount">
-              <div class="text-[11px] text-faint">
-                已入库
-              </div>
-              <div class="text-main">
-                {{ importedCount }} 个版本
-              </div>
+            <div v-if="importedCount" class="col-span-2 flex items-center gap-2 rounded-xl bg-page/60 p-2.5">
+              <span class="h-7 w-7 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <el-icon :size="14"><FolderChecked /></el-icon>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[10px] text-muted">已入库版本</span>
+                <span class="block truncate text-main font-medium">{{ importedCount }} 个</span>
+              </span>
             </div>
           </div>
         </div>
@@ -214,31 +249,32 @@ watch(asmrId, () => scrollToTop())
       <!-- 右栏 -->
       <section class="min-w-0 space-y-5">
         <div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
-            <span v-if="circle" class="rounded-full bg-input px-2.5 py-0.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span v-if="circle" class="inline-flex items-center gap-1 border border-base rounded-full bg-card px-2.5 py-0.5 text-muted">
+              <span class="h-1.5 w-1.5 rounded-full bg-primary" />
               {{ circle }}
             </span>
             <span v-if="adult" class="rounded-full bg-rose-500/10 px-2.5 py-0.5 text-rose-500 font-semibold">
               18+
             </span>
-            <span v-if="importedCount" class="rounded-full bg-success/10 px-2.5 py-0.5 text-success">
+            <span v-if="importedCount" class="rounded-full bg-success/10 px-2.5 py-0.5 text-success font-medium">
               已入库 {{ importedCount }} 个版本
             </span>
-            <span v-if="selectedWork" class="rounded-full bg-input px-2.5 py-0.5">
+            <span v-if="selectedWork" class="rounded-full bg-primary/8 px-2.5 py-0.5 text-primary font-medium">
               {{ languageLabel(selectedWork.Language) }}
             </span>
           </div>
 
-          <h1 class="mt-2 text-2xl text-main font-extrabold leading-snug">
+          <h1 class="mt-3 text-2xl text-main font-extrabold leading-snug tracking-tight">
             {{ title }}
           </h1>
 
-          <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-            <span v-if="selectedWork?.rel_ids?.length">
+          <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span v-if="selectedWork?.rel_ids?.length" class="rounded-md bg-page/60 px-2 py-0.5 text-muted">
               RJ {{ selectedWork.rel_ids.join(' / ') }}
             </span>
-            <span v-if="releaseDate">发售 {{ releaseDate }}</span>
-            <span v-if="sales">销量 {{ sales }}</span>
+            <span v-if="releaseDate" class="rounded-md bg-page/60 px-2 py-0.5 text-muted">发售 {{ releaseDate }}</span>
+            <span v-if="sales" class="rounded-md bg-page/60 px-2 py-0.5 text-muted">销量 {{ sales }}</span>
           </div>
         </div>
 
@@ -248,7 +284,7 @@ watch(asmrId, () => scrollToTop())
             v-for="tag in tags"
             :key="tag.id"
             type="button"
-            class="rounded-full bg-input px-2.5 py-1 text-xs text-main transition hover:text-primary"
+            class="border border-base rounded-lg bg-page/60 px-2.5 py-1 text-xs text-main transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
             @click="goTag(tag.id)"
           >
             {{ tag.name }}
@@ -256,25 +292,39 @@ watch(asmrId, () => scrollToTop())
         </div>
 
         <!-- 参与人员 -->
-        <div class="border border-base rounded-2xl bg-card p-4">
-          <h2 class="mb-3 text-xs text-muted font-bold tracking-wider uppercase">
-            参与人员
-          </h2>
+        <div class="border border-base rounded-2xl bg-card p-4 shadow-sm">
+          <div class="mb-3 flex items-center gap-2">
+            <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <el-icon :size="13">
+                <User />
+              </el-icon>
+            </div>
+            <h2 class="text-xs text-main font-semibold">
+              参与人员
+            </h2>
+            <span class="ml-auto text-[10px] text-muted">{{ asmr.staff?.length ?? 0 }}</span>
+          </div>
           <AsmrStaffGroups :staff="asmr.staff" @select="goStaff" />
         </div>
 
         <!-- 语言版本 / 文件 -->
-        <div v-if="works.length" class="border border-base rounded-2xl bg-card p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <h2 class="text-xs text-muted font-bold tracking-wider uppercase">
+        <div v-if="works.length" class="border border-base rounded-2xl bg-card p-4 shadow-sm">
+          <div class="mb-3 flex items-center gap-2">
+            <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <el-icon :size="13">
+                <Headset />
+              </el-icon>
+            </div>
+            <h2 class="text-xs text-main font-semibold">
               语言版本 / 文件
             </h2>
-            <span class="text-xs text-faint">{{ works.length }} 个版本</span>
+            <span class="ml-auto rounded-full bg-input px-2 py-0.5 text-[10px] text-muted font-medium">{{ works.length }} 个版本</span>
           </div>
           <AsmrWorkPanel
             v-model:selected-index="selectedIndex"
             :works="works"
             :reimporting-id="reimportingId"
+            :cover="asmr.cover"
             @reimport="reimport"
           />
         </div>

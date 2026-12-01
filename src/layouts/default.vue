@@ -60,6 +60,6 @@ const toggleCollapse = () => (isCollapsed.value = !isCollapsed.value)
 
 <style>
 input::-webkit-input-placeholder {
-  color: rgba(var(--c-text-faint), 1) !important;
+  color: rgba(var(--c-text-muted), 0.8) !important;
 }
 </style>

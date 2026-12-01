@@ -106,8 +106,7 @@ function showSakura() {
 
 <template>
   <header
-    class="relative z-100 bg-white shadow-md dark:bg-gray-900"
-    un-border="b gray-100 dark:gray-700"
+    class="relative z-100 border-b border-base bg-card/95 shadow-md backdrop-blur-md"
   >
     <SakuraTree v-if="showSakura()" tree-position="left" />
 
@@ -115,7 +114,7 @@ function showSakura() {
       <!-- 左侧：菜单 / Logo / 桌面搜索 -->
       <div class="min-w-0 flex flex-1 items-center gap-1 md:gap-2">
         <button
-          class="shrink-0 rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+          class="shrink-0 rounded-lg p-2 transition hover:bg-input hover:text-primary"
           aria-label="切换菜单"
           @click="onMenuClick"
         >
@@ -141,7 +140,7 @@ function showSakura() {
         <template v-if="showSearch">
           <el-dropdown placement="bottom-end">
             <button
-              class="rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+              class="rounded-lg p-2 transition hover:bg-input hover:text-primary"
               aria-label="排序"
             >
               <div i-carbon-filter class="h-5 w-5" />
@@ -160,7 +159,7 @@ function showSakura() {
           </el-dropdown>
 
           <button
-            class="rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+            class="rounded-lg p-2 transition hover:bg-input hover:text-primary"
             aria-label="高级筛选"
             @click="gameStore.showAdvanced = !gameStore.showAdvanced"
           >
@@ -170,7 +169,7 @@ function showSakura() {
 
         <button
           v-if="showEdit"
-          class="rounded p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+          class="rounded-lg p-2 transition hover:bg-input hover:text-primary"
           title="下载元数据"
           aria-label="下载元数据"
           @click="downloadGameInfo()"
@@ -196,7 +195,7 @@ function showSakura() {
 
         <!-- 移动端主题切换（循环） -->
         <button
-          class="rounded p-2 text-main transition md:hidden hover:bg-gray-100 dark:hover:bg-gray-800"
+          class="rounded-lg p-2 text-main transition md:hidden hover:bg-input hover:text-primary"
           :title="`主题：${currentThemeOption.label}`"
           aria-label="切换主题"
           @click="cycleTheme"
@@ -208,20 +207,20 @@ function showSakura() {
 
         <!-- 语言切换 -->
         <button
-          class="rounded px-2 py-1.5 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+          class="rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-input hover:text-primary"
           @click="switchLocale"
         >
           <span class="hidden md:inline">{{ locale === 'en' ? 'EN' : '中文' }}</span>
           <span class="md:hidden">{{ locale === 'en' ? 'EN' : '中' }}</span>
         </button>
 
-        <div v-if="wsState === 1" i="carbon-connection-signal" class="h-4 w-4 color-green" />
-        <div v-else i="carbon-connection-signal-off" class="h-4 w-4 color-red" />
+        <div v-if="wsState === 1" i="carbon-connection-signal" class="h-4 w-4 text-success" />
+        <div v-else i="carbon-connection-signal-off" class="h-4 w-4 text-error" />
       </div>
     </div>
 
     <!-- 移动端游戏搜索 -->
-    <div v-if="showSearch" class="border-t border-gray-100 px-3 pb-2 pt-2 md:hidden dark:border-gray-700">
+    <div v-if="showSearch" class="border-t border-base px-3 pb-2 pt-2 md:hidden">
       <el-input
         v-model="searchQuery"
         placeholder="搜索游戏..."

@@ -74,27 +74,27 @@ function go(seriesId: number) {
 
     <!-- 2. 统计卡片区域 (Stats Grid) -->
     <!-- 使用 grid 布局，自动适配屏幕宽度 -->
-    <div class="grid grid-cols-1 mb-10 gap-6 lg:grid-cols-4 sm:grid-cols-2">
+    <div class="grid grid-cols-2 mb-10 gap-3 lg:grid-cols-4 sm:gap-5">
       <div
         v-for="item in stats"
         :key="item.label"
-        class="group relative overflow-hidden border border-base rounded-xl bg-card p-6 shadow-sm transition duration-300 hover:shadow-md hover:-translate-y-1"
+        class="group relative overflow-hidden border border-base rounded-2xl bg-card p-4 shadow-sm transition duration-300 sm:p-5 hover:shadow-md hover:-translate-y-1"
       >
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="text-sm text-muted font-medium">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="truncate text-xs text-muted font-medium sm:text-sm">
               {{ item.label }}
             </p>
-            <p class="mt-2 text-3xl font-extrabold tracking-tight">
+            <p class="mt-1.5 text-2xl font-extrabold tracking-tight sm:mt-2 sm:text-3xl">
               {{ item.value }}
             </p>
-            <p class="mt-1 text-xs text-faint">
+            <p class="mt-1 truncate text-[11px] text-muted sm:text-xs">
               {{ item.sub }}
             </p>
           </div>
           <!-- 图标背景装饰 -->
-          <div :class="`rounded-lg p-3 bg-opacity-10 ${item.bgColor}`">
-            <div :class="`${item.icon} text-2xl ${item.color}`" />
+          <div :class="`rounded-xl p-2 sm:p-3 bg-opacity-10 ${item.bgColor}`">
+            <div :class="`${item.icon} text-xl sm:text-2xl ${item.color}`" />
           </div>
         </div>
       </div>
@@ -114,14 +114,14 @@ function go(seriesId: number) {
           </h3>
           <button class="text-xs text-primary transition hover:text-hover" @click="toggleSeries">
             <span v-if="pageSize">
-              View All
+              查看全部
             </span>
             <span v-else>
-              Limited
+              收起
             </span>
           </button>
         </div>
-        <ul class="p-2">
+        <ul v-if="seriesList.length" class="p-2">
           <li
             v-for="(series, idx) in seriesList"
             :key="idx"
@@ -129,16 +129,22 @@ function go(seriesId: number) {
             @click="go(series.id)"
           >
             <div class="min-w-0 flex items-center gap-3">
-              <div class="h-8 w-8 flex shrink-0 items-center justify-center rounded bg-input text-sm text-muted font-bold transition group-hover:bg-primary group-hover:text-white">
+              <div class="h-8 w-8 flex shrink-0 items-center justify-center rounded bg-input text-sm text-muted font-bold transition group-hover:bg-primary group-hover:text-text">
                 {{ idx + 1 }}
               </div>
               <span class="min-w-0 truncate font-medium">{{ series.name }}</span>
             </div>
             <span class="shrink-0 border border-base rounded-full bg-input px-2.5 py-0.5 text-xs text-muted">
-              {{ series.games }} games
+              {{ series.games }} 款游戏
             </span>
           </li>
         </ul>
+        <div v-else class="flex flex-col items-center justify-center px-6 py-16 text-center text-muted">
+          <div i-carbon-catalog class="mb-3 h-10 w-10 text-faint" />
+          <p class="text-sm">
+            暂无系列数据
+          </p>
+        </div>
       </div>
 
       <!-- 右侧：最近游玩列表 -->
