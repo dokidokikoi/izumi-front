@@ -25,7 +25,8 @@ const seriesList = ref<Series[]>([])
 const pageSize = ref(10)
 function getSeries() {
   seriesApi.list(1, pageSize.value).then((res) => {
-    seriesList.value = res.data.list
+    // 后端在无数据时可能返回 list: null，这里兜底为空数组
+    seriesList.value = res.data?.list ?? []
   })
 }
 function toggleSeries() {
