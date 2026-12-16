@@ -15,8 +15,17 @@ const taskTabs: { value: TaskType | 'all', label: string }[] = [
 ]
 const typeLabels: Record<string, string> = {
   scrap: '刮削',
+  detect_scrap: '自动刮削',
   load: '目录导入',
+  asmr_load: 'ASMR 导入',
+  comic_load: '漫画导入',
+  comic_scrap: '漫画刮削',
   download: '下载',
+}
+const tabTypeGroups: Record<string, TaskType[]> = {
+  download: ['download'],
+  load: ['load', 'asmr_load', 'comic_load'],
+  scrap: ['scrap', 'detect_scrap', 'comic_scrap'],
 }
 const req = ref<ListTaskReq>({
   type: '',
@@ -30,26 +39,36 @@ const taskList = ref<Task[]>([])
 const filteredTasks = computed(() => {
   if (activeTab.value === 'all')
     return taskList.value
-  return taskList.value.filter(t => t.type === activeTab.value)
+  const types = tabTypeGroups[activeTab.value] ?? [activeTab.value]
+  return taskList.value.filter(t => types.includes(t.type))
 })
 
-onMounted(() => {
-  taskApi.list(req.value).then((res) => {
-    taskList.value = res.data.list
-    for (const task of taskList.value) {
-      if (task.state === 'canceled' || task.state === 'failed' || task.state === 'done') {
-        task.progress = 100
-      }
+async function loadTasks() {
+  const res = await taskApi.list(req.value)
+  taskList.value = res.data.list ?? []
+  for (const task of taskList.value) {
+    if (task.state === 'canceled' || task.state === 'failed' || task.state === 'done') {
+      task.progress = 100
     }
-  })
+  }
+}
+
+onMounted(() => {
+  void loadTasks()
 })
 
 // --- 4. 视觉辅助函数 ---
 // 获取类型对应的渐变色背景和图标
 function getTypeStyle(type: TaskType) {
   switch (type) {
-    case 'scrap': return { bg: 'bg-primary/10 text-primary', icon: 'i-carbon-shopping-cart-arrow-down', gradient: 'from-primary to-hover' }
-    case 'load': return { bg: 'bg-success/10 text-success', icon: 'i-carbon-upload', gradient: 'from-primary to-hover' }
+    case 'scrap':
+    case 'detect_scrap':
+    case 'comic_scrap':
+      return { bg: 'bg-primary/10 text-primary', icon: 'i-carbon-shopping-cart-arrow-down', gradient: 'from-primary to-hover' }
+    case 'load':
+    case 'asmr_load':
+    case 'comic_load':
+      return { bg: 'bg-success/10 text-success', icon: 'i-carbon-upload', gradient: 'from-primary to-hover' }
     case 'download': return { bg: 'bg-warning/10 text-warning', icon: 'i-carbon-download', gradient: 'from-warning to-error' }
     default: return { bg: 'bg-input text-muted', icon: 'i-carbon-document', gradient: 'from-faint to-input' }
   }
@@ -59,6 +78,16 @@ function taskTitle(task: Task) {
   const name = task.param?.name?.trim()
   if (name)
     return name
+  if (task.type === 'comic_scrap') {
+    if (task.state === 'done' && task.result)
+      return task.result
+    return task.param?.comic_id ? `漫画刮削 #${task.param.comic_id}` : '漫画刮削'
+  }
+  if (task.type === 'comic_load' || task.type === 'asmr_load') {
+    const path = task.param?.path?.trim()
+    const base = path ? path.split(/[/\\]/).filter(Boolean).pop() : ''
+    return base ? `${typeLabels[task.type]} · ${base}` : typeLabels[task.type]
+  }
   return `${typeLabels[task.type] || '后台'}任务`
 }
 
@@ -73,11 +102,29 @@ function getStatusBadge(status: TaskStatus) {
 }
 
 on(({ event, data }) => {
-  if (event === 'scraper:autoscraping' || event === 'info_file:downloading' || event === 'info_file:loading') {
+  if (
+    event === 'scraper:autoscraping'
+    || event === 'info_file:downloading'
+    || event === 'info_file:loading'
+    || event === 'comic:loading'
+    || event === 'comic:scraping'
+  ) {
     const idx = taskList.value.findIndex(task => task.id === data.data.task_id)
     if (idx >= 0) {
-      taskList.value[idx].progress = Math.round(data.data.proccess / data.data.total * 100)
+      const total = Number(data.data.total) || 0
+      const done = Number(data.data.proccess) || 0
+      taskList.value[idx].progress = total > 0 ? Math.round(done / total * 100) : 0
     }
+  }
+
+  // 异步任务完成后刷新列表，拿到最新状态与结果
+  if (
+    event === 'comic:load'
+    || event === 'comic:scrap'
+    || event === 'info_file:load'
+    || event === 'scraper:autoscrap'
+  ) {
+    setTimeout(() => void loadTasks(), 500)
   }
 })
 </script>

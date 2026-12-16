@@ -13,6 +13,7 @@ import {
 import { useClipboard } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 import { computed, ref, watch } from 'vue'
+import { useAsmrPlayerStore } from '~/stores/asmrPlayer'
 import {
   buildLinkItems,
   buildTracks,
@@ -23,6 +24,7 @@ import {
 } from '~/utils/asmr'
 
 const props = defineProps<{
+  asmrId: number
   works: AsmrWork[]
   reimportingId: number | null
   cover?: string
@@ -35,12 +37,16 @@ const emit = defineEmits<{
 const selectedIndex = defineModel<number>('selectedIndex', { required: true })
 
 const { copy } = useClipboard()
+const player = useAsmrPlayerStore()
 
 const expanded = ref(false)
-const playingPath = ref<string | null>(null)
 
 const selectedWork = computed<AsmrWork | null>(() => props.works[selectedIndex.value] ?? props.works[0] ?? null)
 const tracks = computed(() => buildTracks(selectedWork.value?.work_tree))
+// 只有当前版本正是全局播放器所属作品时才高亮
+const playingPath = computed(() => (
+  player.workId === selectedWork.value?.id ? player.currentPath : null
+))
 const linkItems = computed(() => buildLinkItems(selectedWork.value?.links))
 const fileCount = computed(() => countFileTypes(selectedWork.value?.work_tree))
 const releaseDate = computed(() => formatDate(selectedWork.value?.release_date))
@@ -70,13 +76,22 @@ function copyText(text?: string | null, message = '已复制') {
   ElMessage.success(message)
 }
 
+function playFile(path: string) {
+  const work = selectedWork.value
+  if (!work)
+    return
+  player.playTrack({
+    asmrId: props.asmrId,
+    workId: work.id,
+    title: work.title,
+    cover: props.cover,
+    tracks: tracks.value,
+    path,
+  })
+}
+
 watch(selectedIndex, () => {
   expanded.value = false
-  playingPath.value = null
-})
-
-watch(() => selectedWork.value?.id, () => {
-  playingPath.value = null
 })
 </script>
 
@@ -234,8 +249,9 @@ watch(() => selectedWork.value?.id, () => {
           </h3>
         </div>
         <AsmrPlayer
-          v-model:current-path="playingPath"
+          :asmr-id="asmrId"
           :work-id="selectedWork.id"
+          :title="selectedWork.title"
           :tracks="tracks"
           :cover="cover"
         />
@@ -299,7 +315,7 @@ watch(() => selectedWork.value?.id, () => {
             :nodes="selectedWork.work_tree"
             :work-id="selectedWork.id"
             :active-path="playingPath"
-            @play="playingPath = $event"
+            @play="playFile"
           />
         </div>
         <div v-else class="mt-2 border border-base rounded-2xl border-dashed px-3 py-6 text-center text-xs text-muted">
@@ -307,7 +323,7 @@ watch(() => selectedWork.value?.id, () => {
         </div>
 
         <p class="mt-2 rounded-lg bg-input/50 px-2.5 py-2 text-[11px] text-muted">
-          点击音轨或音频文件即可试听；图片、视频、字幕等其它文件会在新标签页打开。字幕会自动关联同名 .vtt / .srt / .ass 文件。
+          点击音轨或音频文件即可试听；图片、视频、字幕等其它文件会在新标签页打开。字幕会自动关联同名 .vtt / .srt / .ass / .lrc 文件。
         </p>
       </div>
     </template>

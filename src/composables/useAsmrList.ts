@@ -108,7 +108,7 @@ export function useAsmrList() {
     tagsLoading.value = true
     tagsError.value = false
     try {
-      const res = await tagApi.list('', '', 1, 1000)
+      const res = await tagApi.listByMedia('asmr')
       tags.value = res.data?.list ?? []
     }
     catch {

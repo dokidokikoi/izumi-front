@@ -1,250 +1,196 @@
 <script setup lang="ts">
 import type { AsmrTrack } from '~/utils/asmr'
-import type { SubtitleCue } from '~/utils/subtitles'
 import { ArrowLeftBold, ArrowRightBold, Headset, VideoPause, VideoPlay } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { asmrFileUrl } from '~/apis/asmr'
+import { useAsmrPlayerStore } from '~/stores/asmrPlayer'
 import { formatDuration } from '~/utils/asmr'
 import { imageUrl } from '~/utils/image'
-import { findActiveCueIndex, parseSubtitles } from '~/utils/subtitles'
 
 const props = defineProps<{
+  asmrId: number
   workId: number
+  title?: string
   tracks: AsmrTrack[]
   cover?: string
 }>()
 
-const currentPath = defineModel<string | null>('currentPath')
+// 播放状态由全局播放器持有，路由切换后继续播放
+const player = useAsmrPlayerStore()
 
-const audioRef = ref<HTMLAudioElement | null>(null)
 const transcriptRef = ref<HTMLElement | null>(null)
-const isPlaying = ref(false)
-const currentTime = ref(0)
-const duration = ref(0)
-const volume = ref(0.8)
-const rate = ref(1)
-const cues = ref<SubtitleCue[]>([])
-const activeCueIndex = ref(-1)
-const subtitleLoading = ref(false)
-const subtitleError = ref('')
-const subtitleEnabled = ref(true)
 const showTranscript = ref(false)
 
-let subtitleToken = 0
-
-const currentTrack = computed(() => props.tracks.find(track => track.path === currentPath.value) ?? null)
-const currentIndex = computed(() => currentTrack.value ? props.tracks.indexOf(currentTrack.value) : -1)
-const currentSrc = computed(() => (
-  currentTrack.value ? asmrFileUrl(props.workId, currentTrack.value.path) : undefined
-))
+const isActiveWork = computed(() => player.workId === props.workId)
+const currentTrack = computed(() => isActiveWork.value ? player.currentTrack : null)
+const currentPath = computed(() => isActiveWork.value ? player.currentPath : null)
+const currentIndex = computed(() => {
+  if (!currentTrack.value)
+    return -1
+  return props.tracks.findIndex(track => track.path === currentTrack.value!.path)
+})
+const isPlaying = computed(() => isActiveWork.value && player.isPlaying)
+const currentTime = computed(() => isActiveWork.value ? player.currentTime : 0)
+const duration = computed(() => isActiveWork.value ? player.duration : 0)
+const cues = computed(() => isActiveWork.value ? player.cues : [])
+const activeCueIndex = computed(() => isActiveWork.value ? player.activeCueIndex : -1)
 const activeCue = computed(() => (
-  activeCueIndex.value >= 0 ? cues.value[activeCueIndex.value] : null
+  activeCueIndex.value >= 0 ? cues.value[activeCueIndex.value] ?? null : null
 ))
+const subtitleLoading = computed(() => isActiveWork.value && player.subtitleLoading)
+const subtitleError = computed(() => isActiveWork.value ? player.subtitleError : '')
 const coverUrl = computed(() => imageUrl(props.cover))
 const progressPercent = computed(() => (
   duration.value > 0 ? Math.min(100, (currentTime.value / duration.value) * 100) : 0
 ))
-const volumePercent = computed(() => Math.round(volume.value * 100))
+const volumePercent = computed(() => Math.round(player.volume * 100))
 const progressStyle = computed(() => ({ '--range-progress': `${progressPercent.value}%` }))
 const volumeStyle = computed(() => ({ '--range-progress': `${volumePercent.value}%` }))
 
-function resetForTrack() {
-  isPlaying.value = false
-  currentTime.value = 0
-  duration.value = 0
-  cues.value = []
-  activeCueIndex.value = -1
-  subtitleLoading.value = false
-  subtitleError.value = ''
-  showTranscript.value = false
-  subtitleToken++
+const volume = computed({
+  get: () => player.volume,
+  set: (value: number) => { player.volume = value },
+})
+
+const rate = computed({
+  get: () => player.rate,
+  set: (value: number) => { player.rate = value },
+})
+
+const subtitleEnabled = computed({
+  get: () => player.subtitleEnabled,
+  set: (value: boolean) => { player.subtitleEnabled = value },
+})
+
+const previousCueText = computed(() => {
+  if (!subtitleEnabled.value || activeCueIndex.value <= 0)
+    return ''
+  return cues.value[activeCueIndex.value - 1]?.text ?? ''
+})
+const nextCueText = computed(() => {
+  if (!subtitleEnabled.value || activeCueIndex.value < 0)
+    return ''
+  return cues.value[activeCueIndex.value + 1]?.text ?? ''
+})
+const activeCueKey = computed(() => `${activeCueIndex.value}-${activeCue.value?.text ?? ''}`)
+
+// 用户手动滚动字幕后暂停自动跟随，长时间无操作后再恢复并跳回当前字幕
+const AUTO_FOLLOW_RESUME_MS = 5000
+const autoFollow = ref(true)
+let autoFollowTimer: ReturnType<typeof setTimeout> | null = null
+let programmaticTimer: ReturnType<typeof setTimeout> | null = null
+let programmaticScroll = false
+
+function clearAutoFollowTimer() {
+  if (autoFollowTimer) {
+    clearTimeout(autoFollowTimer)
+    autoFollowTimer = null
+  }
 }
 
-async function loadSubtitle(track: AsmrTrack | null) {
-  const subtitle = track?.subtitle
-  if (!subtitle) {
-    subtitleEnabled.value = false
+function scrollToActive(behavior: ScrollBehavior = 'smooth') {
+  const container = transcriptRef.value
+  const active = container?.querySelector<HTMLElement>('[data-active="true"]')
+  if (!container || !active)
     return
-  }
 
-  const token = ++subtitleToken
-  subtitleEnabled.value = true
-  subtitleLoading.value = true
-  subtitleError.value = ''
-
-  try {
-    const res = await fetch(asmrFileUrl(props.workId, subtitle.path))
-    if (!res.ok)
-      throw new Error(`HTTP ${res.status}`)
-    const text = await res.text()
-    if (token !== subtitleToken)
-      return
-    cues.value = parseSubtitles(text, subtitle.format)
-    if (!cues.value.length)
-      subtitleError.value = '字幕为空或解析失败'
-    else
-      updateActiveCue(audioRef.value?.currentTime ?? 0)
-  }
-  catch {
-    if (token === subtitleToken)
-      subtitleError.value = '字幕加载失败'
-  }
-  finally {
-    if (token === subtitleToken)
-      subtitleLoading.value = false
-  }
+  programmaticScroll = true
+  const top = active.offsetTop - (container.clientHeight - active.clientHeight) / 2
+  container.scrollTo({ top: Math.max(0, top), behavior })
+  if (programmaticTimer)
+    clearTimeout(programmaticTimer)
+  programmaticTimer = setTimeout(() => {
+    programmaticScroll = false
+    programmaticTimer = null
+  }, 600)
 }
 
-function updateActiveCue(time: number) {
-  const index = findActiveCueIndex(cues.value, time)
-  if (index === activeCueIndex.value)
+function pauseAutoFollow() {
+  autoFollow.value = false
+  clearAutoFollowTimer()
+  autoFollowTimer = setTimeout(() => {
+    autoFollowTimer = null
+    autoFollow.value = true
+    if (showTranscript.value)
+      scrollToActive()
+  }, AUTO_FOLLOW_RESUME_MS)
+}
+
+function onTranscriptScroll() {
+  if (programmaticScroll)
     return
-  activeCueIndex.value = index
-  if (showTranscript.value)
-    void scrollActiveCue()
-}
-
-async function scrollActiveCue() {
-  await nextTick()
-  transcriptRef.value
-    ?.querySelector('[data-active="true"]')
-    ?.scrollIntoView({ block: 'nearest' })
+  pauseAutoFollow()
 }
 
 function playTrack(track: AsmrTrack) {
-  if (currentPath.value === track.path) {
-    void togglePlay()
-    return
-  }
-  currentPath.value = track.path
+  player.playTrack({
+    asmrId: props.asmrId,
+    workId: props.workId,
+    title: props.title,
+    cover: props.cover,
+    tracks: props.tracks,
+    path: track.path,
+  })
 }
 
-async function togglePlay() {
-  const audio = audioRef.value
-  if (!currentTrack.value) {
-    if (props.tracks.length)
-      currentPath.value = props.tracks[0].path
+function togglePlay() {
+  if (isActiveWork.value && player.currentPath) {
+    void player.toggle()
     return
   }
-  if (!audio)
-    return
-  if (audio.paused) {
-    try {
-      await audio.play()
-    }
-    catch {}
-  }
-  else {
-    audio.pause()
-  }
+  if (props.tracks.length)
+    playTrack(props.tracks[0]!)
 }
 
 function prev() {
-  if (currentIndex.value > 0)
-    currentPath.value = props.tracks[currentIndex.value - 1].path
+  if (isActiveWork.value)
+    player.prev()
 }
 
 function next() {
-  if (currentIndex.value >= 0 && currentIndex.value < props.tracks.length - 1)
-    currentPath.value = props.tracks[currentIndex.value + 1].path
-}
-
-function onEnded() {
-  if (currentIndex.value >= 0 && currentIndex.value < props.tracks.length - 1)
-    currentPath.value = props.tracks[currentIndex.value + 1].path
-  else
-    isPlaying.value = false
-}
-
-function onLoadedMetadata() {
-  const audio = audioRef.value
-  if (!audio)
-    return
-  duration.value = Number.isFinite(audio.duration) ? audio.duration : 0
-  audio.volume = volume.value
-  audio.playbackRate = rate.value
-}
-
-function onTimeUpdate() {
-  const audio = audioRef.value
-  if (!audio)
-    return
-  currentTime.value = audio.currentTime
-  updateActiveCue(audio.currentTime)
+  if (isActiveWork.value)
+    player.next()
 }
 
 function seek(event: Event) {
-  const audio = audioRef.value
-  if (!audio)
+  if (!isActiveWork.value)
     return
-  const value = Number((event.target as HTMLInputElement).value)
-  audio.currentTime = value
-  currentTime.value = value
-  updateActiveCue(value)
+  player.seek(Number((event.target as HTMLInputElement).value))
 }
 
 function seekTo(seconds: number) {
-  const audio = audioRef.value
-  if (!audio)
+  if (!isActiveWork.value)
     return
-  audio.currentTime = seconds
-  currentTime.value = seconds
-  updateActiveCue(seconds)
+  player.seek(seconds)
+  pauseAutoFollow()
+  void nextTick(() => scrollToActive('auto'))
 }
 
-function onError() {
-  isPlaying.value = false
-  if (currentTrack.value)
-    ElMessage.error('音频加载失败，请确认后端流接口可用')
-}
-
-watch(currentPath, async (path) => {
-  resetForTrack()
-  const track = currentTrack.value
-  if (!path || !track)
-    return
-
-  void loadSubtitle(track)
-  await nextTick()
-
-  const audio = audioRef.value
-  if (!audio)
-    return
-  audio.load()
-  try {
-    await audio.play()
-  }
-  catch {}
-})
-
-watch(volume, (value) => {
-  if (audioRef.value)
-    audioRef.value.volume = value
-})
-
-watch(rate, (value) => {
-  if (audioRef.value)
-    audioRef.value.playbackRate = value
+watch(activeCueIndex, () => {
+  if (showTranscript.value && autoFollow.value)
+    void nextTick(() => scrollToActive())
 })
 
 watch(showTranscript, (value) => {
-  if (value)
-    void scrollActiveCue()
+  if (!value)
+    return
+  clearAutoFollowTimer()
+  autoFollow.value = true
+  void nextTick(() => scrollToActive('auto'))
 })
 
 watch(() => props.workId, () => {
-  currentPath.value = null
-  resetForTrack()
+  showTranscript.value = false
 })
 
-watch(() => props.tracks, () => {
-  if (currentPath.value && !props.tracks.some(track => track.path === currentPath.value))
-    currentPath.value = null
+watch(currentPath, () => {
+  autoFollow.value = true
+  clearAutoFollowTimer()
 })
 
 onBeforeUnmount(() => {
-  audioRef.value?.pause()
+  clearAutoFollowTimer()
+  if (programmaticTimer)
+    clearTimeout(programmaticTimer)
 })
 </script>
 
@@ -353,15 +299,30 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- 当前字幕 -->
+        <!-- 当前字幕（歌词式突出显示） -->
         <div
           v-if="currentTrack?.subtitle"
-          class="mt-3 min-h-12 whitespace-pre-wrap border-l-2 border-primary/50 rounded-r-xl bg-primary/5 px-3 py-2.5 text-sm text-main leading-relaxed"
+          class="mt-4 min-h-[120px] flex flex-col items-center justify-center border border-base rounded-2xl bg-page/40 px-4 py-4 text-center"
         >
-          <span v-if="subtitleLoading" class="text-muted">字幕加载中…</span>
-          <span v-else-if="subtitleError" class="text-amber-500">{{ subtitleError }}</span>
-          <span v-else-if="subtitleEnabled">{{ activeCue?.text || '…' }}</span>
-          <span v-else class="text-muted">字幕已关闭</span>
+          <span v-if="subtitleLoading" class="text-sm text-muted">字幕加载中…</span>
+          <span v-else-if="subtitleError" class="text-sm text-amber-500">{{ subtitleError }}</span>
+          <span v-else-if="!subtitleEnabled" class="text-sm text-muted">字幕已关闭</span>
+          <Transition v-else name="cue-fade" mode="out-in">
+            <div :key="activeCueKey" class="w-full">
+              <p class="h-5 truncate text-xs text-muted">
+                {{ previousCueText }}
+              </p>
+              <p
+                data-test="asmr-current-subtitle"
+                class="my-1.5 min-h-[2.75rem] flex items-center justify-center whitespace-pre-wrap text-lg text-primary font-bold leading-snug sm:text-xl"
+              >
+                {{ activeCue?.text || '…' }}
+              </p>
+              <p class="h-5 truncate text-xs text-muted">
+                {{ nextCueText }}
+              </p>
+            </div>
+          </Transition>
         </div>
         <div v-else-if="currentTrack" class="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
           <el-icon :size="12">
@@ -371,24 +332,34 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- 字幕列表 -->
-        <div
-          v-if="showTranscript && cues.length"
-          ref="transcriptRef"
-          data-test="asmr-transcript"
-          class="mt-2 max-h-60 overflow-auto border border-base rounded-xl bg-page/50 p-1.5"
-        >
-          <button
-            v-for="(cue, index) in cues"
-            :key="`${index}-${cue.start}`"
-            type="button"
-            data-test="asmr-cue"
-            :data-active="index === activeCueIndex"
-            class="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs leading-relaxed transition"
-            :class="index === activeCueIndex ? 'bg-primary/10 text-primary font-medium' : 'text-muted hover:bg-hover'"
-            @click="seekTo(cue.start)"
+        <div v-if="showTranscript && cues.length" class="mt-2">
+          <div class="mb-1 flex items-center justify-between px-1 text-[11px] text-muted">
+            <span>字幕列表 · 点击跳转</span>
+            <span v-if="!autoFollow">已暂停跟随</span>
+          </div>
+          <div
+            ref="transcriptRef"
+            data-test="asmr-transcript"
+            class="relative max-h-60 overflow-auto border border-base rounded-xl bg-page/50 p-1.5"
+            @scroll.passive="onTranscriptScroll"
+            @wheel.passive="pauseAutoFollow"
+            @touchstart.passive="pauseAutoFollow"
+            @touchmove.passive="pauseAutoFollow"
+            @pointerdown="pauseAutoFollow"
           >
-            {{ cue.text }}
-          </button>
+            <button
+              v-for="(cue, index) in cues"
+              :key="`${index}-${cue.start}`"
+              type="button"
+              data-test="asmr-cue"
+              :data-active="index === activeCueIndex"
+              class="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs leading-relaxed transition"
+              :class="index === activeCueIndex ? 'bg-primary/10 text-primary font-semibold' : 'text-muted hover:bg-hover'"
+              @click="seekTo(cue.start)"
+            >
+              {{ cue.text }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -451,20 +422,6 @@ onBeforeUnmount(() => {
       </div>
       该版本没有可播放的音频文件
     </div>
-
-    <audio
-      ref="audioRef"
-      data-test="asmr-audio"
-      :src="currentSrc"
-      preload="metadata"
-      class="hidden"
-      @loadedmetadata="onLoadedMetadata"
-      @timeupdate="onTimeUpdate"
-      @play="isPlaying = true"
-      @pause="isPlaying = false"
-      @ended="onEnded"
-      @error="onError"
-    />
   </div>
 </template>
 
@@ -540,5 +497,22 @@ onBeforeUnmount(() => {
   to {
     transform: scaleY(1);
   }
+}
+
+.cue-fade-enter-active,
+.cue-fade-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.cue-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.cue-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 </style>

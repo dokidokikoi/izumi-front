@@ -138,6 +138,7 @@ declare global {
   const useAsmrBrowser: typeof import('./composables/useAsmrBrowser')['useAsmrBrowser']
   const useAsmrDetail: typeof import('./composables/useAsmrDetail')['useAsmrDetail']
   const useAsmrList: typeof import('./composables/useAsmrList')['useAsmrList']
+  const useAsmrPlayerStore: typeof import('./stores/asmrPlayer')['useAsmrPlayerStore']
   const useAsyncQueue: typeof import('@vueuse/core')['useAsyncQueue']
   const useAsyncState: typeof import('@vueuse/core')['useAsyncState']
   const useAttrs: typeof import('vue')['useAttrs']
@@ -331,6 +332,9 @@ declare global {
   // @ts-ignore
   export type { ThemeType } from './composables/useTheme'
   import('./composables/useTheme')
+  // @ts-ignore
+  export type { AsmrPlayTrackPayload } from './stores/asmrPlayer'
+  import('./stores/asmrPlayer')
 }
 
 // for vue template auto import
@@ -464,6 +468,7 @@ declare module 'vue' {
     readonly useAsmrBrowser: UnwrapRef<typeof import('./composables/useAsmrBrowser')['useAsmrBrowser']>
     readonly useAsmrDetail: UnwrapRef<typeof import('./composables/useAsmrDetail')['useAsmrDetail']>
     readonly useAsmrList: UnwrapRef<typeof import('./composables/useAsmrList')['useAsmrList']>
+    readonly useAsmrPlayerStore: UnwrapRef<typeof import('./stores/asmrPlayer')['useAsmrPlayerStore']>
     readonly useAsyncQueue: UnwrapRef<typeof import('@vueuse/core')['useAsyncQueue']>
     readonly useAsyncState: UnwrapRef<typeof import('@vueuse/core')['useAsyncState']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>

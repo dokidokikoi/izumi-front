@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core'
 import { ElNotification } from 'element-plus'
 import { useWsNotify } from '~/composables/useWsNotify'
+import { useAsmrPlayerStore } from '~/stores/asmrPlayer'
 
 const { on } = useWsNotify()
+const asmrPlayer = useAsmrPlayerStore()
+const isWide = useMediaQuery('(min-width: 640px)')
 const isSidebarOpen = ref(false) // 移动端
 const isCollapsed = ref(false) // 折叠状态
 
@@ -54,7 +58,15 @@ const toggleCollapse = () => (isCollapsed.value = !isCollapsed.value)
       </main>
     </div>
 
-    <el-backtop target=".mainRef" :right="80" :bottom="60" z-100 />
+    <!-- 全局播放器：悬浮在右下角，路由切换后继续播放 -->
+    <AsmrMiniPlayer v-if="asmrPlayer.hasSession" />
+
+    <el-backtop
+      target=".mainRef"
+      :right="asmrPlayer.hasSession && isWide ? 356 : 80"
+      :bottom="asmrPlayer.hasSession && !isWide ? 520 : 60"
+      z-100
+    />
   </div>
 </template>
 

@@ -64,11 +64,11 @@ watch(
 </script>
 
 <template>
-  <div class="rounded-2xl bg-card/80 p-5 text-left shadow-sm backdrop-blur-sm">
-    <div class="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
+  <div class="rounded-2xl bg-card/80 p-4 text-left shadow-sm backdrop-blur-sm">
+    <div class="flex flex-col gap-4">
       <!-- 品牌 -->
       <section class="min-w-0 flex-1">
-        <div class="mb-3 flex items-center gap-2.5">
+        <div class="mb-2 flex items-center gap-2.5">
           <div class="rounded-lg from-primary to-hover bg-gradient-to-br p-1.5">
             <el-icon :size="15" class="text-text">
               <OfficeBuilding />
@@ -149,11 +149,11 @@ watch(
         </div>
       </section>
 
-      <div class="hidden w-px self-stretch bg-input md:block" />
+      <div class="h-px w-full bg-input" />
 
       <!-- 分类 -->
-      <section class="shrink-0 md:min-w-[180px]">
-        <div class="mb-3 flex items-center gap-2.5">
+      <section class="shrink-0">
+        <div class="mb-2 flex items-center gap-2.5">
           <div class="rounded-lg from-primary to-hover bg-gradient-to-br p-1.5">
             <el-icon :size="15" class="text-text">
               <FolderOpened />
@@ -195,7 +195,7 @@ watch(
           :empty-values="[null, undefined, 0]"
           placeholder="选择分类"
           aria-label="选择分类"
-          class="w-full md:w-44"
+          class="w-full"
         >
           <el-option
             v-for="category in categories"

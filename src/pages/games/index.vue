@@ -47,7 +47,7 @@ onMounted(async () => {
   Promise.all([
     categoryApi.list().then(res => dicts.categories = res.data),
     seriesApi.list().then(res => dicts.series = res.data.list),
-    tagApi.list().then(res => dicts.tags = res.data.list),
+    tagApi.listByMedia('game').then(res => dicts.tags = res.data.list),
     brandApi.list().then(res => dicts.brands = res.data.list),
   ])
 
@@ -244,7 +244,7 @@ function go(id: number) {
             </label>
             <el-select
               v-model="filters.tags"
-              multiple collapse-tags collapse-tags-tooltip
+              filterable collapse-tags collapse-tags-tooltip multiple
               placeholder="选择标签筛选..."
               class="w-full"
               size="large"

@@ -33,7 +33,7 @@ function appendAlias() {
 
 <template>
   <!-- === 顶部 Banner (Hero Section) === -->
-  <div class="relative w-full overflow-hidden md:h-[55vh]">
+  <div class="game-hero relative w-full overflow-hidden">
     <!-- Banner 图片：移动端只占顶部区域 -->
     <div class="absolute inset-x-0 top-0 h-56 md:inset-0 md:h-auto">
       <img
@@ -48,10 +48,10 @@ function appendAlias() {
     </div>
 
     <!-- 头部信息块 (海报 + 标题) -->
-    <div class="relative z-20 w-full px-4 pb-6 pt-28 md:absolute md:bottom-0 md:left-0 md:right-0 md:pb-16 md:pt-0">
-      <div class="mx-auto max-w-6xl w-full flex flex-col items-start gap-4 md:flex-row md:items-end md:gap-8">
+    <div class="relative z-20 w-full px-4 pb-6 pt-24 md:absolute md:bottom-0 md:left-0 md:right-0 md:pb-8 md:pt-0">
+      <div class="mx-auto max-w-[1600px] w-full flex flex-col items-start gap-3 md:flex-row md:items-end md:gap-5">
         <!-- 封面图 (Poster) -->
-        <div class="group relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-2xl bg-input shadow-2xl ring-1 ring-white/20 md:w-[260px] sm:w-36 dark:ring-white/10">
+        <div class="group relative aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-2xl bg-input shadow-2xl ring-1 ring-white/20 md:w-[200px] sm:w-32 xl:w-[210px] dark:ring-white/10">
           <!-- 悬停渐变效果仅展示模式渲染,避免盖住编辑态的上传区域 -->
           <div v-if="!showEdit" class="absolute inset-0 z-10 from-black/40 via-transparent to-transparent bg-gradient-to-t opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <img
@@ -79,12 +79,12 @@ function appendAlias() {
         </div>
 
         <!-- 标题与元数据 -->
-        <div class="min-w-0 w-full flex-1 pb-0 md:w-auto md:pb-4">
+        <div class="min-w-0 w-full flex-1 pb-0 md:w-auto md:pb-1">
           <!-- 标题 -->
-          <h1 v-if="!showEdit" class="mb-4 text-left text-2xl text-main font-extrabold leading-tight tracking-tight drop-shadow-2xl md:text-4xl sm:text-3xl dark:text-white">
+          <h1 v-if="!showEdit" class="mb-2.5 text-left text-2xl text-main font-extrabold leading-tight tracking-tight drop-shadow-2xl 2xl:text-4xl md:text-3xl sm:text-3xl dark:text-white">
             {{ game?.name }}
           </h1>
-          <el-input v-else v-model="editGame.name" class="mb-4 !text-2xl !font-extrabold sm:!text-3xl" size="large" placeholder="游戏名称" />
+          <el-input v-else v-model="editGame.name" class="mb-2.5 !text-2xl !font-extrabold sm:!text-3xl" size="large" placeholder="游戏名称" />
 
           <!-- 别名与标签 -->
           <div class="flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -123,3 +123,11 @@ function appendAlias() {
     </div>
   </div>
 </template>
+
+<style scoped>
+@media (min-width: 768px) {
+  .game-hero {
+    height: clamp(320px, 40vh, 440px);
+  }
+}
+</style>

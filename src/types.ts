@@ -236,7 +236,15 @@ export interface UpdatePolicyReq {
 }
 
 // types.ts
-export type TaskType = 'download' | 'load' | 'scrap' | ''
+export type TaskType =
+  | 'download'
+  | 'load'
+  | 'scrap'
+  | 'detect_scrap'
+  | 'asmr_load'
+  | 'comic_load'
+  | 'comic_scrap'
+  | ''
 export type TaskStatus = 'canceled' | 'running' | 'done' | 'failed' | ''
 
 export interface Task {
@@ -244,7 +252,10 @@ export interface Task {
   type: TaskType
   state: TaskStatus
   param: {
-    name: string
+    name?: string
+    path?: string
+    comic_id?: number
+    amount?: number
   }
   result?: string
   created_at: string
@@ -263,6 +274,118 @@ export interface ListTaskReq {
 export interface TaskListResponse {
   list: Task[]
   total: number
+}
+
+// --- 漫画 ---
+
+// 一个压缩包（ZIP/CBZ）对应一条漫画记录
+export interface Comic {
+  id: number
+  uuid: string
+  rel_ids: string[] | null
+  path: string
+  library_path: string
+  file_name: string
+  format: string
+  size: number
+  page_count: number
+  mod_time: string
+  name: string
+  alias: string[] | null
+  cover: string
+  type: string
+  language: string
+  series: string
+  issue_date: string
+  story: string
+  uploader: string
+  rating: number
+  favorites: number
+  tags: Tag[] | null
+  links: Link[] | null
+  other_info: string
+  scraped: boolean
+  scraped_at: string | null
+  last_read_page: number
+  last_read_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ComicListReq {
+  keyword: string
+  tags: number[]
+  type: string
+  language: string
+  library?: string
+  issue_date_range: string[]
+  created_at_range: string[]
+  full_text: boolean
+  scraped: boolean | null
+  page: number
+  page_size: number
+  order_by: string
+}
+
+export interface ComicListResponse {
+  list: Comic[]
+  total: number
+}
+
+// 漫画库大分类：一个 manga_library 根目录即一个分类
+export interface ComicLibrary {
+  path: string
+  name: string
+  comic_count: number
+  cover_ids: number[]
+}
+
+export interface ComicLibrariesResponse {
+  list: ComicLibrary[]
+}
+
+export interface ComicUpdateReq {
+  name?: string
+  alias?: string[]
+  type?: string
+  language?: string
+  series?: string
+  issue_date?: string
+  story?: string
+  uploader?: string
+  rating?: number
+  favorites?: number
+  tags?: Partial<Tag>[]
+  links?: Link[]
+}
+
+// 漫画详情刮削结果：ComicVo + 来源名
+export interface ComicScraperItem extends Comic {
+  scraper_name: string
+}
+
+export interface ComicScraperMergeReq {
+  path?: string
+  comic_id?: number
+  request_id?: string
+  objs: ScraperDetailReqObj[]
+}
+
+// 阅读页信息（index 从 0 开始，与压缩包内阅读顺序一致）
+export interface ComicPageInfo {
+  index: number
+  name: string
+  size: number
+  content_type: string
+  url: string
+}
+
+export interface ComicPagesResponse {
+  comic_id: number
+  page_count: number
+  last_read_page: number
+  last_read_at: string | null
+  pages: ComicPageInfo[]
 }
 
 // --- ASMR ---

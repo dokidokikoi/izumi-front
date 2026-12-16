@@ -34,7 +34,8 @@ const matchKey = ref('')
 watch(visible, (open) => {
   if (!open || !props.tag)
     return
-  matchNs.value = 'female'
+  const tagNs = props.tag.ns && props.tag.ns !== 'reclass' ? props.tag.ns : 'female'
+  matchNs.value = ETAG_NS_OPTIONS.includes(tagNs) ? tagNs : 'female'
   matchKey.value = props.tag.key || props.tag.name
   matchResults.value = []
   searchETag()
@@ -64,12 +65,20 @@ function confirmMatch(c: ETagCandidate) {
     { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' },
   ).then(() => {
     tagApi.patchDecided({
+      tag_id: tag.id,
       tag: tag.name,
       ns: c.ns,
       key: c.key,
-    }).then(() => {
+    }).then((res) => {
+      const updated = res.data
       ElMessage.success('已保存统一标签')
-      emit('matched', { id: tag.id, ns: c.ns, key: c.key, name: c.name, intro: c.intro })
+      emit('matched', {
+        id: updated?.id ?? tag.id,
+        ns: updated?.ns || c.ns,
+        key: updated?.key || c.key,
+        name: updated?.name || c.name,
+        intro: updated?.intro ?? c.intro,
+      })
       visible.value = false
     })
   }).catch(() => {})

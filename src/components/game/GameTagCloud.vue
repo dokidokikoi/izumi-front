@@ -74,13 +74,13 @@ watch(createTagID, (newVal) => {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-card/60 p-6 shadow-sm backdrop-blur-sm">
-    <div class="flex flex-wrap items-center gap-2.5">
+  <div class="rounded-2xl bg-card/60 p-4 shadow-sm backdrop-blur-sm">
+    <div class="flex flex-wrap items-center gap-2">
       <span
         v-for="(tag, index) in (showEdit ? editGame.tags : game.tags)"
         v-show="showEdit || index < TAG_LIMIT || isTagsExpanded"
         :key="tag.id"
-        class="group flex cursor-pointer items-center gap-1.5 border border-primary/25 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs text-primary font-semibold shadow-sm transition-all hover:scale-105 hover:border-primary/50 hover:bg-primary/15 hover:shadow-md"
+        class="group flex cursor-pointer items-center gap-1 border border-primary/25 rounded-full bg-primary/10 px-3 py-1 text-xs text-primary font-semibold shadow-sm transition-all hover:scale-105 hover:border-primary/50 hover:bg-primary/15 hover:shadow-md"
         @click="emit('goto', `/games?tags=${tag.id}`)"
       >
         <span class="opacity-80">#</span>{{ tag.name }}
@@ -98,7 +98,7 @@ watch(createTagID, (newVal) => {
       </span>
       <button
         v-if="!showEdit && !isTagsExpanded && (game.tags?.length || 0) > TAG_LIMIT"
-        class="flex items-center rounded-full bg-input px-3 py-1.5 text-xs text-main font-bold transition-all hover:bg-input"
+        class="flex items-center rounded-full bg-input px-3 py-1 text-xs text-main font-bold transition-all hover:bg-input"
         @click="isTagsExpanded = true"
       >
         <el-icon class="mr-1">

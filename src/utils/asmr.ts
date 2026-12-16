@@ -231,7 +231,7 @@ export interface AsmrTrack {
   subtitle: AsmrTrackSubtitle | null
 }
 
-const SUBTITLE_PREFERENCE: Record<SubtitleFormat, number> = { vtt: 0, srt: 1, ass: 2 }
+const SUBTITLE_PREFERENCE: Record<SubtitleFormat, number> = { vtt: 0, srt: 1, ass: 2, lrc: 3 }
 
 function subtitleFormatOf(name: string): SubtitleFormat | null {
   const ext = name.slice(name.lastIndexOf('.')).toLowerCase()
@@ -241,6 +241,8 @@ function subtitleFormatOf(name: string): SubtitleFormat | null {
     return 'srt'
   if (ext === '.ass' || ext === '.ssa')
     return 'ass'
+  if (ext === '.lrc')
+    return 'lrc'
   return null
 }
 
@@ -270,8 +272,9 @@ export function buildTracks(nodes?: AsmrFileEntity[] | null): AsmrTrack[] {
   walk(nodes ?? [], [])
 
   const audios = files.filter(file => isAudioType(file.node.type))
+  // 兼容旧文件树中 .lrc 等字幕未被标记为 subtitle 的情况，按扩展名兜底识别
   const subtitles = files
-    .filter(file => file.node.type === 'subtitle')
+    .filter(file => file.node.type === 'subtitle' || subtitleFormatOf(file.node.name) != null)
     .map(file => ({ ...file, format: subtitleFormatOf(file.node.name) }))
     .filter((file): file is FileRef & { format: SubtitleFormat } => !!file.format)
 

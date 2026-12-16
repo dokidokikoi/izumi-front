@@ -13,6 +13,7 @@ import type {
   ScraperSearchReq,
   Staff,
   Tag,
+  TaskListResponse,
   UpdatePolicyReq,
 } from '~/types'
 import request from '~/utils/request'
@@ -130,6 +131,11 @@ export const tagApi = {
   list(ns = '', key = '', page = 1, page_size = 1000) {
     return request.get(`/tags?ns=${ns}&key=${key}&page=${page}&page_size=${page_size}`)
   },
+  listByMedia(mediaType: 'game' | 'asmr' | 'comic') {
+    return request.get<{ list: Tag[], total: number }>(
+      `/tags?media_type=${mediaType}&page=1&page_size=1000`,
+    )
+  },
   delete(ids: string[]) {
     return request.delete(`/tags`, { ids })
   },
@@ -150,8 +156,8 @@ export const tagApi = {
   getETag(ns: string, keyword: string) {
     return request.get(`/tags/ehtag?ns=${ns}&keyword=${keyword}`)
   },
-  patchDecided(data: { tag: string, ns: string, key: string }) {
-    return request.patch(`/tags/decided`, data)
+  patchDecided(data: { tag_id?: number, tag: string, ns: string, key: string }) {
+    return request.patch<Tag>(`/tags/decided`, data)
   },
 }
 
@@ -195,7 +201,7 @@ export const libraryApi = {
 }
 
 export const taskApi = {
-  list<TaskListResponse>(data: ListTaskReq) {
+  list(data: ListTaskReq) {
     return request.get<TaskListResponse>(`/system_task?type=${data.type}&status=${data.status}&page=${data.page}&page_size=${data.page_size}`)
   },
 }

@@ -61,9 +61,9 @@ function formatDate(date?: string | null) {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-card/80 p-5 text-left shadow-sm backdrop-blur-sm">
+  <div class="rounded-2xl bg-card/80 p-4 text-left shadow-sm backdrop-blur-sm">
     <!-- 标题栏 -->
-    <div class="mb-4 flex flex-wrap items-center gap-2.5">
+    <div class="mb-3 flex flex-wrap items-center gap-2">
       <div class="rounded-lg from-primary to-hover bg-gradient-to-br p-1.5">
         <el-icon :size="15" class="text-text">
           <Box />
@@ -89,14 +89,14 @@ function formatDate(date?: string | null) {
     </div>
 
     <!-- 空状态 -->
-    <div v-if="!list.length" class="flex flex-col items-center justify-center border border-base rounded-xl border-dashed py-8 text-muted">
+    <div v-if="!list.length" class="flex flex-col items-center justify-center border border-base rounded-xl border-dashed py-6 text-muted">
       <div i="carbon-data-base" class="mb-2 h-10 w-10" />
       <span class="text-sm">暂无游戏资源</span>
     </div>
 
     <template v-else>
       <!-- 版本切换 -->
-      <div class="mb-4 flex flex-wrap gap-2">
+      <div class="mb-3 flex flex-wrap gap-1.5">
         <button
           v-for="(ins, idx) in list"
           :key="ins.id ?? idx"
@@ -112,8 +112,8 @@ function formatDate(date?: string | null) {
       </div>
 
       <!-- 版本详情 -->
-      <div v-if="current" class="border border-base rounded-xl bg-page p-4">
-        <div class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div v-if="current" class="border border-base rounded-xl bg-page p-3">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <!-- 路径 -->
           <div class="sm:col-span-2">
             <div class="mb-1 flex items-center gap-2">
@@ -131,7 +131,7 @@ function formatDate(date?: string | null) {
               </button>
             </div>
             <el-input v-if="showEdit" v-model="current.path" size="small" placeholder="游戏路径" />
-            <code v-else class="block break-all rounded-lg bg-card px-3 py-2 text-xs text-muted font-mono">
+            <code v-else class="block break-all rounded-lg bg-card px-2.5 py-1.5 text-xs text-muted font-mono">
               {{ current.path || '-' }}
             </code>
           </div>

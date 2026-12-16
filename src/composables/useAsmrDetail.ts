@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import type { Asmr, AsmrWork } from '~/types'
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { asmrApi } from '~/apis/asmr'
+import { useAsmrPlayerStore } from '~/stores/asmrPlayer'
 
 export interface AsmrWorkPreference {
   path?: string
@@ -9,6 +10,7 @@ export interface AsmrWorkPreference {
 }
 
 export function useAsmrDetail(id: Ref<number>) {
+  const player = useAsmrPlayerStore()
   const asmr = ref<Asmr | null>(null)
   const loading = ref(true)
   const error = ref('')
@@ -36,6 +38,13 @@ export function useAsmrDetail(id: Ref<number>) {
       const index = works.value.findIndex(work => work.rel_ids?.some(relId => relIds.has(relId)))
       if (index >= 0)
         return index
+    }
+
+    // 从全局播放器返回作品页时，定位到正在播放的版本
+    if (player.workId != null) {
+      const playing = works.value.findIndex(work => work.id === player.workId)
+      if (playing >= 0)
+        return playing
     }
 
     const imported = works.value.findIndex(work => !!work.path)

@@ -322,6 +322,7 @@ watch(asmrId, () => scrollToTop())
           </div>
           <AsmrWorkPanel
             v-model:selected-index="selectedIndex"
+            :asmr-id="asmr.id"
             :works="works"
             :reimporting-id="reimportingId"
             :cover="asmr.cover"

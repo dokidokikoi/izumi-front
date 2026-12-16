@@ -22,6 +22,8 @@ declare module 'vue-router/auto-routes' {
     '/[...all]': RouteRecordInfo<'/[...all]', '/:all(.*)', { all: ParamValue<true> }, { all: ParamValue<false> }>,
     '/asmr/': RouteRecordInfo<'/asmr/', '/asmr', Record<never, never>, Record<never, never>>,
     '/asmr/[id]': RouteRecordInfo<'/asmr/[id]', '/asmr/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
+    '/comics/': RouteRecordInfo<'/comics/', '/comics', Record<never, never>, Record<never, never>>,
+    '/comics/[id]/read': RouteRecordInfo<'/comics/[id]/read', '/comics/:id/read', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/games/': RouteRecordInfo<'/games/', '/games', Record<never, never>, Record<never, never>>,
     '/games/[id]': RouteRecordInfo<'/games/[id]', '/games/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/library': RouteRecordInfo<'/library', '/library', Record<never, never>, Record<never, never>>,

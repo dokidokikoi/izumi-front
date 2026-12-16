@@ -25,32 +25,32 @@ const emit = defineEmits<{
     <div class="relative aspect-square overflow-hidden">
       <img :src="imageUrl(char.cover)" :alt="`角色 ${char.name} 封面`" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:rotate-1 group-hover:scale-110">
       <div class="absolute inset-0 from-black/0 via-black/0 to-black/60 bg-gradient-to-t transition-all duration-300" />
-      <div class="absolute bottom-0 left-0 w-full p-4 pt-10 transition-transform duration-300 group-hover:translate-y-[-4px]">
-        <div class="inline-flex items-center gap-1.5 rounded-full bg-card/20 px-2.5 py-1 backdrop-blur-sm">
-          <el-icon :size="12" class="text-white">
+      <div class="absolute bottom-0 left-0 w-full p-3 pt-8 transition-transform duration-300 group-hover:translate-y-[-4px]">
+        <div class="inline-flex items-center gap-1 rounded-full bg-card/20 px-2 py-0.5 backdrop-blur-sm">
+          <el-icon :size="11" class="text-white">
             <Microphone />
           </el-icon>
-          <span class="text-xs text-white font-medium">
+          <span class="text-[11px] text-white font-medium">
             {{ char.cv?.name || '未知' }}
           </span>
         </div>
       </div>
     </div>
-    <div class="p-4">
-      <div class="mb-2 flex items-start justify-between gap-2">
-        <div class="flex-1 truncate text-lg text-main font-bold dark:text-white" :title="char.name">
+    <div class="p-3">
+      <div class="mb-1 flex items-start justify-between gap-2">
+        <div class="flex-1 truncate text-base text-main font-bold dark:text-white" :title="char.name">
           {{ char.name }}
         </div>
-        <div class="shrink-0 rounded-full p-1">
-          <el-icon v-if="char.gender === 'female'" :size="16" class="text-pink-400">
+        <div class="shrink-0 rounded-full p-0.5">
+          <el-icon v-if="char.gender === 'female'" :size="15" class="text-pink-400">
             <Female />
           </el-icon>
-          <el-icon v-else-if="char.gender === 'male'" :size="16" class="text-primary">
+          <el-icon v-else-if="char.gender === 'male'" :size="15" class="text-primary">
             <Male />
           </el-icon>
         </div>
       </div>
-      <p class="line-clamp-2 text-sm text-muted" v-html="char.summary || '暂无描述'" />
+      <p class="line-clamp-2 text-xs text-muted" v-html="char.summary || '暂无描述'" />
     </div>
 
     <div v-if="showEdit" class="character-container absolute right-2 top-2 z-10">

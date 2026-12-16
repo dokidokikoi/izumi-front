@@ -1,4 +1,4 @@
-export type SubtitleFormat = 'vtt' | 'srt' | 'ass'
+export type SubtitleFormat = 'vtt' | 'srt' | 'ass' | 'lrc'
 
 export interface SubtitleCue {
   start: number
@@ -11,6 +11,8 @@ export function parseSubtitles(content: string, format: SubtitleFormat): Subtitl
     return []
   if (format === 'ass')
     return parseAss(content)
+  if (format === 'lrc')
+    return parseLrc(content)
   return parseTimedBlocks(content)
 }
 
@@ -68,6 +70,77 @@ function parseAss(content: string): SubtitleCue[] {
   }
 
   return cues.sort((a, b) => a.start - b.start)
+}
+
+// 解析 LRC：支持 BOM、元数据标签、一行多时间戳、增强型 <mm:ss.xx> 标签与 offset
+function parseLrc(content: string): SubtitleCue[] {
+  const lines = content
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+
+  let offset = 0
+  const entries: Array<{ start: number, text: string }> = []
+  const timeTag = /\[\s*(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\s*\]/g
+  const metaTag = /^\[([a-z#]+):(.*)\]$/i
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line)
+      continue
+
+    // [ti:] [ar:] [offset:] 等元数据标签
+    const meta = line.match(metaTag)
+    if (meta && !/^\d/.test(meta[1] ?? '')) {
+      if (meta[1]?.toLowerCase() === 'offset') {
+        const value = Number(meta[2]?.trim())
+        if (Number.isFinite(value))
+          offset = value
+      }
+      continue
+    }
+
+    const starts: number[] = []
+    let cursor = 0
+    for (const match of line.matchAll(timeTag)) {
+      if (match.index !== cursor)
+        break
+      const [, minutes, seconds, fraction] = match
+      const millis = fraction ? Number(fraction.padEnd(3, '0')) : 0
+      starts.push(Number(minutes) * 60 + Number(seconds) + millis / 1000)
+      cursor = match.index + match[0].length
+    }
+    if (!starts.length)
+      continue
+
+    // 去掉增强型 LRC 的逐字时间标签
+    const text = cleanCueText(line.slice(cursor).replace(/<[^>]*>/g, ''))
+    if (!text)
+      continue
+
+    for (const start of starts)
+      entries.push({ start, text })
+  }
+
+  // 同一时间戳可能有多条文本（双语/重复行），合并为一条
+  const offsetSeconds = offset / 1000
+  const grouped = new Map<number, string[]>()
+  for (const entry of entries) {
+    const start = Math.max(0, Math.round((entry.start - offsetSeconds) * 1000) / 1000)
+    const texts = grouped.get(start) ?? []
+    if (!texts.includes(entry.text))
+      texts.push(entry.text)
+    grouped.set(start, texts)
+  }
+
+  const sortedStarts = [...grouped.keys()].sort((a, b) => a - b)
+  return sortedStarts.map((start, index) => ({
+    start,
+    end: index < sortedStarts.length - 1
+      ? sortedStarts[index + 1]!
+      : Number.POSITIVE_INFINITY,
+    text: grouped.get(start)!.join('\n'),
+  }))
 }
 
 // 支持 h:mm:ss.ccc / mm:ss.ccc / mm:ss,ccc
