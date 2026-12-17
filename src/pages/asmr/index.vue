@@ -18,6 +18,7 @@ import { useRouter } from 'vue-router'
 import { asmrApi, getAsmrLibraryRoots } from '~/apis/asmr'
 import { useAsmrList } from '~/composables/useAsmrList'
 import { useWsNotify } from '~/composables/useWsNotify'
+import { restoreMainScroll } from '~/utils/scrollRestore'
 
 const router = useRouter()
 const { on } = useWsNotify()
@@ -180,8 +181,10 @@ async function importAll() {
 }
 
 onMounted(async () => {
-  await init()
+  const restoreTop = await init()
   await nextTick()
+  if (restoreTop != null)
+    restoreMainScroll(restoreTop)
   setupObserver()
   offWs = on(({ event }) => {
     if (event === 'info_file:load')
@@ -283,7 +286,7 @@ onBeforeUnmount(() => {
             </label>
             <el-select
               v-model="filters.tags"
-              clearable filterable multiple collapse-tags collapse-tags-tooltip
+              clearable filterable collapse-tags collapse-tags-tooltip multiple
               placeholder="同时包含所选标签"
               class="w-full"
               size="large"

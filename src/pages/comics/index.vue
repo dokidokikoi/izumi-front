@@ -25,7 +25,7 @@ import {
 import { useMediaQuery } from '@vueuse/core'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { comicApi, comicCoverUrl, comicDownloadUrl, getComicLibraryRoots } from '~/apis/comic'
 import { tagApi } from '~/apis/game'
 import ComicMetadataDialog from '~/components/comic/ComicMetadataDialog.vue'
@@ -42,6 +42,27 @@ import {
   formatFileSize,
   groupComicTags,
 } from '~/utils/comic'
+import { restoreMainScroll, savePageSnapshot, takePageSnapshot } from '~/utils/scrollRestore'
+
+const SNAPSHOT_PAGE = 'comics-list'
+
+interface ComicsListSnapshot {
+  filters: {
+    keyword: string
+    full_text: boolean
+    tags: number[]
+    scraped: 'all' | 'scraped' | 'unscraped'
+    order_by: string
+    page: number
+  }
+  list: Comic[]
+  total: number
+  hasMore: boolean
+  activeLibrary: string
+  libraries: ComicLibrary[]
+  comicTags: Tag[]
+  librariesLoaded: boolean
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -122,6 +143,8 @@ const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 let listToken = 0
 let appendInFlight = false
+let librariesLoaded = false
+let restoring = false
 let offWs: (() => void) | undefined
 let fallbackTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -142,6 +165,7 @@ async function loadLibraries() {
   try {
     const res = await comicApi.libraries()
     libraries.value = res.data?.list ?? []
+    librariesLoaded = true
   }
   catch {
     librariesError.value = true
@@ -439,13 +463,50 @@ function downloadComic(comic: Comic) {
   window.open(comicDownloadUrl(comic.id), '_blank')
 }
 
-onMounted(async () => {
-  void loadComicTags()
-  await Promise.all([
-    loadLibraries(),
-    activeLibrary.value ? loadPage(true) : Promise.resolve(),
-  ])
+async function restoreSnapshot(state: ComicsListSnapshot) {
+  restoring = true
+  filters.keyword = state.filters.keyword
+  filters.full_text = state.filters.full_text
+  filters.tags = [...state.filters.tags]
+  filters.scraped = state.filters.scraped
+  filters.order_by = state.filters.order_by
+  filters.page = state.filters.page
+  list.value = [...state.list]
+  total.value = state.total
+  hasMore.value = state.hasMore
+  activeLibrary.value = state.activeLibrary
+  libraries.value = [...state.libraries]
+  librariesLoaded = state.librariesLoaded
+  librariesLoading.value = false
+  librariesError.value = false
+  comicTags.value = [...state.comicTags]
+  initialLoading.value = false
+  loading.value = false
+  loadMoreError.value = false
+  // 等待筛选 watcher 执行完，避免恢复状态时触发重新搜索
   await nextTick()
+  restoring = false
+  if (!librariesLoaded)
+    void loadLibraries()
+  if (!comicTags.value.length)
+    void loadComicTags()
+}
+
+onMounted(async () => {
+  const snapshot = takePageSnapshot<ComicsListSnapshot>(SNAPSHOT_PAGE, route.fullPath)
+  if (snapshot) {
+    await restoreSnapshot(snapshot.state)
+    await nextTick()
+    restoreMainScroll(snapshot.scrollTop)
+  }
+  else {
+    void loadComicTags()
+    await Promise.all([
+      loadLibraries(),
+      activeLibrary.value ? loadPage(true) : Promise.resolve(),
+    ])
+    await nextTick()
+  }
   setupObserver()
   offWs = onWs(({ event, data }) => {
     if (event === 'comic:load') {
@@ -464,10 +525,32 @@ onMounted(async () => {
 watch(
   () => [filters.scraped, filters.order_by, filters.full_text, [...filters.tags]],
   () => {
-    if (!initialLoading.value && activeLibrary.value)
+    if (!restoring && !initialLoading.value && activeLibrary.value)
       searchNow()
   },
 )
+
+onBeforeRouteLeave((_to, from) => {
+  if (initialLoading.value)
+    return
+  savePageSnapshot<ComicsListSnapshot>(SNAPSHOT_PAGE, from.fullPath, {
+    filters: {
+      keyword: filters.keyword,
+      full_text: filters.full_text,
+      tags: [...filters.tags],
+      scraped: filters.scraped,
+      order_by: filters.order_by,
+      page: filters.page,
+    },
+    list: [...list.value],
+    total: total.value,
+    hasMore: hasMore.value,
+    activeLibrary: activeLibrary.value,
+    libraries: [...libraries.value],
+    comicTags: [...comicTags.value],
+    librariesLoaded,
+  })
+})
 
 watch(() => route.query.library, (value) => {
   const next = typeof value === 'string' ? value : ''

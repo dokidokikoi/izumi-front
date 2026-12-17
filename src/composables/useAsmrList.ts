@@ -1,7 +1,7 @@
 import type { LocationQueryRaw } from 'vue-router'
 import type { Asmr, AsmrListReq, Tag } from '~/types'
-import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, nextTick, onScopeDispose, reactive, ref, watch } from 'vue'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { asmrApi } from '~/apis/asmr'
 import { tagApi } from '~/apis/game'
 import {
@@ -9,9 +9,27 @@ import {
   DEFAULT_ASMR_ORDER,
   uniqueById,
 } from '~/utils/asmr'
+import { savePageSnapshot, takePageSnapshot } from '~/utils/scrollRestore'
 
 const PAGE_SIZE = 24
 const DEBOUNCE_MS = 450
+const SNAPSHOT_PAGE = 'asmr-list'
+
+interface AsmrListSnapshot {
+  filters: {
+    keyword: string
+    full_text: boolean
+    tags: number[]
+    staff: string
+    order_by: string
+  }
+  list: Asmr[]
+  total: number
+  page: number
+  hasMore: boolean
+  tags: Tag[]
+  tagsLoaded: boolean
+}
 
 function normalizeOrder(order?: string | null) {
   return ASMR_ORDER_OPTIONS.some(option => option.value === order)
@@ -48,6 +66,7 @@ export function useAsmrList() {
   let listToken = 0
   let appendInFlight = false
   let debounceTimer: ReturnType<typeof setTimeout> | undefined
+  let tagsLoaded = false
 
   const displayTotal = computed(() => Math.max(total.value, list.value.length))
   const hasActiveFilters = computed(() => (
@@ -110,6 +129,7 @@ export function useAsmrList() {
     try {
       const res = await tagApi.listByMedia('asmr')
       tags.value = res.data?.list ?? []
+      tagsLoaded = true
     }
     catch {
       tagsError.value = true
@@ -212,11 +232,38 @@ export function useAsmrList() {
     return searchNow()
   }
 
-  async function init() {
+  async function init(): Promise<number | null> {
+    const snapshot = takePageSnapshot<AsmrListSnapshot>(SNAPSHOT_PAGE, route.fullPath)
+    if (snapshot && snapshot.state.list.length) {
+      const saved = snapshot.state
+      filters.keyword = saved.filters.keyword
+      filters.full_text = saved.filters.full_text
+      filters.tags = [...saved.filters.tags]
+      filters.staff = saved.filters.staff
+      filters.order_by = saved.filters.order_by
+      filters.page = saved.page
+      list.value = [...saved.list]
+      total.value = saved.total
+      hasMore.value = saved.hasMore
+      tags.value = [...saved.tags]
+      tagsLoaded = saved.tagsLoaded
+      error.value = ''
+      loadMoreError.value = false
+      loading.value = false
+      initialLoading.value = false
+      // 等待筛选 watcher 执行完再标记就绪，避免触发多余的搜索
+      await nextTick()
+      ready.value = true
+      if (!tagsLoaded)
+        void loadTags()
+      return snapshot.scrollTop
+    }
+
     restoreFromUrl()
-    loadTags()
+    void loadTags()
     await search()
     ready.value = true
+    return null
   }
 
   // 关键词由回车/按钮触发；其余筛选变化防抖后自动搜索
@@ -229,6 +276,26 @@ export function useAsmrList() {
   )
 
   onScopeDispose(() => clearTimeout(debounceTimer))
+
+  onBeforeRouteLeave((_to, from) => {
+    if (initialLoading.value || !list.value.length)
+      return
+    savePageSnapshot<AsmrListSnapshot>(SNAPSHOT_PAGE, from.fullPath, {
+      filters: {
+        keyword: filters.keyword,
+        full_text: filters.full_text,
+        tags: [...filters.tags],
+        staff: filters.staff,
+        order_by: filters.order_by,
+      },
+      list: [...list.value],
+      total: total.value,
+      page: filters.page,
+      hasMore: hasMore.value,
+      tags: [...tags.value],
+      tagsLoaded,
+    })
+  })
 
   return {
     filters,

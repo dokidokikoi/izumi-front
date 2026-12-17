@@ -62,6 +62,15 @@ function scrollToTop() {
   document.querySelector('.mainRef')?.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+function goBack() {
+  const back = typeof window !== 'undefined' ? window.history.state?.back : null
+  const backPath = typeof back === 'string' ? back.split(/[?#]/)[0] : null
+  if (backPath === '/asmr' || backPath === '/asmr/')
+    router.back()
+  else
+    router.push('/asmr')
+}
+
 function goTag(id: number) {
   router.push({ path: '/asmr', query: { tags: String(id) } })
 }
@@ -105,7 +114,7 @@ watch(asmrId, () => scrollToTop())
 
 <template>
   <div class="mx-auto max-w-6xl px-4 py-6 text-left sm:px-6">
-    <el-button link :icon="ArrowLeft" class="mb-4" @click="router.push('/asmr')">
+    <el-button link :icon="ArrowLeft" class="mb-4" @click="goBack">
       返回 ASMR 库
     </el-button>
 
@@ -130,7 +139,7 @@ watch(asmrId, () => scrollToTop())
       sub-title="请检查作品 ID，或返回 ASMR 库"
     >
       <template #extra>
-        <el-button :icon="ArrowLeft" @click="router.push('/asmr')">
+        <el-button :icon="ArrowLeft" @click="goBack">
           返回 ASMR 库
         </el-button>
         <el-button type="primary" :icon="Refresh" @click="load()">

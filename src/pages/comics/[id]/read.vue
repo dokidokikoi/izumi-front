@@ -853,7 +853,6 @@ onBeforeUnmount(() => {
     ref="rootRef"
     tabindex="-1"
     class="reader-root fixed inset-0 z-[500] h-full w-full select-none overflow-hidden bg-[#0a0a0d] text-white outline-none"
-    @mousemove="pokeControls"
   >
     <!-- 加载中 -->
     <div v-if="loading" class="h-full flex flex-col items-center justify-center gap-4">
@@ -899,32 +898,34 @@ onBeforeUnmount(() => {
         @wheel="onWheel"
       >
         <!-- 单页 -->
-        <div v-if="mode === 'single'" class="min-h-full w-full" :class="fit === 'width' ? 'py-0' : 'p-0 sm:p-2'">
-          <div class="min-h-full flex justify-center" :class="fit === 'width' ? '' : 'items-center'">
-            <div v-if="stateOf(currentPage) === 'error'" class="my-auto flex flex-col items-center gap-3 py-20 text-white/60">
-              <p class="text-sm">
-                第 {{ currentPage + 1 }} 页加载失败
-              </p>
-              <button type="button" class="reader-chip reader-chip-accent" data-reader-interactive @click.stop="retryPage(currentPage)">
-                重试
-              </button>
-            </div>
-            <img
-              v-else
-              :key="`single-${currentPage}-${retryNonce[currentPage] ?? 0}`"
-              :src="pageSrc(currentPage)"
-              :alt="pages[currentPage]?.name || `第 ${currentPage + 1} 页`"
-              draggable="false"
-              decoding="async"
-              data-test="reader-image"
-              class="reader-image"
-              :class="fit === 'width'
-                ? 'mx-auto w-full max-w-[1100px] h-auto'
-                : 'max-h-[100vh] max-w-full object-contain'"
-              @load="onPageImageLoad(currentPage)"
-              @error="onPageImageError(currentPage)"
-            >
+        <div
+          v-if="mode === 'single'"
+          class="min-h-full w-full flex items-center justify-center"
+          :class="fit === 'width' ? 'py-0' : 'h-full p-0 sm:p-2'"
+        >
+          <div v-if="stateOf(currentPage) === 'error'" class="flex flex-col items-center gap-3 py-20 text-white/60">
+            <p class="text-sm">
+              第 {{ currentPage + 1 }} 页加载失败
+            </p>
+            <button type="button" class="reader-chip reader-chip-accent" data-reader-interactive @click.stop="retryPage(currentPage)">
+              重试
+            </button>
           </div>
+          <img
+            v-else
+            :key="`single-${currentPage}-${retryNonce[currentPage] ?? 0}`"
+            :src="pageSrc(currentPage)"
+            :alt="pages[currentPage]?.name || `第 ${currentPage + 1} 页`"
+            draggable="false"
+            decoding="async"
+            data-test="reader-image"
+            class="reader-image"
+            :class="fit === 'width'
+              ? 'mx-auto w-full max-w-[1100px] h-auto'
+              : 'max-h-full max-w-full object-contain'"
+            @load="onPageImageLoad(currentPage)"
+            @error="onPageImageError(currentPage)"
+          >
         </div>
 
         <!-- 双页 -->
