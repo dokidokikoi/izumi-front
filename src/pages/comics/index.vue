@@ -762,7 +762,7 @@ onBeforeUnmount(() => {
             class="w-44"
             size="default"
 
-            clearable filterable multiple collapse-tags collapse-tags-tooltip
+            clearable filterable collapse-tags collapse-tags-tooltip multiple
             placeholder="标签筛选"
           >
             <template #prefix>
@@ -1074,9 +1074,7 @@ onBeforeUnmount(() => {
               </div>
               <span class="text-xs text-main font-semibold">简介</span>
             </div>
-            <p class="whitespace-pre-wrap rounded-xl bg-page/50 p-3 text-sm text-main leading-relaxed">
-              {{ selected.story }}
-            </p>
+            <p class="rounded-xl bg-page/50 p-3 text-sm text-main leading-relaxed" v-html="selected.story" />
           </div>
 
           <!-- 标签 -->
