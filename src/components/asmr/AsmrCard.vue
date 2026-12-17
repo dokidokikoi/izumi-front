@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Asmr } from '~/types'
-import { Loading, PictureFilled } from '@element-plus/icons-vue'
+import { PictureFilled } from '@element-plus/icons-vue'
 import { computed, ref } from 'vue'
 import {
   asmrTitle,
@@ -17,7 +17,6 @@ const props = defineProps<{
   asmr: Asmr
 }>()
 
-const isImageLoaded = ref(false)
 const isImageError = ref(false)
 
 const title = computed(() => asmrTitle(props.asmr))
@@ -36,32 +35,24 @@ const cvs = computed(() => cvNames(props.asmr.staff))
 const visibleCvs = computed(() => cvs.value.slice(0, 2))
 const extraCvCount = computed(() => Math.max(cvs.value.length - visibleCvs.value.length, 0))
 
-function handleImageLoad() {
-  isImageLoaded.value = true
-}
-
 function handleImageError() {
   isImageError.value = true
-  isImageLoaded.value = true
 }
 </script>
 
 <template>
   <RouterLink
     :to="`/asmr/${asmr.id}`"
-    class="group block overflow-hidden border border-base rounded-2xl bg-card text-left shadow-sm transition-all duration-300 hover:border-primary/30 hover:shadow-xl hover:-translate-y-1"
+    class="asmr-card group block overflow-hidden border border-base rounded-2xl bg-card text-left shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-primary/30 hover:shadow-xl hover:-translate-y-1"
   >
     <!-- 封面 -->
     <div class="relative aspect-[4/3] w-full overflow-hidden bg-input">
-      <!-- 骨架 / 错误占位 -->
+      <!-- 错误占位 -->
       <div
-        v-if="!isImageLoaded || isImageError"
+        v-if="isImageError"
         class="absolute inset-0 flex items-center justify-center bg-input"
       >
-        <div v-if="!isImageLoaded && !isImageError" class="animate-pulse">
-          <Loading class="h-8 w-8 animate-spin text-faint" />
-        </div>
-        <div v-else class="flex flex-col items-center p-4 text-center text-faint">
+        <div class="flex flex-col items-center p-4 text-center text-faint">
           <PictureFilled class="mb-2 h-8 w-8" />
           <span class="line-clamp-2 text-xs">{{ title }}</span>
         </div>
@@ -73,10 +64,9 @@ function handleImageError() {
         :src="imageUrl(asmr.cover)"
         :alt="title"
         loading="lazy"
+        decoding="async"
         referrerpolicy="no-referrer"
-        class="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        :class="{ 'opacity-0': !isImageLoaded, 'opacity-100': isImageLoaded }"
-        @load="handleImageLoad"
+        class="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         @error="handleImageError"
       >
       <div v-else-if="!asmr.cover" class="h-full w-full flex items-center justify-center bg-input text-faint">
@@ -93,7 +83,7 @@ function handleImageError() {
         </span>
         <span
           v-if="duration"
-          class="ml-auto inline-flex items-center gap-1 rounded-lg bg-black/50 px-2 py-0.5 text-[11px] text-white/90 font-medium backdrop-blur-sm"
+          class="ml-auto inline-flex items-center gap-1 rounded-lg bg-black/55 px-2 py-0.5 text-[11px] text-white/90 font-medium"
         >
           <i class="i-carbon-time text-[11px]" />
           {{ duration }}
@@ -104,13 +94,13 @@ function handleImageError() {
       <div class="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between from-black/75 via-black/25 to-transparent bg-gradient-to-t px-3 pb-2 pt-8">
         <span
           v-if="price"
-          class="rounded-md bg-white/15 px-2 py-0.5 text-[11px] text-white font-semibold backdrop-blur-sm"
+          class="rounded-md bg-black/45 px-2 py-0.5 text-[11px] text-white font-semibold"
         >
           {{ price }}
         </span>
         <span
           v-if="rating"
-          class="inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] text-white font-semibold backdrop-blur-sm"
+          class="inline-flex items-center gap-1 rounded-md bg-black/45 px-2 py-0.5 text-[11px] text-white font-semibold"
         >
           <i class="i-carbon-star-filled text-[11px] text-amber-300" />
           {{ rating }}
@@ -157,3 +147,11 @@ function handleImageError() {
     </div>
   </RouterLink>
 </template>
+
+<style scoped>
+.asmr-card {
+  /* 跳过视口外卡片的渲染与布局，长列表滚动更流畅 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 330px;
+}
+</style>

@@ -80,6 +80,7 @@ const filters = reactive({
 })
 
 const list = ref<Comic[]>([])
+const brokenCovers = reactive(new Set<number>())
 const total = ref(0)
 const loading = ref(false)
 const initialLoading = ref(true)
@@ -738,7 +739,7 @@ onBeforeUnmount(() => {
     <!-- 分类详情 -->
     <template v-else>
       <!-- 筛选 -->
-      <div class="z-30 mb-6 border border-base rounded-2xl bg-card/90 shadow-sm backdrop-blur md:sticky md:top-0">
+      <div class="z-30 mb-6 border border-base rounded-2xl bg-card shadow-sm md:sticky md:top-0">
         <div class="flex flex-wrap items-center gap-2 p-3 sm:p-4">
           <el-input
             v-model="filters.keyword"
@@ -794,9 +795,9 @@ onBeforeUnmount(() => {
       <!-- 首屏骨架 -->
       <div
         v-if="initialLoading"
-        class="grid grid-cols-2 gap-4 lg:grid-cols-6 md:grid-cols-4 xl:grid-cols-7 sm:gap-5"
+        class="grid grid-cols-2 gap-4 lg:grid-cols-4 md:grid-cols-3 xl:grid-cols-5 sm:gap-5"
       >
-        <div v-for="i in 14" :key="i" class="overflow-hidden border border-base rounded-2xl bg-card shadow-sm">
+        <div v-for="i in 10" :key="i" class="overflow-hidden border border-base rounded-2xl bg-card shadow-sm">
           <div class="aspect-[3/4] w-full animate-pulse from-input to-strong/60 bg-gradient-to-br" />
           <div class="p-3 space-y-2">
             <div class="h-4 w-full animate-pulse rounded bg-input" />
@@ -837,32 +838,25 @@ onBeforeUnmount(() => {
       <!-- 漫画网格 -->
       <div
         v-else
-        class="grid grid-cols-2 gap-4 lg:grid-cols-6 md:grid-cols-4 xl:grid-cols-7 sm:gap-5"
+        class="grid grid-cols-2 gap-4 lg:grid-cols-4 md:grid-cols-3 xl:grid-cols-5 sm:gap-5"
       >
         <button
           v-for="comic in list"
           :key="comic.id"
           type="button"
-          class="group overflow-hidden border border-base rounded-2xl bg-card text-left shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-lg hover:-translate-y-0.5"
+          class="group comic-card overflow-hidden border border-base rounded-2xl bg-card text-left shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-primary/30 hover:shadow-lg hover:-translate-y-0.5"
           @click="openDetail(comic)"
         >
           <div class="relative aspect-[3/4] w-full overflow-hidden bg-input">
-            <el-image
-              v-if="comic.cover"
+            <img
+              v-if="comic.cover && !brokenCovers.has(comic.id)"
               :src="comicCoverUrl(comic.id)"
-              fit="cover"
-              lazy
-              class="h-full w-full transition-transform duration-300 group-hover:scale-105"
+              :alt="comicDisplayName(comic)"
+              loading="lazy"
+              decoding="async"
+              class="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              @error="brokenCovers.add(comic.id)"
             >
-              <template #error>
-                <div class="h-full w-full flex flex-col items-center justify-center gap-1 text-faint">
-                  <el-icon :size="26">
-                    <Notebook />
-                  </el-icon>
-                  <span class="text-[10px]">无封面</span>
-                </div>
-              </template>
-            </el-image>
             <div v-else class="h-full w-full flex flex-col items-center justify-center gap-1 text-faint">
               <el-icon :size="26">
                 <Notebook />
@@ -871,16 +865,16 @@ onBeforeUnmount(() => {
             </div>
 
             <span
-              class="absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm"
-              :class="comic.scraped ? 'bg-success/85 text-white' : 'bg-amber-500/85 text-white'"
+              class="absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+              :class="comic.scraped ? 'bg-success/90 text-white' : 'bg-amber-500/90 text-white'"
             >
               {{ comic.scraped ? '已刮削' : '未刮削' }}
             </span>
-            <span class="absolute right-2 top-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] text-white font-medium backdrop-blur-sm">
+            <span class="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] text-white font-medium">
               {{ comic.page_count }} 页
             </span>
             <div class="absolute inset-x-0 bottom-0 from-black/70 to-transparent bg-gradient-to-t px-2 pb-1.5 pt-8">
-              <span class="rounded bg-white/15 px-1.5 py-0.5 text-[10px] text-white font-medium backdrop-blur-sm">
+              <span class="rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white font-medium">
                 {{ comic.format?.toUpperCase() || 'ZIP' }}
               </span>
             </div>
@@ -1239,5 +1233,11 @@ onBeforeUnmount(() => {
 <style scoped>
 .comic-gradient {
   background-image: linear-gradient(135deg, rgba(var(--c-primary), 1), rgba(var(--c-primary-hover), 1));
+}
+
+.comic-card {
+  /* 跳过视口外卡片的渲染与布局，长列表滚动更流畅 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 </style>

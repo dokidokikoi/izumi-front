@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 筛选栏 -->
-    <div class="z-30 mb-6 border border-base rounded-2xl bg-card/90 shadow-sm backdrop-blur md:sticky md:top-0">
+    <div class="z-30 mb-6 border border-base rounded-2xl bg-card shadow-sm md:sticky md:top-0">
       <div class="flex flex-wrap items-center gap-2 border-b border-base bg-page/40 px-4 py-3">
         <div class="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
           <el-icon :size="14">
