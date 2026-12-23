@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Brand, Category, Game, GameListReq, Series, Tag } from '~/types'
-import { RefreshLeft, Search, Upload } from '@element-plus/icons-vue'
+import { RefreshLeft, Search, Sort, Upload } from '@element-plus/icons-vue'
 import { useDebounceFn } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -39,6 +39,16 @@ const filters = reactive<Partial<GameListReq>>({
   brand: undefined,
 })
 
+const orderOptions = [
+  { label: '最新导入', value: 'id desc' },
+  { label: '最早导入', value: 'id asc' },
+  { label: '名称 A-Z', value: 'name asc' },
+  { label: '名称 Z-A', value: 'name desc' },
+  { label: '发售时间新到旧', value: 'issue_date desc' },
+  { label: '发售时间旧到新', value: 'issue_date asc' },
+  { label: '随机排序', value: 'random' },
+] as const
+
 // --- 2. 初始化与数据同步 ---
 
 // 初始化：获取字典 + 从 URL 恢复状态
@@ -73,8 +83,10 @@ function restoreFiltersFromUrl() {
     filters.keyword = q.keyword as string
     gameStore.searchQuery = q.keyword as string // 同步到 Store
   }
-  if (q.order_by)
+  if (q.order_by) {
     filters.order_by = q.order_by as string
+    gameStore.sortBy = q.order_by as string
+  }
 }
 
 // --- 3. 搜索核心逻辑 (优化版) ---
@@ -101,15 +113,18 @@ async function doSearch(opt: { reset: boolean } = { reset: false }) {
     const res = await gameApi.search(filters)
     const list = res.data.list || []
 
+    let fresh = list
     if (opt.reset) {
       games.value = list
     }
     else {
-      games.value.push(...list)
+      const existing = new Set(games.value.map(game => game.id))
+      fresh = list.filter(game => !existing.has(game.id))
+      games.value.push(...fresh)
     }
 
-    // 计算是否有更多数据
-    hasMore.value = list.length >= (filters.page_size || 24)
+    // 计算是否有更多数据；随机排序时整页重复则停止加载
+    hasMore.value = list.length >= (filters.page_size || 24) && fresh.length > 0
 
     // 页码递增准备下一次
     if (hasMore.value)
@@ -159,7 +174,7 @@ function syncUrl() {
 // 监听 filters 变化自动搜索
 // 注意：排除 page 的变化，因为 page 变化是由 loadMore 触发的，不需要防抖重置
 watch(
-  () => [filters.category, filters.series, filters.brand, filters.tags],
+  () => [filters.category, filters.series, filters.brand, filters.tags, filters.order_by],
   () => {
     debouncedSearch()
   },
@@ -167,10 +182,16 @@ watch(
 
 // 监听全局搜索词 (Store)
 watch(() => gameStore.searchTrigger, (val) => {
-  filters.order_by = gameStore.sortBy
-  if (val)
-    debouncedSearch()
+  if (!val)
+    return
+  if (gameStore.sortBy)
+    filters.order_by = gameStore.sortBy
+  debouncedSearch()
 })
+
+function onOrderChange(value: string) {
+  gameStore.sortBy = value
+}
 
 // 监听重置
 function resetFilters() {
@@ -179,6 +200,7 @@ function resetFilters() {
   filters.series = undefined
   filters.brand = undefined
   filters.order_by = 'id desc'
+  gameStore.sortBy = 'id desc'
   gameStore.searchQuery = ''
   debouncedSearch()
 }
@@ -198,7 +220,8 @@ function setupIntersectionObserver() {
 
 // 辅助：判断是否有筛选条件处于激活状态
 const hasActiveFilters = computed(() => {
-  return !!(filters.category || filters.series || filters.brand || filters.tags?.length)
+  return !!(filters.category || filters.series || filters.brand || filters.tags?.length
+    || (filters.order_by && filters.order_by !== 'id desc'))
 })
 
 // --- 6. 从本地游戏库导入游戏信息 ---
@@ -306,6 +329,17 @@ function go(id: number) {
                 个结果
               </span>
             </transition>
+
+            <!-- 排序 -->
+            <div class="flex items-center gap-2">
+              <span class="flex items-center gap-1 text-xs text-muted">
+                <el-icon :size="12"><Sort /></el-icon>
+                排序
+              </span>
+              <el-select v-model="filters.order_by" class="w-40" size="small" @change="onOrderChange">
+                <el-option v-for="option in orderOptions" :key="option.value" :label="option.label" :value="option.value" />
+              </el-select>
+            </div>
 
             <!-- 已选条件徽章 -->
             <transition name="scale-in">

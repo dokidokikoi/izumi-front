@@ -130,6 +130,7 @@ const orderOptions = [
   { label: '最早导入', value: 'id asc' },
   { label: '名称 A-Z', value: 'name asc' },
   { label: '名称 Z-A', value: 'name desc' },
+  { label: '随机排序', value: 'random' },
 ] as const
 
 const hasActiveFilters = computed(() => (
@@ -220,10 +221,20 @@ async function loadPage(reset: boolean) {
       return
     const rows = res.data?.list ?? []
     total.value = res.data?.total ?? rows.length
-    if (reset)
+    if (reset) {
       list.value = rows
-    else
-      list.value.push(...rows)
+    }
+    else {
+      const existing = new Set(list.value.map(item => item.id))
+      const fresh = rows.filter(item => !existing.has(item.id))
+      list.value.push(...fresh)
+      // 随机排序每次请求顺序不同，整页都是重复项时停止加载
+      if (rows.length > 0 && fresh.length === 0) {
+        filters.page = page + 1
+        hasMore.value = false
+        return
+      }
+    }
     filters.page = page + 1
     hasMore.value = rows.length > 0 && list.value.length < total.value
   }

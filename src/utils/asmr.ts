@@ -9,6 +9,7 @@ export const DEFAULT_ASMR_ORDER = 'id desc'
 export const ASMR_ORDER_OPTIONS = [
   { label: '最新导入', value: 'id desc' },
   { label: '最早导入', value: 'id asc' },
+  { label: '随机排序', value: 'random' },
 ] as const
 
 // 优先取已入库（有本地路径）的版本，其次第一个版本

@@ -7,6 +7,7 @@ import type {
   GameListReq,
   GameListResponse,
   ListTaskReq,
+  PanelStats,
   PersonSearchReq,
   ScraperAutoReq,
   ScraperDetailReq,
@@ -54,7 +55,7 @@ export const gameApi = {
     return request.patch(`/game/ins`, data)
   },
   panel() {
-    return request.get('/game/panel')
+    return request.get<PanelStats>('/game/panel')
   },
 }
 

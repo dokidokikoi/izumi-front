@@ -135,6 +135,22 @@ export interface GameListResponse {
   total: number
 }
 
+// Dashboard 面板统计信息
+export interface PanelStats {
+  games: number
+  local_games: number
+  tags: number
+  used_tags: number
+  comics: number
+  scraped_comics: number
+  comic_libraries: number
+  comic_tags: number
+  asmr: number
+  asmr_works: number
+  asmr_local_works: number
+  asmr_tags: number
+}
+
 export interface Policy {
   key: string
   policy: string

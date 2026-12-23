@@ -43,6 +43,7 @@ const sortOptions = [
   { label: '按创建时间顺序', value: 'id asc' },
   { label: '按发售时间倒序', value: 'issue_date desc' },
   { label: '按发售时间顺序', value: 'issue_date asc' },
+  { label: '随机排序', value: 'random' },
 ]
 
 const gameStore = useGameStore()
