@@ -149,6 +149,10 @@ export interface PanelStats {
   asmr_works: number
   asmr_local_works: number
   asmr_tags: number
+  books?: number
+  book_queues?: number
+  book_reading?: number
+  book_finished?: number
 }
 
 export interface Policy {
@@ -260,6 +264,7 @@ export type TaskType =
   | 'asmr_load'
   | 'comic_load'
   | 'comic_scrap'
+  | 'book_load'
   | ''
 export type TaskStatus = 'canceled' | 'running' | 'done' | 'failed' | ''
 
@@ -477,6 +482,7 @@ export interface SystemPolicy {
   game_library?: string[]
   asmr_library?: string[]
   manga_library?: string[]
+  book_library?: string[]
   scrap_name_exts?: string[]
   [key: string]: unknown
 }
@@ -485,4 +491,135 @@ export interface SystemPolicy {
 export interface LibraryListData {
   list: PathInfo[] | null
   total: number
+}
+
+// --- 书籍 ---
+
+export interface Book {
+  id: number
+  uuid: string
+  path: string
+  library_path: string
+  file_name: string
+  format: string
+  size: number
+  page_count: number
+  mod_time: string
+  title: string
+  author: string
+  alias: string[] | null
+  publisher: string
+  language: string
+  isbn: string
+  description: string
+  cover: string
+  // 阅读进度百分比 0-100
+  progress: number
+  // 格式相关的精确定位（EPUB CFI / PDF 页码 / TXT 滚动百分比）
+  location: string
+  last_read_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type BookReadingState = '' | 'unread' | 'reading' | 'finished'
+
+export interface BookListReq {
+  keyword: string
+  format: string
+  library?: string
+  queue_id?: number
+  reading_state: BookReadingState
+  full_text?: boolean
+  page: number
+  page_size: number
+  order_by: string
+}
+
+export interface BookListResponse {
+  list: Book[]
+  total: number
+}
+
+export interface BookLibrary {
+  path: string
+  name: string
+  book_count: number
+  cover_ids: number[]
+}
+
+export interface BookLibrariesResponse {
+  list: BookLibrary[]
+}
+
+export interface BookUpdateReq {
+  title?: string
+  author?: string
+  alias?: string[]
+  publisher?: string
+  language?: string
+  isbn?: string
+  description?: string
+}
+
+export interface BookProgressReq {
+  progress?: number
+  location?: string
+}
+
+export interface BookScanResult {
+  total: number
+  created: number
+  updated: number
+  skipped: number
+  failed: number
+  errors?: string[]
+  ignored?: string[]
+}
+
+export interface BookQueue {
+  id: number
+  name: string
+  description: string
+  is_default: boolean
+  sort: number
+  item_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface BookQueueItem {
+  id: number
+  queue_id: number
+  book_id: number
+  sort: number
+  book: Book
+  created_at: string
+}
+
+export interface BookQueueDetail {
+  queue: BookQueue
+  items: BookQueueItem[]
+}
+
+export interface BookQueuesResponse {
+  list: BookQueue[]
+}
+
+export interface BookQueueReq {
+  name: string
+  description?: string
+}
+
+// --- 游戏重新刮削 ---
+
+export interface ScraperTarget {
+  name: string
+  url: string
+}
+
+export interface GameRescrapeReq {
+  game_id: number
+  objs?: ScraperTarget[]
+  links?: Link[]
 }

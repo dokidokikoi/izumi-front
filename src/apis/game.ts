@@ -6,6 +6,7 @@ import type {
   GameInstance,
   GameListReq,
   GameListResponse,
+  GameRescrapeReq,
   ListTaskReq,
   PanelStats,
   PersonSearchReq,
@@ -56,6 +57,10 @@ export const gameApi = {
   },
   panel() {
     return request.get<PanelStats>('/game/panel')
+  },
+  // 使用相关链接或指定来源重新刮削并更新当前游戏
+  rescrape(data: GameRescrapeReq) {
+    return request.post<Game>('/game/rescrape', data, { timeout: 180000 })
   },
 }
 

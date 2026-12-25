@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LinkTypeKey } from '~/config/link'
-import type { Character, GameInstance, Link, Tag } from '~/types'
+import type { Character, Game, GameInstance, Link, Tag } from '~/types'
 import {
   ArrowDown,
   ArrowRight,
@@ -8,11 +8,13 @@ import {
   Delete,
   Document,
   Edit,
+  MagicStick,
   Plus,
 } from '@element-plus/icons-vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { gameApi } from '~/apis/game'
+import GameRescrapeDialog from '~/components/game/GameRescrapeDialog.vue'
 import { useGameDetail } from '~/composables/useGameDetail'
 import { languageEnum, platformEnum } from '~/config/enum'
 import { linkTypeEnum, linkTypeOrder, linkTypeVisual, normalizeLinkType } from '~/config/link'
@@ -34,6 +36,10 @@ const {
   tags,
   getGame,
   getIns,
+  getCategories,
+  getSeries,
+  getTags,
+  getBrands,
 } = useGameDetail(gameId)
 
 // --- 编辑状态数据 ---
@@ -49,6 +55,18 @@ const showUpdate = ref(false)
 const showAddGameIns = ref(false)
 const showCharacterEdit = ref(false)
 const showStaffEdit = ref(false)
+const showRescrape = ref(false)
+
+function onRescraped(updated: Game) {
+  game.value = updated
+  editGame.value = structuredClone(updated)
+  gameStore.gameName = updated.name || ''
+  getCategories()
+  getSeries()
+  getTags()
+  getBrands()
+  showRescrape.value = false
+}
 
 function goto(path: string) {
   const { href } = router.resolve(path)
@@ -324,7 +342,7 @@ function rmImage(img: string) {
                       class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                       fit="cover"
 
-                      preview-teleported hide-on-click-modal
+                      hide-on-click-modal preview-teleported
                       :preview-src-list="(gameStore.showEdit ? editGame.images : game.images)?.map(u => imageUrl(u))"
                       :initial-index="i"
                       loading="lazy"
@@ -377,6 +395,14 @@ function rmImage(img: string) {
 
               <!-- 相关链接 Tab -->
               <div v-show="activeTab === '相关链接'" class="animate-fade-in">
+                <div v-if="!gameStore.showEdit" class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-muted">
+                    共 {{ game.links?.length ?? 0 }} 个相关链接
+                  </span>
+                  <el-button size="small" :icon="MagicStick" @click="showRescrape = true">
+                    重新刮削
+                  </el-button>
+                </div>
                 <template v-if="!gameStore.showEdit">
                   <!-- 空状态 -->
                   <div v-if="!game.links?.length" class="flex flex-col items-center justify-center border border-base rounded-2xl border-dashed bg-card/80 py-16 text-muted shadow-sm backdrop-blur-sm">
@@ -561,6 +587,9 @@ function rmImage(img: string) {
   <!-- 角色详情弹窗 -->
   <CharacterDetailDialog v-model="showCharacterModal" :character="selectedCharacter" />
 
+  <!-- 重新刮削弹窗 -->
+  <GameRescrapeDialog v-model="showRescrape" :game="game" @rescraped="onRescraped" />
+
   <!-- 角色/成员编辑抽屉(共用组件) -->
   <EntityEditDrawer
     v-model="showCharacterEdit"
@@ -579,6 +608,19 @@ function rmImage(img: string) {
 
   <!-- 浮动操作按钮(编辑/保存) -->
   <div class="fixed bottom-24 right-6 z-20 flex flex-col items-center gap-3">
+    <el-tooltip content="使用相关链接重新刮削" placement="left" :show-after="300">
+      <button
+        v-if="!gameStore.showEdit"
+        class="h-12 flex cursor-pointer items-center gap-2 border border-base rounded-full bg-card/90 px-4 text-muted shadow-lg backdrop-blur-sm transition-all hover:scale-105 hover:border-primary/30 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+        aria-label="重新刮削"
+        @click="showRescrape = true"
+      >
+        <el-icon :size="18">
+          <MagicStick />
+        </el-icon>
+        <span class="text-sm font-medium">重新刮削</span>
+      </button>
+    </el-tooltip>
     <el-tooltip content="保存修改" placement="left" :show-after="300">
       <button
         v-if="gameStore.showEdit"

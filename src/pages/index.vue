@@ -26,6 +26,10 @@ const emptyPanel: PanelStats = {
   asmr_works: 0,
   asmr_local_works: 0,
   asmr_tags: 0,
+  books: 0,
+  book_queues: 0,
+  book_reading: 0,
+  book_finished: 0,
 }
 
 const panel = reactive<PanelStats>({ ...emptyPanel })
@@ -72,6 +76,21 @@ const mediaSections = computed(() => [
       { label: '已刮削', value: panel.scraped_comics, sub: '已完成元数据刮削', icon: 'i-carbon-checkmark-filled', color: 'text-success', iconBg: 'bg-success/10' },
       { label: '未刮削', value: Math.max(0, panel.comics - panel.scraped_comics), sub: '等待刮削', icon: 'i-carbon-warning-alt', color: 'text-warning', iconBg: 'bg-warning/10' },
       { label: '漫画标签', value: panel.comic_tags, sub: '已关联漫画', icon: 'i-carbon-tag', color: 'text-error', iconBg: 'bg-error/10' },
+    ],
+  },
+  {
+    key: 'books',
+    title: '书籍',
+    subtitle: '书库、阅读队列与阅读进度',
+    icon: 'i-carbon-catalog',
+    color: 'text-primary',
+    iconBg: 'bg-primary/10',
+    link: '/books',
+    stats: [
+      { label: '书籍总数', value: panel.books ?? 0, sub: '已入库书籍', icon: 'i-carbon-catalog', color: 'text-primary', iconBg: 'bg-primary/10' },
+      { label: '阅读队列', value: panel.book_queues ?? 0, sub: '含默认待阅读队列', icon: 'i-carbon-list-boxes', color: 'text-success', iconBg: 'bg-success/10' },
+      { label: '阅读中', value: panel.book_reading ?? 0, sub: '已开始阅读', icon: 'i-carbon-book', color: 'text-warning', iconBg: 'bg-warning/10' },
+      { label: '已读完', value: panel.book_finished ?? 0, sub: '完成阅读', icon: 'i-carbon-checkmark-filled', color: 'text-error', iconBg: 'bg-error/10' },
     ],
   },
   {
@@ -126,7 +145,7 @@ function go(seriesId: number) {
           Dashboard
         </h1>
         <p class="mt-1 text-muted">
-          欢迎回来，这里是漫画、ASMR 与游戏的数据总览。
+          欢迎回来，这里是书籍、漫画、ASMR 与游戏的数据总览。
         </p>
       </div>
     </div>

@@ -20,11 +20,12 @@ const typeLabels: Record<string, string> = {
   asmr_load: 'ASMR 导入',
   comic_load: '漫画导入',
   comic_scrap: '漫画刮削',
+  book_load: '书籍导入',
   download: '下载',
 }
 const tabTypeGroups: Record<string, TaskType[]> = {
   download: ['download'],
-  load: ['load', 'asmr_load', 'comic_load'],
+  load: ['load', 'asmr_load', 'comic_load', 'book_load'],
   scrap: ['scrap', 'detect_scrap', 'comic_scrap'],
 }
 const req = ref<ListTaskReq>({
@@ -68,6 +69,7 @@ function getTypeStyle(type: TaskType) {
     case 'load':
     case 'asmr_load':
     case 'comic_load':
+    case 'book_load':
       return { bg: 'bg-success/10 text-success', icon: 'i-carbon-upload', gradient: 'from-primary to-hover' }
     case 'download': return { bg: 'bg-warning/10 text-warning', icon: 'i-carbon-download', gradient: 'from-warning to-error' }
     default: return { bg: 'bg-input text-muted', icon: 'i-carbon-document', gradient: 'from-faint to-input' }
@@ -83,7 +85,7 @@ function taskTitle(task: Task) {
       return task.result
     return task.param?.comic_id ? `漫画刮削 #${task.param.comic_id}` : '漫画刮削'
   }
-  if (task.type === 'comic_load' || task.type === 'asmr_load') {
+  if (task.type === 'comic_load' || task.type === 'asmr_load' || task.type === 'book_load') {
     const path = task.param?.path?.trim()
     const base = path ? path.split(/[/\\]/).filter(Boolean).pop() : ''
     return base ? `${typeLabels[task.type]} · ${base}` : typeLabels[task.type]
@@ -108,6 +110,7 @@ on(({ event, data }) => {
     || event === 'info_file:loading'
     || event === 'comic:loading'
     || event === 'comic:scraping'
+    || event === 'book:loading'
   ) {
     const idx = taskList.value.findIndex(task => task.id === data.data.task_id)
     if (idx >= 0) {
@@ -121,6 +124,7 @@ on(({ event, data }) => {
   if (
     event === 'comic:load'
     || event === 'comic:scrap'
+    || event === 'book:load'
     || event === 'info_file:load'
     || event === 'scraper:autoscrap'
   ) {

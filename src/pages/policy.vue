@@ -40,6 +40,7 @@ const form = reactive({
     game_library: [] as string[],
     asmr_library: [] as string[],
     manga_library: [] as string[],
+    book_library: [] as string[],
   },
   scraper: {} as Record<string, ScraperConfig>,
 })
@@ -68,6 +69,7 @@ async function loadSettings() {
         form.system.game_library = Array.isArray(sys.game_library) ? [...sys.game_library] : []
         form.system.asmr_library = Array.isArray(sys.asmr_library) ? [...sys.asmr_library] : []
         form.system.manga_library = Array.isArray(sys.manga_library) ? [...sys.manga_library] : []
+        form.system.book_library = Array.isArray(sys.book_library) ? [...sys.book_library] : []
       }
       catch (err) {
         console.error(err)
@@ -83,6 +85,9 @@ async function loadSettings() {
       }
       if (form.system.manga_library.length === 0) {
         form.system.manga_library.push('')
+      }
+      if (form.system.book_library.length === 0) {
+        form.system.book_library.push('')
       }
     }
 
@@ -134,6 +139,7 @@ async function saveSettings() {
     const cleanLibrary = form.system.game_library.map(p => p.trim()).filter(Boolean)
     const cleanAsmrLibrary = form.system.asmr_library.map(p => p.trim()).filter(Boolean)
     const cleanMangaLibrary = form.system.manga_library.map(p => p.trim()).filter(Boolean)
+    const cleanBookLibrary = form.system.book_library.map(p => p.trim()).filter(Boolean)
     await policyApi.update({
       key: 'system',
       policy: JSON.stringify({
@@ -141,6 +147,7 @@ async function saveSettings() {
         game_library: cleanLibrary,
         asmr_library: cleanAsmrLibrary,
         manga_library: cleanMangaLibrary,
+        book_library: cleanBookLibrary,
       }),
     })
 
@@ -199,6 +206,13 @@ function removeMangaLibraryPath(index: number) {
   form.system.manga_library.splice(index, 1)
 }
 
+function addBookLibraryPath() {
+  form.system.book_library.push('')
+}
+function removeBookLibraryPath(index: number) {
+  form.system.book_library.splice(index, 1)
+}
+
 function addHeader(scraperName: string) {
   form.scraper[scraperName].header.push({ key: '', value: '' })
 }
@@ -224,7 +238,7 @@ onMounted(() => {
             系统设置
           </h1>
           <p class="text-sm text-muted">
-            管理游戏库、漫画库、ASMR 库路径与刮削器配置
+            管理游戏库、漫画库、书库、ASMR 库路径与刮削器配置
           </p>
         </div>
       </div>
@@ -387,7 +401,59 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- 4. 刮削器设置 -->
+      <!-- 4. 书库设置 -->
+      <div class="overflow-hidden border border-base rounded-xl bg-card shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base bg-page/50 px-4 py-4 sm:px-6">
+          <h2 class="flex items-center gap-2 text-lg font-bold">
+            <el-icon class="text-primary">
+              <Notebook />
+            </el-icon>
+            书库路径
+          </h2>
+          <el-button size="small" plain :icon="Plus" @click="addBookLibraryPath">
+            添加路径
+          </el-button>
+        </div>
+
+        <div class="p-4 space-y-3 sm:p-6">
+          <p class="text-xs text-muted">
+            每个路径是一个书库分类，分类名取文件夹名。「导入全部」会递归扫描目录中的 EPUB、PDF、MOBI、AZW3、AZW、FB2、TXT、CBZ 文件。默认「待阅读」队列初始为空，可在书籍页手动添加书籍。
+          </p>
+
+          <div v-if="form.system.book_library.length === 0" class="py-4 text-center text-muted">
+            暂无配置路径，请添加。
+          </div>
+
+          <div
+            v-for="(_path, idx) in form.system.book_library"
+            :key="idx"
+            class="group flex items-center gap-3"
+          >
+            <div class="w-8 text-right text-sm text-muted font-mono">
+              {{ idx + 1 }}
+            </div>
+            <el-input
+              v-model="form.system.book_library[idx]"
+              placeholder="书库目录绝对路径 (例如 /home/user/Books)"
+              class="flex-1"
+            >
+              <template #prefix>
+                <el-icon><Folder /></el-icon>
+              </template>
+            </el-input>
+            <el-button
+              type="danger"
+              plain
+              circle
+              :icon="Delete"
+              class="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+              @click="removeBookLibraryPath(idx)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 刮削器设置 -->
       <div class="overflow-hidden border border-base rounded-xl bg-card shadow-sm">
         <div class="border-b border-base bg-page/50 px-4 py-4 sm:px-6">
           <h2 class="flex items-center gap-2 text-lg font-bold">

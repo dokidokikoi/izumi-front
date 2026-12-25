@@ -3,6 +3,7 @@ import { useMediaQuery } from '@vueuse/core'
 import { ElNotification } from 'element-plus'
 import { useWsNotify } from '~/composables/useWsNotify'
 import { useAsmrPlayerStore } from '~/stores/asmrPlayer'
+import { bookScanMessage } from '~/utils/book'
 
 const { on } = useWsNotify()
 const asmrPlayer = useAsmrPlayerStore()
@@ -22,6 +23,15 @@ onMounted(() => {
       ElNotification({
         // 部分任务（如 load/loadAll）完成事件不带 message
         title: data.message || (data.success ? '任务完成' : '任务失败'),
+        type: data.success ? 'success' : 'error',
+        duration: 10000,
+        position: 'top-right',
+      })
+    }
+    if (event === 'book:load') {
+      ElNotification({
+        title: data.success ? '书籍导入完成' : '书籍导入失败',
+        message: bookScanMessage(data.message) || (data.success ? '任务完成' : '任务失败'),
         type: data.success ? 'success' : 'error',
         duration: 10000,
         position: 'top-right',
