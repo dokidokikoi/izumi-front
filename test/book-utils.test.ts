@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   bookDisplayName,
   bookFormatLabel,
@@ -8,12 +8,15 @@ import {
   bookScanMessage,
   bookStatus,
   bookStatusLabel,
+  consumeBooksReturnScroll,
   flattenToc,
+  getBooksReturnPath,
   isBookFinished,
   isSupportedBookFile,
   pdfPageFromProgress,
   pdfProgressFromPage,
   pickDefaultQueue,
+  saveBooksReturnState,
   sortBookQueues,
 } from '~/utils/book'
 
@@ -87,6 +90,33 @@ describe('book queue helpers', () => {
     expect(sorted.map(q => q.id)).toEqual([1, 3, 2])
     expect(pickDefaultQueue(queues)?.name).toBe('待阅读')
     expect(pickDefaultQueue([])).toBeNull()
+  })
+})
+
+describe('books return state helpers', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  it('restores saved path and scroll position for the matching route', () => {
+    saveBooksReturnState({ path: '/books?queue=3', scrollTop: 420.7 })
+    expect(getBooksReturnPath()).toBe('/books?queue=3')
+    expect(consumeBooksReturnScroll('/books?queue=3')).toBe(420.7)
+    // 取出后清理，避免下次进入误恢复
+    expect(getBooksReturnPath()).toBe('/books')
+    expect(consumeBooksReturnScroll('/books?queue=3')).toBe(0)
+  })
+
+  it('ignores state saved for another route', () => {
+    saveBooksReturnState({ path: '/books?view=library', scrollTop: 120 })
+    expect(consumeBooksReturnScroll('/books?queue=1')).toBe(0)
+    expect(getBooksReturnPath()).toBe('/books?view=library')
+  })
+
+  it('falls back when stored path is invalid', () => {
+    sessionStorage.setItem('izumi:books-return', JSON.stringify({ path: 'https://evil.example', scrollTop: 100, savedAt: Date.now() }))
+    expect(getBooksReturnPath()).toBe('/books')
+    expect(getBooksReturnPath('/custom')).toBe('/custom')
   })
 })
 

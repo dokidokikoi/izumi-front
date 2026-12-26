@@ -26,6 +26,7 @@ import {
   bookFormatOf,
   clampProgress,
   flattenToc,
+  getBooksReturnPath,
   pdfPageFromProgress,
   pdfProgressFromPage,
 } from '~/utils/book'
@@ -40,6 +41,8 @@ interface FoliateViewEl extends HTMLElement {
   next: (distance?: number) => Promise<void>
   prev: (distance?: number) => Promise<void>
   renderer?: HTMLElement & {
+    atStart?: boolean
+    atEnd?: boolean
     setStyles?: (styles: string | string[]) => void
     render?: () => void
     setAttribute: (name: string, value: string) => void
@@ -90,6 +93,11 @@ const loading = ref(true)
 const error = ref('')
 const engine = ref<Engine>('')
 const isFullscreen = ref(false)
+const foliateRtl = ref(false)
+// foliate 分页器提供精确的起止位置，避免按字节进度（章节大小差异大时可能不足 1%）误禁用翻页按钮
+const foliateHasBounds = ref(false)
+const foliateAtStart = ref(true)
+const foliateAtEnd = ref(false)
 
 const themeKey = useStorage<ReaderThemeKey>('book-reader-theme', 'paper')
 const fontSize = useStorage<number>('book-reader-font-size', 18)
@@ -118,6 +126,8 @@ if (!Number.isFinite(Number(pdfZoom.value)))
 pdfZoom.value = Math.min(3, Math.max(0.4, Number(pdfZoom.value)))
 
 const currentTheme = computed(() => themes.find(t => t.key === themeKey.value) ?? themes[0]!)
+// 竖排（vertical-rl）与 page-progression-direction=rtl 的书籍都按从右往左翻页
+const readerRtl = computed(() => engine.value === 'foliate' && foliateRtl.value)
 
 const tocVisible = ref(false)
 const settingsVisible = ref(false)
@@ -145,11 +155,17 @@ let engineToken = 0
 let foliateView: FoliateViewEl | null = null
 let foliateOpened = false
 let foliateCurrentCfi = ''
+let foliateCurrentDoc: Document | null = null
+let foliateLastIndex = -1
+let foliateTurnDir: 'next' | 'prev' | null = null
+let foliateTurnTimer: ReturnType<typeof setTimeout> | undefined
 let pdfjsLib: typeof import('pdfjs-dist') | null = null
 let pdfDoc: any = null
 let pdfLoadingTask: any = null
 let pdfRenderTask: any = null
 let pdfRenderToken = 0
+let pdfHasRendered = false
+let pdfTurnDir = 0
 let pdfSliderTimer: ReturnType<typeof setTimeout> | undefined
 let txtProgrammatic = false
 let progressTimer: ReturnType<typeof setTimeout> | undefined
@@ -159,6 +175,18 @@ let lastSavedLocation = ''
 let resizeTimer: ReturnType<typeof setTimeout> | undefined
 let pdfResizeObserver: ResizeObserver | null = null
 let lastPdfContainerSize = ''
+let exitingReader = false
+
+function prefersReducedMotion() {
+  try {
+    return typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+  catch {
+    return false
+  }
+}
 
 function engineOf(bookData?: Partial<Book> | null): Engine {
   if (!bookData)
@@ -221,9 +249,9 @@ function scheduleProgressSave() {
   progressTimer = setTimeout(() => void saveProgress(false), 800)
 }
 
-function flushProgress() {
+async function flushProgress() {
   clearTimeout(progressTimer)
-  void saveProgress(true)
+  await saveProgress(true)
 }
 
 function showResumeNotice() {
@@ -316,9 +344,115 @@ function applyFoliateStyle(render = false) {
   }
 }
 
+function foliateWritingMode(): string {
+  try {
+    const doc = foliateCurrentDoc
+    if (!doc)
+      return ''
+    for (const el of [doc.body, doc.documentElement]) {
+      if (!el)
+        continue
+      const style = doc.defaultView?.getComputedStyle(el)
+      const mode = style?.writingMode ?? style?.getPropertyValue('writing-mode') ?? ''
+      if (mode)
+        return mode
+    }
+  }
+  catch {}
+  return ''
+}
+
+function foliateIsVertical() {
+  return foliateWritingMode().startsWith('vertical')
+}
+
+function foliateIsRtl() {
+  if (foliateView?.book?.dir === 'rtl')
+    return true
+  // vertical-rl 本身即从右往左排版，即使 OPF 未声明 page-progression-direction 也按 RTL 处理
+  if (foliateWritingMode() === 'vertical-rl')
+    return true
+  try {
+    const doc = foliateCurrentDoc
+    if (!doc)
+      return false
+    const style = doc.defaultView?.getComputedStyle(doc.body)
+    return doc.documentElement.dir === 'rtl' || doc.body.dir === 'rtl' || style?.direction === 'rtl'
+  }
+  catch {
+    return false
+  }
+}
+
+function refreshFoliateDirection() {
+  foliateRtl.value = foliateIsRtl()
+}
+
+function syncFoliateBounds() {
+  const renderer = foliateView?.renderer
+  if (!renderer)
+    return
+  if (typeof renderer.atStart === 'boolean' && typeof renderer.atEnd === 'boolean') {
+    foliateHasBounds.value = true
+    foliateAtStart.value = renderer.atStart
+    foliateAtEnd.value = renderer.atEnd
+  }
+  else {
+    foliateHasBounds.value = false
+  }
+}
+
+function markFoliateTurn(dir: 'next' | 'prev') {
+  foliateTurnDir = dir
+  clearTimeout(foliateTurnTimer)
+  foliateTurnTimer = setTimeout(() => {
+    foliateTurnDir = null
+  }, 1000)
+}
+
+// 跨章节时 foliate 不会自动做过渡，这里补一个贴合书写方向的轻量滑入
+function animateFoliateSectionTurn(dir: 'next' | 'prev') {
+  const view = foliateView
+  if (!view || flow.value !== 'paginated' || prefersReducedMotion() || typeof view.animate !== 'function')
+    return
+  const vertical = foliateIsVertical()
+  const rtl = foliateIsRtl()
+  let offset: string
+  if (vertical) {
+    // 竖排（日文竖版）沿纵向翻页：下一页从下方滑入，上一页从上方滑入
+    offset = dir === 'next' ? 'translateY(36px)' : 'translateY(-36px)'
+  }
+  else {
+    const forward = dir === 'next'
+    const positive = rtl ? !forward : forward
+    offset = positive ? 'translateX(36px)' : 'translateX(-36px)'
+  }
+  view.animate(
+    [
+      { transform: offset, opacity: 0.35 },
+      { transform: 'translate(0, 0)', opacity: 1 },
+    ],
+    { duration: 220, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' },
+  )
+}
+
 function onFoliateRelocate(detail: any, token: number) {
   if (token !== engineToken)
     return
+  const sectionIndex = typeof detail?.index === 'number'
+    ? detail.index
+    : typeof detail?.section?.current === 'number'
+      ? detail.section.current
+      : null
+  if (sectionIndex != null) {
+    if (foliateLastIndex >= 0 && sectionIndex !== foliateLastIndex && foliateTurnDir) {
+      const dir = foliateTurnDir
+      foliateTurnDir = null
+      clearTimeout(foliateTurnTimer)
+      animateFoliateSectionTurn(dir)
+    }
+    foliateLastIndex = sectionIndex
+  }
   let frac = typeof detail?.fraction === 'number' ? detail.fraction : Number.NaN
   if (!Number.isFinite(frac) && detail?.section?.total > 0) {
     frac = (detail.section.current + (typeof detail.progress === 'number' ? detail.progress : 0)) / detail.section.total
@@ -334,6 +468,7 @@ function onFoliateRelocate(detail: any, token: number) {
   else if (detail?.section?.total) {
     chapterLabel.value = `${detail.section.current + 1} / ${detail.section.total}`
   }
+  syncFoliateBounds()
   scheduleProgressSave()
 }
 
@@ -342,8 +477,11 @@ function onFoliateLoad(detail: any, token: number) {
     return
   applyFoliateStyle(false)
   const doc = detail?.doc as Document | undefined
-  if (doc)
+  if (doc) {
+    foliateCurrentDoc = doc
+    refreshFoliateDirection()
     doc.addEventListener('keydown', onKeyDown as EventListener)
+  }
 }
 
 async function initFoliate(bookData: Book, token: number) {
@@ -362,6 +500,14 @@ async function initFoliate(bookData: Book, token: number) {
   foliateView = view
   foliateOpened = false
   foliateCurrentCfi = ''
+  foliateCurrentDoc = null
+  foliateLastIndex = -1
+  foliateTurnDir = null
+  foliateRtl.value = false
+  foliateHasBounds.value = false
+  foliateAtStart.value = true
+  foliateAtEnd.value = false
+  clearTimeout(foliateTurnTimer)
 
   view.addEventListener('relocate', (event: any) => onFoliateRelocate(event.detail, token))
   view.addEventListener('load', (event: any) => onFoliateLoad(event.detail, token))
@@ -378,9 +524,12 @@ async function initFoliate(bookData: Book, token: number) {
   if (token !== engineToken)
     return
   foliateOpened = true
+  refreshFoliateDirection()
   tocItems.value = flattenToc(view.book?.toc)
 
   applyFoliateStyle(false)
+  // 开启 foliate 内置翻页过渡：横向书横向滑动，竖排（日文竖版）沿纵向滑动
+  view.renderer?.setAttribute('animated', '')
   view.renderer?.setAttribute('flow', flow.value)
 
   const savedLocation = (bookData.location ?? '').trim()
@@ -424,6 +573,60 @@ async function foliateGoToFraction(value: number) {
 
 // --- PDF (pdf.js) ---
 
+function createPdfPageGhost(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
+  const parent = canvas.parentElement
+  if (!parent || canvas.width <= 0 || canvas.height <= 0)
+    return null
+  const ghost = document.createElement('canvas')
+  ghost.className = 'pdf-page-ghost'
+  ghost.width = canvas.width
+  ghost.height = canvas.height
+  const ghostCtx = ghost.getContext('2d')
+  if (!ghostCtx)
+    return null
+  ghostCtx.drawImage(canvas, 0, 0)
+  Object.assign(ghost.style, {
+    position: 'absolute',
+    top: '0',
+    left: '0',
+    width: canvas.style.width || `${canvas.width}px`,
+    height: canvas.style.height || `${canvas.height}px`,
+    maxWidth: 'none',
+    backgroundColor: '#fff',
+    pointerEvents: 'none',
+    zIndex: '1',
+    willChange: 'transform, opacity',
+  })
+  parent.appendChild(ghost)
+  return ghost
+}
+
+function animatePdfPageTurn(canvas: HTMLCanvasElement, ghost: HTMLCanvasElement, dir: number): boolean {
+  if (typeof canvas.animate !== 'function' || typeof ghost.animate !== 'function')
+    return false
+  const duration = 240
+  const distance = 28
+  const easing = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
+  const ghostOut = dir > 0 ? `translateX(-${distance}px)` : `translateX(${distance}px)`
+  const canvasIn = dir > 0 ? `translateX(${distance}px)` : `translateX(-${distance}px)`
+  ghost.animate(
+    [
+      { transform: 'translateX(0)', opacity: 1 },
+      { transform: ghostOut, opacity: 0 },
+    ],
+    { duration, easing, fill: 'forwards' },
+  )
+  canvas.animate(
+    [
+      { transform: canvasIn, opacity: 0.4 },
+      { transform: 'translateX(0)', opacity: 1 },
+    ],
+    { duration, easing },
+  )
+  setTimeout(() => ghost.remove(), duration + 80)
+  return true
+}
+
 async function renderPDFPage() {
   const doc = pdfDoc
   const canvas = pdfCanvas.value
@@ -435,8 +638,13 @@ async function renderPDFPage() {
   const containerHeight = container.clientHeight
   if (containerWidth <= 0 || containerHeight <= 0)
     return
+  const turnDir = pdfTurnDir
+  pdfTurnDir = 0
+  const shouldAnimate = turnDir !== 0 && pdfHasRendered && !prefersReducedMotion()
   const token = ++pdfRenderToken
   pdfPageLoading.value = true
+  let ghost: HTMLCanvasElement | null = null
+  let ghostAnimated = false
   try {
     if (pdfRenderTask) {
       try {
@@ -463,6 +671,9 @@ async function renderPDFPage() {
     }
     const dpr = Math.min(2, window.devicePixelRatio || 1)
     const viewport = page.getViewport({ scale: scale * dpr })
+    // 在覆盖画布前先保留旧页面，用于过渡期间遮挡与滑出
+    if (shouldAnimate)
+      ghost = createPdfPageGhost(canvas)
     canvas.width = Math.max(1, Math.floor(viewport.width))
     canvas.height = Math.max(1, Math.floor(viewport.height))
     canvas.style.width = `${Math.floor(viewport.width / dpr)}px`
@@ -477,12 +688,17 @@ async function renderPDFPage() {
     if (token !== pdfRenderToken)
       return
     pdfRenderTask = null
+    pdfHasRendered = true
+    if (ghost && shouldAnimate)
+      ghostAnimated = animatePdfPageTurn(canvas, ghost, turnDir)
   }
   catch (e: any) {
     if (e?.name !== 'RenderingCancelledException')
       console.warn('pdf render failed', e)
   }
   finally {
+    if (ghost && !ghostAnimated)
+      ghost.remove()
     if (token === pdfRenderToken)
       pdfPageLoading.value = false
   }
@@ -550,6 +766,7 @@ function pdfGoToPage(page: number) {
   const target = Math.min(pdfNumPages.value, Math.max(1, Math.round(page)))
   if (target === pdfPage.value)
     return
+  pdfTurnDir = target > pdfPage.value ? 1 : -1
   pdfPage.value = target
   progress.value = pdfProgressFromPage(target, pdfNumPages.value)
   chapterLabel.value = `第 ${target} / ${pdfNumPages.value} 页`
@@ -638,6 +855,14 @@ function disposeEngines() {
   }
   foliateOpened = false
   foliateCurrentCfi = ''
+  foliateCurrentDoc = null
+  foliateLastIndex = -1
+  foliateTurnDir = null
+  foliateRtl.value = false
+  foliateHasBounds.value = false
+  foliateAtStart.value = true
+  foliateAtEnd.value = false
+  clearTimeout(foliateTurnTimer)
   if (pdfRenderTask) {
     try {
       pdfRenderTask.cancel()
@@ -663,6 +888,9 @@ function disposeEngines() {
   pdfNumPages.value = 0
   pdfPage.value = 1
   pdfPageLoading.value = false
+  pdfHasRendered = false
+  pdfTurnDir = 0
+  pdfContainer.value?.querySelectorAll('.pdf-page-ghost').forEach(el => el.remove())
   txtContent.value = ''
   tocItems.value = []
   chapterLabel.value = ''
@@ -710,9 +938,18 @@ async function loadBook() {
   }
 }
 
-function exitReader() {
-  flushProgress()
-  router.push('/books')
+async function exitReader() {
+  if (exitingReader)
+    return
+  exitingReader = true
+  try {
+    // 等待进度保存完成，避免返回后队列读到的仍是旧进度
+    await flushProgress()
+    await router.push(getBooksReturnPath())
+  }
+  finally {
+    exitingReader = false
+  }
 }
 
 function restartFromBeginning() {
@@ -741,8 +978,10 @@ function goPrev() {
     scrollTxtBy(-1)
     return
   }
-  if (engine.value === 'foliate' && foliateView)
-    void foliateView.goLeft()
+  if (engine.value === 'foliate' && foliateView) {
+    markFoliateTurn('prev')
+    void foliateView.prev()
+  }
 }
 
 function goNext() {
@@ -754,8 +993,27 @@ function goNext() {
     scrollTxtBy(1)
     return
   }
-  if (engine.value === 'foliate' && foliateView)
-    void foliateView.goRight()
+  if (engine.value === 'foliate' && foliateView) {
+    markFoliateTurn('next')
+    void foliateView.next()
+  }
+}
+
+// 左右方向按版面空间方向导航：RTL 书籍（含竖排）向左为下一页
+function goSpatial(side: 'left' | 'right') {
+  if (engine.value === 'foliate' && foliateView) {
+    const rtl = foliateIsRtl()
+    const forward = side === 'left' ? rtl : !rtl
+    if (forward)
+      goNext()
+    else
+      goPrev()
+    return
+  }
+  if (side === 'left')
+    goPrev()
+  else
+    goNext()
 }
 
 function goToEdge(end: boolean) {
@@ -776,6 +1034,8 @@ function canPrev() {
     return pdfPage.value > 1
   if (engine.value === 'txt')
     return progressPercent.value > 0.5
+  if (engine.value === 'foliate' && foliateHasBounds.value)
+    return !foliateAtStart.value
   return progressPercent.value > 0.5
 }
 
@@ -784,6 +1044,8 @@ function canNext() {
     return pdfPage.value < pdfNumPages.value
   if (engine.value === 'txt')
     return progressPercent.value < 99.5
+  if (engine.value === 'foliate' && foliateHasBounds.value)
+    return !foliateAtEnd.value
   return progressPercent.value < 99.5
 }
 
@@ -917,7 +1179,7 @@ function onKeyDown(event: KeyboardEvent) {
       void toggleFullscreen()
       return
     }
-    exitReader()
+    void exitReader()
     return
   }
   if (isFormControl && !['Escape'].includes(event.key))
@@ -940,11 +1202,17 @@ function onKeyDown(event: KeyboardEvent) {
 
   switch (event.key) {
     case 'ArrowLeft':
+      event.preventDefault()
+      goSpatial('left')
+      break
+    case 'ArrowRight':
+      event.preventDefault()
+      goSpatial('right')
+      break
     case 'PageUp':
       event.preventDefault()
       goPrev()
       break
-    case 'ArrowRight':
     case 'PageDown':
       event.preventDefault()
       goNext()
@@ -1020,7 +1288,7 @@ watch(progressPercent, () => {
 
 useEventListener(window, 'keydown', onKeyDown)
 useEventListener(window, 'beforeunload', () => {
-  flushProgress()
+  void flushProgress()
 })
 useEventListener(window, 'resize', onWindowResize)
 useEventListener(document, 'fullscreenchange', () => {
@@ -1037,7 +1305,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  flushProgress()
+  void flushProgress()
+  clearTimeout(foliateTurnTimer)
   clearTimeout(progressTimer)
   clearTimeout(resumeTimer)
   clearTimeout(resizeTimer)
@@ -1212,8 +1481,8 @@ onBeforeUnmount(() => {
         class="h-full w-full flex items-start justify-center p-4"
         :class="pdfFit === 'page' ? 'overflow-hidden' : 'overflow-auto'"
       >
-        <div class="relative">
-          <canvas ref="pdfCanvas" class="block bg-white shadow-lg" />
+        <div class="relative overflow-hidden bg-white shadow-lg">
+          <canvas ref="pdfCanvas" class="block" />
           <div
             v-if="pdfPageLoading"
             class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/5"
@@ -1264,10 +1533,10 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="reader-btn"
-        :disabled="!canPrev()"
-        title="上一页 (←)"
-        aria-label="上一页"
-        @click="goPrev"
+        :disabled="readerRtl ? !canNext() : !canPrev()"
+        :title="readerRtl ? '下一页 (←)' : '上一页 (←)'"
+        :aria-label="readerRtl ? '下一页' : '上一页'"
+        @click="goSpatial('left')"
       >
         <el-icon :size="18">
           <ArrowLeftBold />
@@ -1294,10 +1563,10 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="reader-btn"
-        :disabled="!canNext()"
-        title="下一页 (→)"
-        aria-label="下一页"
-        @click="goNext"
+        :disabled="readerRtl ? !canPrev() : !canNext()"
+        :title="readerRtl ? '上一页 (→)' : '下一页 (→)'"
+        :aria-label="readerRtl ? '上一页' : '下一页'"
+        @click="goSpatial('right')"
       >
         <el-icon :size="18">
           <ArrowRightBold />

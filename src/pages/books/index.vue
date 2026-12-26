@@ -41,7 +41,9 @@ import {
   bookReadActionLabel,
   bookStatus,
   bookStatusLabel,
+  consumeBooksReturnScroll,
   pickDefaultQueue,
+  saveBooksReturnState,
   sortBookQueues,
 } from '~/utils/book'
 import { formatFileSize } from '~/utils/comic'
@@ -608,7 +610,45 @@ function openDetail(book: Book) {
 
 function readBook(book: Book) {
   detailVisible.value = false
+  const scrollTop = scrollEl ? scrollEl.scrollTop : window.scrollY
+  saveBooksReturnState({ path: route.fullPath, scrollTop })
   router.push(`/books/${book.id}/read`)
+}
+
+async function restoreMainScroll(top: number) {
+  if (!(top > 0))
+    return
+  const apply = () => {
+    if (scrollEl)
+      scrollEl.scrollTop = top
+    else
+      window.scrollTo(0, top)
+  }
+  await nextTick()
+  apply()
+  if (viewMode.value === 'library') {
+    let extraPages = 0
+    while (extraPages < 20) {
+      const scroller = scrollEl
+      if (
+        !scroller
+        || !booksHasMore.value
+        || booksLoading.value
+        || booksError.value
+        || scroller.scrollHeight >= top + scroller.clientHeight
+      ) {
+        break
+      }
+      extraPages++
+      await loadBooks(false)
+      await nextTick()
+    }
+    apply()
+  }
+  if (typeof requestAnimationFrame === 'function') {
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+    apply()
+  }
 }
 
 function syncBookEverywhere(updated: Book) {
@@ -796,11 +836,21 @@ onMounted(async () => {
   window.addEventListener('scroll', onLibraryScroll, { passive: true })
   if (route.query.view === 'library')
     viewMode.value = 'library'
+  const savedScrollTop = consumeBooksReturnScroll(route.fullPath)
   const queryQueue = Number(route.query.queue)
   await loadQueues({ selectId: Number.isFinite(queryQueue) && queryQueue > 0 ? queryQueue : undefined })
-  if (activeQueueId.value)
-    await loadQueueDetail(activeQueueId.value)
-  void loadLibraries()
+  if (viewMode.value === 'library') {
+    await loadLibraries()
+    await loadBooks(true)
+    await nextTick()
+    setupObserver()
+  }
+  else {
+    if (activeQueueId.value)
+      await loadQueueDetail(activeQueueId.value)
+    void loadLibraries()
+  }
+  await restoreMainScroll(savedScrollTop)
   offWs = onWs(({ event }) => {
     if (event === 'book:load')
       handleBookLoadEvent()

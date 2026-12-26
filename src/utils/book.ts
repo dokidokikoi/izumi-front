@@ -211,6 +211,88 @@ export function pickDefaultQueue(queues: BookQueue[]): BookQueue | null {
   return sorted.find(q => q.is_default) ?? sorted[0] ?? null
 }
 
+// --- 从阅读器返回书籍页时的状态恢复 ---
+
+const BOOKS_RETURN_STORAGE_KEY = 'izumi:books-return'
+const BOOKS_RETURN_TTL = 30 * 60 * 1000
+
+export interface BooksReturnState {
+  path: string
+  scrollTop: number
+  savedAt: number
+}
+
+function booksReturnStorage(): Storage | null {
+  try {
+    if (typeof sessionStorage === 'undefined')
+      return null
+    return sessionStorage
+  }
+  catch {
+    return null
+  }
+}
+
+export function saveBooksReturnState(state: { path: string, scrollTop: number }) {
+  const storage = booksReturnStorage()
+  if (!storage)
+    return
+  try {
+    const payload: BooksReturnState = {
+      path: state.path,
+      scrollTop: Math.max(0, Number(state.scrollTop) || 0),
+      savedAt: Date.now(),
+    }
+    storage.setItem(BOOKS_RETURN_STORAGE_KEY, JSON.stringify(payload))
+  }
+  catch {}
+}
+
+function readBooksReturnState(): BooksReturnState | null {
+  const storage = booksReturnStorage()
+  if (!storage)
+    return null
+  try {
+    const raw = storage.getItem(BOOKS_RETURN_STORAGE_KEY)
+    if (!raw)
+      return null
+    const parsed = JSON.parse(raw) as Partial<BooksReturnState>
+    if (!parsed || typeof parsed.path !== 'string')
+      return null
+    if (parsed.path !== '/books' && !parsed.path.startsWith('/books?'))
+      return null
+    const savedAt = Number(parsed.savedAt) || 0
+    if (savedAt > 0 && Date.now() - savedAt > BOOKS_RETURN_TTL) {
+      storage.removeItem(BOOKS_RETURN_STORAGE_KEY)
+      return null
+    }
+    return {
+      path: parsed.path,
+      scrollTop: Math.max(0, Number(parsed.scrollTop) || 0),
+      savedAt,
+    }
+  }
+  catch {
+    return null
+  }
+}
+
+export function getBooksReturnPath(fallback = '/books'): string {
+  return readBooksReturnState()?.path ?? fallback
+}
+
+// 仅在返回路径与保存时一致时取出滚动位置，并清理会话状态
+export function consumeBooksReturnScroll(path: string): number {
+  const state = readBooksReturnState()
+  if (!state || state.path !== path)
+    return 0
+  try {
+    booksReturnStorage()?.removeItem(BOOKS_RETURN_STORAGE_KEY)
+  }
+  catch {}
+  return state.scrollTop
+}
+
 // --- 阅读器辅助函数 ---
 
 export interface TocLike {
