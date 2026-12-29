@@ -53,6 +53,8 @@ describe('comic helpers', () => {
   it('turns scan result json into a readable summary', () => {
     expect(comicScanMessage('{"total":5,"created":3,"updated":1,"skipped":1,"failed":0}'))
       .toBe('共 5 个，新建 3，更新 1，跳过 1')
+    expect(comicScanMessage('{"total":2,"created":1,"deleted":2}'))
+      .toBe('共 2 个，新建 1，删除 2')
     expect(comicScanMessage('boom')).toBe('boom')
     expect(comicScanMessage('')).toBe('')
   })

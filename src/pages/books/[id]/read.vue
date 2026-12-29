@@ -530,6 +530,8 @@ async function initFoliate(bookData: Book, token: number) {
   applyFoliateStyle(false)
   // 开启 foliate 内置翻页过渡：横向书横向滑动，竖排（日文竖版）沿纵向滑动
   view.renderer?.setAttribute('animated', '')
+  // 放宽 foliate 默认 720px 的栏宽上限，减少大屏左右两侧留白
+  view.renderer?.setAttribute('max-inline-size', '1200px')
   view.renderer?.setAttribute('flow', flow.value)
 
   const savedLocation = (bookData.location ?? '').trim()
@@ -1500,7 +1502,7 @@ onBeforeUnmount(() => {
         @scroll="onTxtScroll"
       >
         <pre
-          class="mx-auto max-w-3xl whitespace-pre-wrap break-words font-normal"
+          class="mx-auto max-w-3xl w-full whitespace-pre-wrap break-words font-normal 2xl:max-w-7xl lg:max-w-5xl md:max-w-4xl xl:max-w-6xl"
           :style="txtStyle"
         >{{ txtContent }}</pre>
       </div>

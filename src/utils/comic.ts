@@ -147,6 +147,7 @@ export function comicScanMessage(message?: string | null): string {
       updated?: number
       skipped?: number
       failed?: number
+      deleted?: number
     }
     if (typeof result?.total === 'number') {
       const parts = [`共 ${result.total} 个`]
@@ -156,6 +157,8 @@ export function comicScanMessage(message?: string | null): string {
         parts.push(`更新 ${result.updated}`)
       if (result.skipped)
         parts.push(`跳过 ${result.skipped}`)
+      if (result.deleted)
+        parts.push(`删除 ${result.deleted}`)
       if (result.failed)
         parts.push(`失败 ${result.failed}`)
       return parts.join('，')
