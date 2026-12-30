@@ -15,7 +15,7 @@ import {
   ZoomOut,
 } from '@element-plus/icons-vue'
 import { useEventListener, useStorage } from '@vueuse/core'
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { bookApi, bookDownloadUrl, bookFileUrl, bookProgressUrl } from '~/apis/book'
